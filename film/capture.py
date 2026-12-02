@@ -130,6 +130,8 @@ def record_viewer(work, name, url, size, duration, ready, refresh):
             marker = page.locator("dd").all_text_contents()
             if len(marker) != 3:
                 raise ValueError("The viewer did not show the stored image")
+            if name == "arrival" and page.evaluate("document.documentElement.scrollHeight > innerHeight"):
+                raise ValueError("The full archive page does not fit in the capture")
         finally:
             browser.close()
             if browser.is_connected():
@@ -167,7 +169,7 @@ def capture(work, machine):
         hospital.mkdir()
         station.run("cc", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC",
                     str(ROOT / "product/viewer-page/loopback.c"), "-ldl", "-o", str(folder / "loopback.so"))
-        station.run("python3", str(ROOT / "data/write-worklist.py"), str(folder / "worklist"))
+        station.run("python3", str(ROOT / "film/write-worklist.py"), str(folder / "worklist"))
         env = {**os.environ, "LD_PRELOAD": str(folder / "loopback.so")}
         receipts = folder / "receipts.txt"
         archive = (
@@ -243,6 +245,7 @@ def capture(work, machine):
                 pause_until(start, 6)
                 shell.sendline("2")
                 shell.expect_exact("Selected PHANTOM002")
+                shell.expect_exact("PatientName=PHANTOM^CALIBRATION")
                 shell.expect_exact("Enter confirm, reject or cancel:")
                 pause_until(start, order_time + 1)
                 shell.sendline("reject")
@@ -254,7 +257,7 @@ def capture(work, machine):
                 shell.sendline('Confirmed "chart"')
                 shell.expect_exact("Enter confirm, reject or cancel:")
                 pause_until(start, order_time + 8)
-                first = start_viewer(pool, work, "arrival", services["url"], (1040, 720),
+                first = start_viewer(pool, work, "arrival", services["url"], (1040, 820),
                                      archive_time, first_refresh)
                 pause_until(start, order_time + 11)
                 shell.sendline("confirm")

@@ -1,1 +1,15 @@
-FAIL film: first 10 s lack live capture evidence (sources.json missing)
+PASS 01-order.mp4, 10 s, 199200 bytes
+PASS 02-confirm.mp4, 15 s, 521871 bytes
+PASS 03-archive.mp4, 10 s, 113926 bytes
+PASS 04-recovery.mp4, 17 s, 311508 bytes
+PASS 05-gate.mp4, 10 s, 194050 bytes
+PASS first 10 s covered by the timed guest recording. Four live clips have original captures.
+PASS 01-order.mp4 screen text, caption and 150 frames
+FAIL film: 02-confirm.mp4 missing visible text: PHANTOM^CALIBRATION
+PASS 01-order.mp4, 10 s, 199200 bytes
+PASS 02-confirm.mp4, 15 s, 521871 bytes
+PASS 03-archive.mp4, 10 s, 113926 bytes
+PASS 04-recovery.mp4, 17 s, 311508 bytes
+PASS 05-gate.mp4, 10 s, 194050 bytes
+PASS first 10 s covered by the timed guest recording. Four live clips have original captures.
+FAIL film: 03-archive.png has no fully visible Refresh link with space below it

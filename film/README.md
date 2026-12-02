@@ -1,8 +1,8 @@
 # Scan station film
 
-Play the five [clips](../evidence/film/) in number order. They run for 62 seconds and have no audio. The first four clips show a live run of the QNX scan station and its hospital archive viewer. Operator input and page refreshes are scripted. The terminal recording preserves the guest output and the time between actions.
+Play the five [clips](../evidence/film/) in number order. They run for 62 seconds and have no audio. The first four clips show a live run of the QNX scan station and its hospital archive viewer. Operator input and page refreshes are scripted. The terminal recording preserves the guest output and the time between actions. The capture makes a separate worklist with phantom names. The operator rejects the proposed name and confirms the corrected fields.
 
-The browser captures the empty viewer and the confirmed chart as it arrives. During recovery the page holds the first chart while the station shows the queued image. The new chart appears after the archive returns. The archive receipt count increases from one to two. Both stored charts have the confirmed fields and the original pixels.
+The browser captures the empty viewer and the confirmed chart as it arrives. The full page fits in the archive clip, including Refresh. During recovery the page holds the first chart while the station shows the queued image. The new chart appears after the archive returns. The archive receipt count increases from one to two. Both stored charts have the confirmed fields and the original pixels.
 
 The last clip uses the eleven [recorded check results](../evidence/gate-lead-20261202-repo-qvm.md). The film capture does not run the full set of checks.
 
@@ -24,4 +24,6 @@ Set `DCMTK_BUILD_DIR` to reuse a compatible station build with `bin/storescu`. W
 
 The [source list](../evidence/film/sources.json) ties each live clip to its original recording. The checker reads every frame, reuses the text read for identical frames, and compares the visible captions with the timed caption file. It also compares the three stills with the clips. The planted word check inserts one word on a single frame in a temporary copy.
 
-The check outputs are [before](check-before.txt), [after](check-after.txt) and [planted word](check-planted.txt). The [capture receipt](live-run.txt) shows the archive counts and shutdown.
+The [confirmation review frame](02-confirm-frame.png) shows the proposed and corrected names together.
+
+The check outputs are [before](check-before.txt), [after](check-after.txt) and [planted word](check-planted.txt). The [plant check before the fix](plant-before.txt) shows that the old word list missed the planted word. The [capture receipt](live-run.txt) shows the archive counts and shutdown.

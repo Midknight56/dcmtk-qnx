@@ -1,8 +1,9 @@
-PASS 01-order.mp4, 10 s, 159256 bytes
-PASS 02-confirm.mp4, 15 s, 521871 bytes
-PASS 03-archive.mp4, 10 s, 113926 bytes
-PASS 04-recovery.mp4, 17 s, 311508 bytes
+PASS 01-order.mp4, 10 s, 158726 bytes
+PASS 02-confirm.mp4, 15 s, 562662 bytes
+PASS 03-archive.mp4, 10 s, 104909 bytes
+PASS 04-recovery.mp4, 17 s, 310691 bytes
 PASS 05-gate.mp4, 10 s, 194050 bytes
 PASS first 10 s covered by the timed guest recording. Four live clips have original captures.
-FAIL film: blocked word 'WORKER' in 01-order.mp4 at frame 37
+PASS the archive still has room below the Refresh link.
+FAIL film: blocked word 'TEST' in 01-order.mp4 at frame 37
 PASS the checker rejected the copy. The delivered clip was untouched.

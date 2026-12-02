@@ -180,7 +180,7 @@ def render(work, output):
     clips = {
         "01-order": [source(station, "terminal", begin, [100, 157, 1720, 766])],
         "02-confirm": [source(station, "terminal", begin + sum(CLIPS["01-order"][1]), [100, 157, 1720, 766])],
-        "03-archive": [source(arrival, "browser", 0, [404, 154, 1112, 770])],
+        "03-archive": [source(arrival, "browser", 0, [472, 154, 976, 770])],
         "04-recovery": [
             source(recovery, "terminal", prompt_offset(output / recovery) + capture["recovery_offset"],
                    [100, 155, 884, 768]),

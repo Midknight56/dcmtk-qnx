@@ -28,7 +28,7 @@ CLIPS = {
 STILLS = {"01-order": 8, "03-archive": 8, "05-gate": 0}
 BANNED = re.compile(
     r"qemu|orthanc|wireshark|tshark|horos|osirix|weasis|chromium|playwright|asciinema|ffmpeg|"
-    r"simulated|fake|sample|test\s+(image|data|rig)|\b(?:lane|worker|lead)\b",
+    r"simulated|fake|sample|\b(?:test|lane|worker|lead)\b",
     re.I,
 )
 
@@ -132,7 +132,8 @@ def inspect_sources(output, durations):
         if name.endswith(".cast"):
             _, events = cast_events(capture)
             recorded = "".join(event[2] for event in events)
-            markers = ("QNX> ", "uname -a", "Selected PHANTOM002", "Confirmed tags", "Submitted ") if name == "station.cast" else (
+            markers = ("QNX> ", "uname -a", "Selected PHANTOM002", "PatientName=PHANTOM^CALIBRATION",
+                       "Confirmed tags", "Submitted ") if name == "station.cast" else (
                 "QNX> ", "./scanstation status", " failed ", " sent "
             )
             if not all(marker in recorded for marker in markers):
@@ -170,8 +171,8 @@ def inspect_frames(output, durations, work):
     frame, strip = work / "frame.png", work / "caption.png"
     wanted = {
         "01-order": ("uname -a", "Selected PHANTOM002"),
-        "02-confirm": ("Proposal rejected", "Confirmed tags"),
-        "03-archive": ("No images stored yet.", "Newest stored image", "PHANTOM002"),
+        "02-confirm": ("PHANTOM^CALIBRATION", "Proposal rejected", "Confirmed tags"),
+        "03-archive": ("No images stored yet.", "Newest stored image", "PHANTOM002", "Refresh"),
         "04-recovery": ("failed", "sent", "Newest stored image"),
         "05-gate": ("1,000 unique images",),
     }
@@ -212,6 +213,7 @@ def inspect_frames(output, durations, work):
                     text_cache[key] = visible
                     reads += 1
                 visible = re.sub(r"\bPHANTOM[O0]{2}2\b", "PHANTOM002", text_cache[key], flags=re.I)
+                visible = re.sub(r"\bPHANTOM[^\w\s]CALIBRATION\b", "PHANTOM^CALIBRATION", visible)
                 seen.update(marker for marker in wanted[stem] if marker.lower() in visible.lower())
                 if stem in STILLS and number == STILLS[stem] * FPS:
                     still = output / f"{stem}.png"
@@ -227,6 +229,20 @@ def inspect_frames(output, durations, work):
     return checked, reads
 
 
+def inspect_archive_still(output, manifest):
+    _, top, _, height = manifest["clips"]["03-archive"]["sources"][0]["box"]
+    result = subprocess.check_output(
+        ["tesseract", str(output / "03-archive.png"), "stdout", "-l", "eng", "--psm", "11", "tsv"],
+        env={**os.environ, "OMP_THREAD_LIMIT": "1"}, stderr=subprocess.DEVNULL, timeout=30,
+    )
+    for row in result.decode().splitlines():
+        cells = row.split("\t")
+        if cells[-1] == "Refresh" and int(cells[7]) + int(cells[9]) <= top + height - 12:
+            print("PASS the archive still has room below the Refresh link.")
+            return
+    raise ValueError("03-archive.png has no fully visible Refresh link with space below it")
+
+
 def check(output):
     if not (output / "sources.json").is_file():
         raise ValueError("first 10 s lack live capture evidence (sources.json missing)")
@@ -236,6 +252,7 @@ def check(output):
         raise ValueError("caption text or timing differs from the clip plan")
     if {path.stem for path in output.glob("*.png")} != set(STILLS):
         raise ValueError("expected exactly three named stills")
+    inspect_archive_still(output, json.loads((output / "sources.json").read_text(encoding="utf-8")))
     with tempfile.TemporaryDirectory(prefix="film-check.") as temp:
         frames, reads = inspect_frames(output, durations, Path(temp))
     print(f"PASS all {frames} frames checked. Read {reads} distinct frames. No blocked words.")
