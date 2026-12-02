@@ -7,7 +7,7 @@ include $(QCONFIG)
 include $(MKFILES_ROOT)/qmacros.mk
 
 PORT_VERSION := 0.1.0
-REPO_ROOT := $(realpath ../../../../)
+PORT_ROOT := $(realpath $(PROJECT_ROOT))
 WORK_ROOT ?= $(HOME)/.cache/dcmtk-qnx-port
 QNX_PROJECT_ROOT ?= $(WORK_ROOT)/$(CPUVARDIR)/upstream
 PREFIX ?= /usr/local
@@ -26,8 +26,8 @@ PACKAGE_DIR := $(WORK_ROOT)/packages
 PACKAGE := dcmtk-qnx-$(PORT_VERSION)-$(CPU).tar.gz
 DCMTK_MODULES := ofstd;oflog;oficonv;dcmdata;dcmimgle;dcmimage;dcmjpeg;dcmjpls;dcmtls;dcmnet;dcmqrdb;dcmwlm
 
-CMAKE_ARGS = -DCMAKE_TOOLCHAIN_FILE="$(PROJECT_ROOT)/qnx.nto.toolchain.cmake" \
-             -DQNX_ARCH=$(CPU) -C "$(REPO_ROOT)/cmake/qnx-tryrun-answers.cmake" \
+CMAKE_ARGS = -DCMAKE_TOOLCHAIN_FILE="$(PORT_ROOT)/qnx.nto.toolchain.cmake" \
+             -DQNX_ARCH=$(CPU) -C "$(PORT_ROOT)/cmake/qnx-tryrun-answers.cmake" \
              -DCMAKE_BUILD_TYPE=$(CMAKE_BUILD_TYPE) -DCMAKE_INSTALL_PREFIX="$(PREFIX)" \
              -DBUILD_SHARED_LIBS=OFF -DDCMTK_MODULES="$(DCMTK_MODULES)" \
              -DDCMTK_WITH_OPENSSL=ON -DDCMTK_ENABLE_CHARSET_CONVERSION=oficonv \
@@ -37,16 +37,22 @@ CMAKE_ARGS = -DCMAKE_TOOLCHAIN_FILE="$(PROJECT_ROOT)/qnx.nto.toolchain.cmake" \
 
 check-paths:
 	@set -eu; \
+	checkout="$(PORT_ROOT)"; \
+	ancestor="$$checkout"; \
+	while test -n "$$ancestor"; do \
+	    if test -e "$$ancestor/.git"; then checkout="$$ancestor"; break; fi; \
+	    ancestor=$${ancestor%/*}; \
+	done; \
 	for folder in "$(QNX_PROJECT_ROOT)" "$(BUILD_DIR)" "$(STAGE_DIR)" "$(PACKAGE_DIR)"; do \
 	    resolved=$$(realpath -m -- "$$folder"); \
 	    case "$$resolved" in \
-	        "$(REPO_ROOT)"|"$(REPO_ROOT)"/*) \
+	        "$$checkout"|"$$checkout"/*) \
 	            echo "Use a folder outside the checkout: $$resolved" >&2; exit 2 ;; \
 	    esac; \
 	done
 
 all: check-paths
-	bash "$(REPO_ROOT)/scripts/fetch-upstream.sh" "$(QNX_PROJECT_ROOT)"
+	bash "$(PORT_ROOT)/scripts/fetch-upstream.sh" "$(QNX_PROJECT_ROOT)"
 	cmake -S "$(QNX_PROJECT_ROOT)" -B "$(BUILD_DIR)" -G Ninja $(CMAKE_ARGS)
 	@grep -Fxq 'DCMTK_WITH_OPENSSL:BOOL=ON' "$(BUILD_DIR)/CMakeCache.txt" || { \
 	    echo 'DCMTK requires OpenSSL from the QNX target kit' >&2; exit 1; \

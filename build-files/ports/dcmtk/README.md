@@ -12,18 +12,19 @@ Brotli, zlib and Google Benchmark in the QNX ports collection.
 [zlib](https://github.com/qnx-ports/build-files/tree/main/ports/zlib),
 [Google Benchmark](https://github.com/qnx-ports/build-files/tree/main/ports/benchmark).
 
-The recipe fetches the pinned source into `QNX_PROJECT_ROOT` for each CPU
-by default. The fetch script applies each module patch in `patches/` with
-`git apply`, as in the Boost port.
-[Boost port instructions](https://github.com/qnx-ports/build-files/tree/main/ports/boost).
+The recipe fetches the source into `QNX_PROJECT_ROOT` for each CPU by
+default. It checks the release tag and exact commit before it applies the
+local patches. The source pin and local patches follow the layout of the
+[METIS port](https://github.com/qnx-ports/build-files/tree/main/ports/METIS)
+and the [Boost port](https://github.com/qnx-ports/build-files/tree/main/ports/boost).
 
-Run from a clean checkout in WSL [Linux on Windows]. Install Git, Make,
+Run from the port folder in WSL [Linux on Windows]. Install Git, Make,
 CMake, Ninja and the QNX 8 kit. Keep the work folder on the Linux disk.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-work=$HOME/lane5/l5-port-i/recipe
-make -C build-files/ports/dcmtk CPULIST='x86_64 aarch64' \
+work=$HOME/.cache/dcmtk-qnx-port
+make CPULIST='x86_64 aarch64' \
     WORK_ROOT="$work" INSTALL_ROOT_nto="$work/stage" USE_INSTALL_ROOT=1 package
 ```
 
@@ -41,6 +42,16 @@ Set the dictionary path from that folder before using the tools.
 ```sh
 export DCMDICTPATH="$PWD/share/dcmtk-3.7.1/dicom.dic"
 bin/dcmdump input.dcm
+```
+
+## Recipe checks
+
+From the DCMTK repository, run the check below after sourcing the kit.
+It copies only the port folder and builds for `x86_64`. It compares the
+copied patches and probe answers with the shared files.
+
+```bash
+bash build-files/ports/dcmtk/check-standalone.sh
 ```
 
 ## T7
