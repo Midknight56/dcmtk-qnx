@@ -1,0 +1,109 @@
+108acdae424d6999b2e398243938d8c563315ecf
+7158addab3817750b953545044c5363eab4dc4615ce840de6078ca5919518607  dcmdata-sequence-and-uid.patch
+056669b14763ca390a86efcd310c63dbe1b0481dd7edbe38473baea3ec889851  ofstd-decimal-conversion.patch
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+T2
+Module	Passed	Run	Skipped	Failed	Status
+dcmimgle	1	1	0	0	PASS
+dcmimage	1	1	0	0	PASS
+dcmjpeg	2	2	0	0	PASS
+dcmjpls	2	2	0	0	PASS
+Running monochrome_rotation
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+P2 256x256, maximum sample difference 0 (limit 0)
+Test results for module 'dcmimgle': 1 succeeded, 0 failed.
+Running rgb_crop
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+P3 83x59, maximum sample difference 0 (limit 0)
+Test results for module 'dcmimage': 1 succeeded, 0 failed.
+Running lossless_round_trip
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+P2 256x256, maximum sample difference 0 (limit 0)
+Running lossy_round_trip
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+P2 256x256, maximum sample difference 0 (limit 2)
+Test results for module 'dcmjpeg': 2 succeeded, 0 failed.
+Running lossless_round_trip
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+P2 256x256, maximum sample difference 0 (limit 0)
+Running lossy_round_trip
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+P2 256x256, maximum sample difference 0 (limit 2)
+Test results for module 'dcmjpls': 2 succeeded, 0 failed.
