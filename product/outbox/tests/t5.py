@@ -220,8 +220,7 @@ class Runner:
         if self.host:
             sender.kill()
         else:
-            subprocess.run(["sudo", "-n", "systemctl", "kill", "--signal=SIGKILL",
-                            f"qvm-{MACHINE}.service"], check=True)
+            subprocess.run(["qvm", "cut", MACHINE], check=True)
         require(sender.wait(timeout=30) != 0, "sender survived the interruption")
 
     def reopen(self, uid):
@@ -235,11 +234,20 @@ class Runner:
     def down(self):
         if self.owns_guest:
             subprocess.run(["qvm", "down", MACHINE], check=True)
-            state = subprocess.run(["systemctl", "is-active", f"qvm-{MACHINE}.service"],
-                                   text=True, capture_output=True).stdout.strip()
+            state = guest_state()
             require(state in ("inactive", "unknown"), f"guest state after cleanup: {state}")
             self.owns_guest = False
             print("Guest is down")
+
+
+def guest_state():
+    """Return the guest's state as the guest manager lists it, or "unknown" if it is not listed."""
+    listing = subprocess.run(["qvm", "list"], text=True, capture_output=True, check=True).stdout
+    for line in listing.splitlines()[1:]:
+        fields = line.split()
+        if len(fields) >= 2 and fields[0] == MACHINE:
+            return fields[1]
+    return "unknown"
 
 
 def run_t5(runner, archive):

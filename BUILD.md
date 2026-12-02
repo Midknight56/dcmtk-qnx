@@ -13,7 +13,7 @@
 ## Steps
 
 1. Install the development kit and prepare the target image. Install the guest helper's packages: `sudo apt install qemu-system-x86 qemu-utils sshpass python3-pil`. The guest helper reads `~/qsti/qemu/output` by default. Set `QVM_IMG` to the image output folder if it lives elsewhere.
-2. The guest helper reaches each guest over SSH. It uses systemd when the account has passwordless sudo, and otherwise runs QEMU in the background without root. It uses KVM when `/dev/kvm` is usable and runs slower without it. The power cut test needs permission to signal its own guest service through `sudo -n`.
+2. The guest helper reaches each guest over SSH. It uses systemd when the account has passwordless sudo, and otherwise runs QEMU in the background without root. It uses KVM when `/dev/kvm` is usable and runs slower without it. The power cut test pulls the guest's power with the guest helper and needs no root.
 3. In Bash, open the root of a fresh clone and follow [Run it](README.md#run-it). The gate fetches the pinned source, builds the programs and starts and stops its own guests.
 
 The gate prints the results and saves its tables under `evidence/`. It prints the log folder at the start. The logs and build files stay under `DCMTK_GATE_WORK`.
