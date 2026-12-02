@@ -1,0 +1,75 @@
+# Porting DCMTK to QNX 8.0
+
+The port uses DCMTK 3.7.1. The [fetch record](evidence/fetch.txt) identifies the source revision.
+
+## Optional signal restart flag
+
+The package build reported `error: 'SA_RESTART' was not declared in this scope; did you mean 'ERESTART'?` in `storescp.cc:1041`. This is in the worker log `t7-fork-before.log:1668`. The [review note](docs/wp/11-I.md#lane-lead-review-3-2-dec-the-sa_restart-patch-is-yours) records that `signal.h:163` leaves the flag commented out. QNX 8.0 documents `SA_NOCLDSTOP` among its [signal handler flags](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigaction_struct.html).
+
+The [signal flag patch](patches/dcmnet-guard-sa-restart.patch) keeps `SA_NOCLDSTOP` and adds `SA_RESTART` only when the header defines it. The [package test](build-files/ports/dcmtk/test-t7.sh) sends three echo requests to `storescp --fork`. It checks for an echo response and a child process exit before the next request. The worker log `t7-fork-after.log:5261` ends the three requests with `T7: fork echo 3 succeeded and child 1134622 exited`. The patch and test are on `piece/recipe`.
+
+## Host identifier
+
+The [first guest check](evidence/first-checks/11-C2.md#guest-tests) records that `qnxqemu` was missing from `/etc/hosts`. The focused `dcmdata_generateUniqueIdentifier` run reported `Test exit: 124` in `before-dcmdata-uid-regression.log:3`. The [Arm configuration log](evidence/tests-t3-aarch64-build.txt#L167) records `Looking for gethostid - not found`. QNX 8.0 documents [how its network stack uses the hosts file](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/migrate_app.html).
+
+The [identifier patch](patches/dcmdata-sequence-and-uid.patch) uses `getifaddrs` to find the first nonempty local link address outside the loopback interface. It uses a checksum of that address as the host part of the identifier. This avoids a name lookup. The [focused identifier result](evidence/tests-t2-base.txt#L13) reports `1 succeeded, 0 failed`.
+
+## Sequence test memory
+
+The [first guest run](evidence/first-checks/11-C2.md#guest-tests) printed `Running test 'dcmdata_sequenceInsert'...` followed by `Remote test exit: 139`. The test placed 99,999 pointers on the stack. The pointer array alone exceeds the [QNX 8.0 default main thread stack of 512 KB](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/process_stack.html) on x86_64.
+
+The [sequence patch](patches/dcmdata-sequence-and-uid.patch) moves the pointer array into an `OFVector` on the heap. The [focused sequence result](evidence/tests-t2-base.txt#L4) reports `1 succeeded, 0 failed`.
+
+## Decimal conversion
+
+The [first guest check](evidence/first-checks/11-C2.md#guest-tests) records the large number mismatch in `ofstd_ftoa` and `FAILED test 'dcmdata_condition_FD'`. The worker log `before-ofstd-regression.log:10` shows `(inf) should equal (1.79769e+308)`. QNX 8.0 [supports C++17 with libc++](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/c_apps.html).
+
+The [decimal patch](patches/ofstd-decimal-conversion.patch) reads into a wider number before rounding to `double`. It accepts values that round to the largest finite magnitude and rejects true overflow. It uses C++17 `std::to_chars` for fixed decimal output. The same patch adds checks for equality, overflow, exact digits and padding. The [focused number results](evidence/tests-t2-base.txt#L1) report `1 succeeded, 0 failed` for each of the formatting, parsing and DICOM number comparison checks.
+
+## QNX declarations
+
+The [first cross build](evidence/first-checks/11-C2.md#first-build) reported `error: '::strlcpy' has not been declared; did you mean 'strncpy'?` and the same kind of error for `strlcat`. The [foundation build log](evidence/cross-before.txt#L7) also records an undeclared `PTHREAD_RWLOCK_INITIALIZER`. QNX 8.0 documents that [feature settings control which declarations are visible](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/devel_ConformingToStandards.html).
+
+The [compiler settings](cmake/qnx.toolchain.cmake) define `_QNX_SOURCE` for C and C++. The [rebuild log](evidence/cross-after.txt#L3) records `Built target echoscu`. The [C2 result](evidence/first-checks/11-C2.md#final-build) records `PASS: ofstd, oficonv and dcmdata built. ofstd_tests is ready.`
+
+## Socket library
+
+The [full build check](evidence/first-checks/11-C1-C5.md#c5) records `undefined reference to getnameinfo`, `undefined reference to getaddrinfo` and `undefined reference to freeaddrinfo`. The same record locates all three functions in `libsocket.so.4`. QNX 8.0 describes [how to link the socket library](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/devel_LINKINGYOUR.html).
+
+The [compiler settings](cmake/qnx.toolchain.cmake) add `-lsocket` to both C and C++ links. The [toolchain test](cmake/tests/toolchain/CMakeLists.txt) checks both languages. [C2](evidence/first-checks/11-C2.md#final-build) records `Linking CXX executable bin/ofstd_tests` and `Probe exit: 0`.
+
+## Cross build probe answers
+
+The [native configuration record](evidence/first-checks/11-tryrun-native.txt) shows one configure time run of `config/tests/iconv.cc` and `RUN_RESULT:INTERNAL=0`. The [C2 setup](evidence/first-checks/11-C2.md#commands) disables these runs during the cross build. QNX 8.0 describes [building on the host and running on the target](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.prog/topic/devel_SELFORCROSS.html).
+
+The [answer file](cmake/qnx-tryrun-answers.cmake) sets `DCMTK_NO_TRY_RUN`. For x86_64 it records the measured values `TRUE` and `AbortTranscodingOnIllegalSequence` for the iconv flags probe. It leaves the Arm flags and the default encoding answer unset. The [build script](scripts/build-cross.sh) selects the bundled `oficonv` by default. [T3](evidence/tests-t3.txt#L7) reports `PASS: T3 native and cross suite results match.` The [Arm log](evidence/tests-t3-aarch64-build.txt#L970) records the build of the three test programs.
+
+## TLS test log level
+
+The two encrypted connection tests set their logger to debug and sent it to [standard error](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/stderr.html). The baseline worker log `dcmtls-baseline-direct.log` contains `DEBUG: Configured a total of 1 presentation contexts for SCU` at the default log level. This setting came from DCMTK test code.
+
+The [log level patch](patches/dcmtls-respect-test-log-level.patch) removes the forced debug setting so the tests use the runner's chosen level. The [T2 network result](evidence/tests-t2-network.txt#L5) records 2 of 2 `dcmtls` cases passed. The focused worker log `dcmtls-debug-verified.log` shows debug lines when requested and records `1 succeeded, 0 failed`.
+
+## Guest data files
+
+The [first echo](evidence/first-checks/11-C3-C4.md#c3-guest-echo) reported `E: Echo Failed: 0006:0213 Data dictionary missing`. The [character conversion check](evidence/first-checks/11-C2.md#guest-tests) records 71 passes and 7 failures when only the test program was copied. Six cases needed the conversion data folders.
+
+The [T3 test setup](cmake/test-cross.sh) gives DCMTK those paths as [environment variables](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/g/getenv.html). It sets `DCMDICTPATH` for the dictionaries and `DCMICONVPATH` for the folder containing `esdb` and `csmapper`. With the files on the guest, [C3](evidence/first-checks/11-C3-C4.md#c3-guest-echo) reports `Received Echo Response (Success)` and [C2](evidence/first-checks/11-C2.md#guest-tests) records that all six character conversion cases passed.
+
+## Test results
+
+These are the T2 counts from the guest. The four image modules in DCMTK 3.7.1 have no upstream test source files. The [image test plan](docs/wp/11-B.md#lane-lead-decision-2-dec-tests-for-the-image-modules) records the source check. The [image results](evidence/tests-t2-image.txt) record dimensions and pixel differences for our checks.
+
+| Module | Upstream tests run on QNX | Passed | Evidence |
+| --- | ---: | ---: | --- |
+| ofstd | 79 | 79 | [Base tests](evidence/tests-t2-base.txt#L22) |
+| oficonv | 57 | 57 | [Base tests](evidence/tests-t2-base.txt#L19) |
+| dcmdata | 139 | 139 | [Base tests](evidence/tests-t2-base.txt#L16) |
+| dcmnet | 42 | 42 | [Network tests](evidence/tests-t2-network.txt#L4) |
+| dcmtls | 2 | 2 | [Network tests](evidence/tests-t2-network.txt#L5) |
+| dcmqrdb | 7 | 7 | [Network tests](evidence/tests-t2-network.txt#L6) |
+| dcmwlm | 3 | 3 | [Network tests](evidence/tests-t2-network.txt#L7) |
+| dcmimgle | 0 | 1 of 1 | [our checks](evidence/tests-t2-image.txt) |
+| dcmimage | 0 | 1 of 1 | [our checks](evidence/tests-t2-image.txt) |
+| dcmjpeg | 0 | 2 of 2 | [our checks](evidence/tests-t2-image.txt) |
+| dcmjpls | 0 | 2 of 2 | [our checks](evidence/tests-t2-image.txt) |
