@@ -3,11 +3,12 @@ set -euo pipefail
 export LC_ALL=C
 
 port=$(cd "$(dirname "$0")" && pwd -P)
-recipe="$port/build.sh"
-if [[ ! -f $recipe ]]; then
-    echo 'T7: missing port recipe at build-files/ports/dcmtk/build.sh' >&2
-    exit 1
-fi
+for recipe in Makefile common.mk qnx.nto.toolchain.cmake nto-x86_64-o/Makefile nto-aarch64-le/Makefile; do
+    if [[ ! -f $port/$recipe ]]; then
+        printf 'T7: missing port recipe at build-files/ports/dcmtk/%s\n' "$recipe" >&2
+        exit 1
+    fi
+done
 
 : "${1:?Usage: bash build-files/ports/dcmtk/test-t7.sh RUNNING_X86_GUEST [WORK_PARENT]}"
 guest=$1
@@ -15,8 +16,15 @@ parent=${2:-${TMPDIR:-/tmp}}
 work=$(mktemp -d "$parent/dcmtk-t7.XXXXXXXX")
 printf 'T7 work folder: %s\n' "$work"
 
+make -C "$port" CPULIST='x86_64 aarch64' \
+    WORK_ROOT="$work" INSTALL_ROOT_nto="$work/stage" USE_INSTALL_ROOT=1 PREFIX=/usr/local package
+
 for arch in x86_64 aarch64; do
-    bash "$recipe" "$arch" "$work"
+    cpu_dir=$arch
+    if [[ $arch == aarch64 ]]; then
+        cpu_dir=aarch64le
+    fi
+    stage="$work/stage/$cpu_dir/usr/local"
     package="$work/packages/dcmtk-qnx-0.1.0-$arch.tar.gz"
     unpacked="$work/unpacked/$arch"
     mkdir -p "$unpacked"
@@ -29,6 +37,7 @@ for arch in x86_64 aarch64; do
     for tool in dump2dcm dcmdump; do
         binary="$unpacked/bin/$tool"
         test -x "$binary"
+        cmp "$stage/bin/$tool" "$binary"
         readelf -h "$binary" | awk -v expected="$machine" '
             /^ *Machine:/ { sub(/^ *Machine: +/, ""); matches = ($0 == expected) }
             END { exit !matches }
@@ -36,6 +45,8 @@ for arch in x86_64 aarch64; do
     done
     test -s "$unpacked/share/dcmtk/dicom.dic"
     test -s "$unpacked/share/doc/dcmtk/COPYRIGHT"
+    cmp "$stage/share/dcmtk/dicom.dic" "$unpacked/share/dcmtk/dicom.dic"
+    cmp "$stage/share/doc/dcmtk/COPYRIGHT" "$unpacked/share/doc/dcmtk/COPYRIGHT"
     grep -Fx 'upstream=DCMTK-3.7.1 108acdae424d6999b2e398243938d8c563315ecf' "$unpacked/BUILD-INFO"
     grep -Fx "architecture=$arch" "$unpacked/BUILD-INFO"
     printf 'T7: %s package has both tools and the dictionary\n' "$arch"
