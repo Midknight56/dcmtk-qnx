@@ -1,16 +1,28 @@
-"""Capture the real scan station session and archive recovery."""
+"""Record the guest terminal and the live product viewer."""
 
 import argparse
-from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from io import BytesIO
 import importlib.util
 import json
 import os
 from pathlib import Path
 import re
+import shlex
 import signal
 import socket
 import subprocess
 import sys
+import threading
+import time
+import urllib.request
+
+from PIL import Image
+import pexpect
+
+from check import CLIPS, VIEW_FPS
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,104 +70,239 @@ def station_module():
     return station
 
 
+def pause_until(start, seconds):
+    time.sleep(max(0, start + seconds - time.monotonic()))
+
+
+@contextmanager
+def terminal(work, station, name):
+    info = subprocess.check_output(["qvm", "info", station.MACHINE], text=True)
+    port = re.search(r"^ssh_port=(\d+) ", info, re.M)[1]
+    guest_shell = (
+        f"cd {station.REMOTE} && "
+        "export PS1='QNX> ' ENV=/dev/null TERM=vt100 && exec /bin/sh -i"
+    )
+    ssh = [
+        "sshpass", "-e", "ssh", "-tt", "-p", port,
+        "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+        "-o", "LogLevel=ERROR", "qnxuser@127.0.0.1", guest_shell,
+    ]
+    session = pexpect.spawn(
+        "asciinema", ["rec", "-q", "--cols", "86", "--rows", "23",
+                      "-c", shlex.join(ssh), str(work / name)],
+        encoding="utf-8", timeout=15, env={**os.environ, "SSHPASS": "qnxuser"},
+    )
+    session.delaybeforesend = 0
+    try:
+        session.expect_exact("QNX> ")
+        yield session, time.monotonic()
+        session.sendline("exit")
+        session.expect(pexpect.EOF)
+        session.close()
+        if session.exitstatus != 0:
+            raise ValueError("Terminal recording did not close cleanly")
+    finally:
+        session.close(force=True)
+
+
+def record_viewer(work, name, url, size, duration, ready, refresh):
+    from playwright.sync_api import sync_playwright
+
+    directory = work / name
+    directory.mkdir()
+    width, height = size
+    with sync_playwright() as player:
+        browser = player.chromium.launch(headless=True, args=["--disable-gpu"],
+                                         executable_path=os.environ.get("FILM_CHROMIUM"))
+        try:
+            page = browser.new_page(viewport={"width": width, "height": height})
+            page.goto(url, wait_until="load", timeout=5000)
+            start = time.monotonic()
+            for index in range(duration * VIEW_FPS):
+                pause_until(start, index / VIEW_FPS)
+                if refresh.is_set() and index % (VIEW_FPS // 2) == 0:
+                    page.reload(wait_until="load", timeout=3000)
+                (directory / f"{index:04}.png").write_bytes(
+                    page.screenshot(timeout=3000, animations="disabled")
+                )
+                if not index:
+                    ready.set()
+            marker = page.locator("dd").all_text_contents()
+            if len(marker) != 3:
+                raise ValueError("The viewer did not show the stored image")
+        finally:
+            browser.close()
+            if browser.is_connected():
+                raise ValueError("Browser is still connected after cleanup")
+    print(f"Browser closed: {name}.", flush=True)
+    return marker
+
+
+def start_viewer(pool, work, name, url, size, duration, refresh):
+    ready = threading.Event()
+    recording = pool.submit(record_viewer, work, name, url, size, duration, ready, refresh)
+    deadline = time.monotonic() + 15
+    while not ready.wait(0.1):
+        if recording.done():
+            recording.result()
+        if time.monotonic() >= deadline:
+            raise ValueError("Viewer did not produce its first frame")
+    return recording
+
+
 def capture(work, machine):
     station = station_module()
     station.BUILD = work
     station.MACHINE = machine
     station.REMOTE = "/data/station"
-    services = []
-    results = {"gate": gate_rows()}
+    services = {}
+    order_time = CLIPS["01-order"][1][0]
+    confirm_time = CLIPS["02-confirm"][1][0]
+    archive_time = CLIPS["03-archive"][1][0]
+    recovery_time = CLIPS["04-recovery"][1][0]
 
-    start_services = station.begin_services
+    def begin_services(folder, ports, stack):
+        worklist, dicom, http = ports
+        hospital = folder / "hospital"
+        hospital.mkdir()
+        station.run("cc", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC",
+                    str(ROOT / "product/viewer-page/loopback.c"), "-ldl", "-o", str(folder / "loopback.so"))
+        station.run("python3", str(ROOT / "data/write-worklist.py"), str(folder / "worklist"))
+        env = {**os.environ, "LD_PRELOAD": str(folder / "loopback.so")}
+        receipts = folder / "receipts.txt"
+        archive = (
+            "storescp", "--single-process", "-aet", "ARCHIVE", "-od", str(hospital), "-fe", ".dcm",
+            "-xcr", f"echo received >> {shlex.quote(str(receipts))}", "-xs", str(dicom),
+        )
 
-    def remember_services(folder, ports, processes):
-        start_services(folder, ports, processes)
-        services.extend((folder, processes))
+        def start(name, command, environment=None):
+            with (folder / f"{name}.log").open("a", encoding="utf-8") as log:
+                process = subprocess.Popen(command, env=environment, stdout=log, stderr=log)
+            stack.append(process)
+            return process
 
-    station.begin_services = remember_services
+        start("worklist", ("wlmscpfs", "--single-process", "-dfp", str(folder / "worklist"), str(worklist)), env)
+        start("viewer", ("python3", str(ROOT / "product/viewer-page/serve.py"), str(hospital), str(http)))
+        url = f"http://127.0.0.1:{http}/"
+
+        def reachable(port):
+            with socket.socket() as probe:
+                probe.settimeout(1)
+                return probe.connect_ex(("127.0.0.1", port)) == 0
+
+        def start_archive():
+            process = start("archive", archive, env)
+            station.wait_for(lambda: process.poll() is None and reachable(dicom), "Archive listener was unavailable")
+            return process
+
+        process = start_archive()
+        station.wait_for(lambda: reachable(worklist) and reachable(http), "Local services did not start")
+        services.update(hospital=hospital, url=url, process=process, start=start_archive,
+                        reachable=reachable, receipts=receipts)
 
     def exercise(ports, bitmap):
-        worklist, dicom, http = ports
-        folder, processes = services
-        pixels = bitmap.read_bytes()[54:]
-        stride = 256 * 3
-        expected_pixels = b"".join(pixels[n:n + stride] for n in range(len(pixels) - stride, -1, -stride))
+        worklist, dicom, _ = ports
+        guest = station.guest
+        guest("hostname station", root=True)
+        guest(
+            f"cd {station.REMOTE} && printf '%s\n' '#!/bin/sh' "
+            f"'export DCMDICTPATH={station.REMOTE}/dicom.dic' "
+            f"'exec ./scanstation capture {station.GUEST_HOST} {worklist} "
+            'SCANSTATION WORKLIST phantom.bmp "$PWD/$1"\' > capture && chmod +x capture'
+        )
 
         def status(uid):
-            command = f"{station.REMOTE}/scanstation status"
-            rows = station.guest(command, capture_output=True).stdout.splitlines()
-            return next((line.split()[1:] for line in rows if line.split()[0] == uid), [])
+            output = guest(f"{station.REMOTE}/scanstation status", capture_output=True).stdout
+            return next((row.split()[1:] for row in output.splitlines() if row.split()[0] == uid), [])
 
-        def submit(name):
-            transcript, _ = station.capture(worklist, "complete.txt", "phantom.bmp", f"{name}.dcm", name)
-            submitted = re.search(r"^Submitted ([0-9.]+)$", transcript, re.M)
-            station.require(submitted and "Confirmed tags" in transcript, "confirmation or submission missing")
-            return transcript, submitted[1]
+        def readback(recording, uid, count):
+            fields = recording.result(timeout=30)
+            station.require(fields == ["CALIBRATION^CONFIRMED", "PHANTOM002", uid],
+                            "Visible archive fields differ from the confirmed station fields")
+            files = sorted(services["hospital"].glob("*.dcm"))
+            station.require(len(files) == count, "Archive has the wrong image count")
+            station.require(services["receipts"].read_text().splitlines() == ["received"] * count,
+                            "Archive has the wrong receipt count")
+            with urllib.request.urlopen(f"{services['url']}image/{uid}.png", timeout=5) as response:
+                picture = Image.open(BytesIO(response.read())).convert("RGB")
+            with Image.open(bitmap) as original:
+                station.require(picture.size == original.size and picture.tobytes() == original.convert("RGB").tobytes(),
+                                "Viewer pixels differ from the captured chart")
+            return files
 
-        def instances():
-            return station.archive(http, "instances")
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            first_refresh = threading.Event()
+            with terminal(work, station, "station.cast") as (shell, start):
+                pause_until(start, 0.6)
+                shell.sendline("uname -a")
+                shell.expect(r"QNX\s+station\s+8[.]")
+                shell.expect_exact("QNX> ")
+                pause_until(start, 3)
+                shell.sendline("./capture first.dcm")
+                shell.expect_exact("Enter order number or cancel:")
+                pause_until(start, 6)
+                shell.sendline("2")
+                shell.expect_exact("Selected PHANTOM002")
+                shell.expect_exact("Enter confirm, reject or cancel:")
+                pause_until(start, order_time + 1)
+                shell.sendline("reject")
+                shell.expect_exact("Enter PatientName:")
+                pause_until(start, order_time + 3.5)
+                shell.sendline("CALIBRATION^CONFIRMED")
+                shell.expect_exact("Enter StudyDescription:")
+                pause_until(start, order_time + 6)
+                shell.sendline('Confirmed "chart"')
+                shell.expect_exact("Enter confirm, reject or cancel:")
+                pause_until(start, order_time + 8)
+                first = start_viewer(pool, work, "arrival", services["url"], (1040, 720),
+                                     archive_time, first_refresh)
+                pause_until(start, order_time + 11)
+                shell.sendline("confirm")
+                shell.expect_exact("Confirmed tags")
+                shell.expect(r"Submitted ([0-9.]+)")
+                first_uid = shell.match[1]
+                first_refresh.set()
+                shell.expect_exact("QNX> ")
+                pause_until(start, order_time + confirm_time + 1)
+            station.wait_for(lambda: status(first_uid) == ["sent", "1"], "First image did not reach the archive once")
+            initial = readback(first, first_uid, 1)
+            print("First image stored. Visible fields and pixels match.", flush=True)
 
-        def archived(instance, uid):
-            tags = station.archive(http, f"instances/{instance}/simplified-tags")
-            expected = {
-                "SOPInstanceUID": uid, "AccessionNumber": "PHANTOM002", "PatientID": "CALIBRATION",
-                "PatientName": "CALIBRATION^CONFIRMED", "StudyDescription": 'Confirmed "chart"',
-                "Rows": "256", "Columns": "256",
-            }
-            station.require(all(tags.get(key) == value for key, value in expected.items()),
-                            "archive fields differ from confirmed fields")
-            raw = station.archive(http, f"instances/{instance}/frames/0/raw", binary=True)
-            station.require(raw == expected_pixels, "archive pixels differ from captured chart")
-            return tags, raw
+            archive = services["process"]
+            archive.terminate()
+            archive.wait(timeout=10)
+            station.require(not services["reachable"](dicom), "Archive listener stayed open")
+            transcript, _ = station.capture(worklist, "complete.txt", "phantom.bmp", "queued.dcm", "Queue the next chart")
+            second_uid = re.search(r"^Submitted ([0-9.]+)$", transcript, re.M)[1]
+            station.wait_for(lambda: status(second_uid)[:1] == ["failed"], "Second image did not wait in the outbox")
+            print("Archive listener stopped. One image is waiting in the station outbox.", flush=True)
 
-        transcript, first = submit("confirmed")
-        station.wait_for(lambda: status(first) == ["sent", "1"], "first image did not reach archive once")
-        initial = instances()
-        station.require(len(initial) == 1, "expected one initial archive image")
-        tags, raw = archived(initial[0], first)
-        results.update(transcript=transcript.splitlines(), first=first, fields=tags)
-        (work / "chart.rgb").write_bytes(raw)
-        print("Confirmed chart stored. Archive fields and pixels match.")
+            with terminal(work, station, "recovery.cast") as (shell, start):
+                shell.sendline("./scanstation status")
+                shell.expect(rf"{re.escape(second_uid)} failed \d+")
+                shell.expect_exact("QNX> ")
+                refresh = threading.Event()
+                recovery = start_viewer(pool, work, "recovery", services["url"], (850, 740),
+                                        recovery_time + 2, refresh)
+                browser_start = time.monotonic() - start
+                time.sleep(4)
+                services["start"]()
+                refresh.set()
+                station.wait_for(lambda: status(second_uid)[:1] == ["sent"], "The queued image did not reach the archive")
+                shell.sendline("./scanstation status")
+                shell.expect(rf"{re.escape(second_uid)} sent \d+")
+                shell.expect_exact("QNX> ")
+                final = readback(recovery, second_uid, 2)
+            station.require(len(set(final) - set(initial)) == 1 and initial[0] in final,
+                            "The archive did not retain exactly one new image")
+            print("Archive returned. Exactly one new image and one new receipt. Fields and pixels match.", flush=True)
+            (work / "capture.json").write_text(
+                json.dumps({"gate": gate_rows(), "recovery_offset": browser_start}), encoding="utf-8"
+            )
 
-        archive = processes[1]
-        command = archive.args
-        archive.terminate()
-        archive.wait(timeout=10)
-        for port in (dicom, http):
-            with socket.socket() as probe:
-                probe.settimeout(2)
-                station.require(probe.connect_ex(("127.0.0.1", port)) != 0,
-                                "archive listener is still open")
-        _, second = submit("queued")
-        station.wait_for(lambda: status(second) == ["failed", "1"],
-                         "second image did not enter the retry queue")
-        results["second"] = second
-        print("Archive stopped. One image is waiting to retry.")
-
-        env = {**os.environ, "LD_PRELOAD": str(folder / "loopback.so")}
-        with (folder / "archive-return.log").open("w", encoding="utf-8") as log:
-            processes.append(subprocess.Popen(command, env=env, stdout=log, stderr=log))
-        station.wait_for(lambda: status(second)[:1] == ["sent"], "queued image did not reach archive")
-        final = instances()
-        received = set(final) - set(initial)
-        station.require(len(final) == 2 and len(received) == 1 and initial[0] in final,
-                        "archive did not retain exactly one new image")
-        restored = received.pop()
-        archived(restored, second)
-        changes = station.archive(http, "changes?limit=100")
-        new_images = Counter(change["ID"] for change in changes["Changes"]
-                             if change["ChangeType"] == "NewInstance")
-        station.require(changes["Done"] and new_images == Counter(final),
-                        "archive did not record exactly one receipt per image")
-        results["archive_before"] = len(initial)
-        results["archive_after"] = len(final)
-        results["new_receipts"] = new_images[restored]
-        results["attempts"] = int(status(second)[1])
-        print("Archive returned. Exactly one new receipt. Archive fields and pixels match.")
-
+    station.begin_services = begin_services
     station.exercise = exercise
     station.main()
-    (work / "capture.json").write_text(json.dumps(results), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -166,5 +313,7 @@ if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     try:
         capture(args.work, args.machine)
+    except pexpect.ExceptionPexpect as error:
+        sys.exit(f"Terminal recording stopped: {str(error).splitlines()[0]}")
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         sys.exit(f"Film capture stopped. {error}")

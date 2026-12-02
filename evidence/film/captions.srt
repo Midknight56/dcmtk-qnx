@@ -1,19 +1,19 @@
 1
-00:00:00,000 --> 00:00:08,000
+00:00:00,000 --> 00:00:10,000
 Pick a chart order from the worklist.
 
 2
-00:00:08,000 --> 00:00:18,000
+00:00:10,000 --> 00:00:25,000
 Review, correct and confirm the image fields.
 
 3
-00:00:18,000 --> 00:00:30,000
+00:00:25,000 --> 00:00:35,000
 The archive receives the confirmed image.
 
 4
-00:00:30,000 --> 00:00:44,000
+00:00:35,000 --> 00:00:52,000
 The queued image arrives once when the archive returns.
 
 5
-00:00:44,000 --> 00:00:58,000
+00:00:52,000 --> 00:01:02,000
 All eleven checks pass on a fresh clone.

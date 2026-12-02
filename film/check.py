@@ -2,6 +2,7 @@
 
 import argparse
 from decimal import Decimal
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,17 +16,19 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "evidence/film"
 SIZE = (1920, 1080)
 CAPTION_BOX = (100, 943, 1720, 88)
-FPS = 30
+FPS = 15
+VIEW_FPS = 8
 CLIPS = {
-    "01-order": ("Pick a chart order from the worklist.", (4, 4)),
-    "02-confirm": ("Review, correct and confirm the image fields.", (5, 5)),
-    "03-archive": ("The archive receives the confirmed image.", (5, 7)),
-    "04-recovery": ("The queued image arrives once when the archive returns.", (5, 4, 5)),
-    "05-gate": ("All eleven checks pass on a fresh clone.", (14,)),
+    "01-order": ("Pick a chart order from the worklist.", (10,)),
+    "02-confirm": ("Review, correct and confirm the image fields.", (15,)),
+    "03-archive": ("The archive receives the confirmed image.", (10,)),
+    "04-recovery": ("The queued image arrives once when the archive returns.", (17,)),
+    "05-gate": ("All eleven checks pass on a fresh clone.", (10,)),
 }
-STILLS = {"01-order": 4, "03-archive": 5, "05-gate": 0}
+STILLS = {"01-order": 8, "03-archive": 8, "05-gate": 0}
 BANNED = re.compile(
-    r"qemu|orthanc|wireshark|tshark|horos|osirix|weasis|simulated|fake|sample|test\s+(image|data|rig)|\b(?:lane|worker|lead)\b",
+    r"qemu|orthanc|wireshark|tshark|horos|osirix|weasis|chromium|playwright|asciinema|ffmpeg|"
+    r"simulated|fake|sample|test\s+(image|data|rig)|\b(?:lane|worker|lead)\b",
     re.I,
 )
 
@@ -53,11 +56,6 @@ def captions_srt():
 def extract(clip, second, image):
     media("ffmpeg", "-v", "error", "-y", "-ss", second, "-threads", 2, "-i", clip,
           "-frames:v", 1, "-threads", 1, image)
-
-
-def pixels(image):
-    return media("ffmpeg", "-v", "error", "-threads", 1, "-i", image,
-                 "-frames:v", 1, "-pix_fmt", "rgb24", "-f", "md5", "-")
 
 
 def read_text(image, mode):
@@ -92,56 +90,155 @@ def inspect_media(output):
     return durations
 
 
+def digest(path):
+    with path.open("rb") as content:
+        return hashlib.file_digest(content, "sha256").hexdigest()
+
+
+def cast_events(path):
+    with path.open(encoding="utf-8") as recording:
+        header = json.loads(recording.readline())
+        events = [json.loads(line) for line in recording]
+    if header["version"] != 2 or (header["width"], header["height"]) != (86, 23):
+        raise ValueError(f"{path.name} has the wrong terminal size or format")
+    if not events or events != sorted(events, key=lambda event: event[0]):
+        raise ValueError(f"{path.name} has no ordered terminal events")
+    return header, [event for event in events if event[1] == "o"]
+
+
+def inspect_sources(output, durations):
+    path = output / "sources.json"
+    if not path.is_file():
+        raise ValueError("first 10 s lack live capture evidence (sources.json missing)")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    sources = {
+        "01-order": [("station.cast", "terminal")],
+        "02-confirm": [("station.cast", "terminal")],
+        "03-archive": [("arrival-source.mp4", "browser")],
+        "04-recovery": [("recovery.cast", "terminal"), ("recovery-source.mp4", "browser")],
+        "05-gate": [],
+    }
+    if set(manifest["clips"]) != set(CLIPS):
+        raise ValueError("capture list differs from the clip plan")
+    capture_names = {name for spans in sources.values() for name, _ in spans}
+    if set(manifest["captures"]) != capture_names:
+        raise ValueError("source recording list differs from the clip plan")
+
+    duration_by_capture = {}
+    for name, want in manifest["captures"].items():
+        capture = output / name
+        if digest(capture) != want:
+            raise ValueError(f"source recording digest differs for {name}")
+        if name.endswith(".cast"):
+            _, events = cast_events(capture)
+            recorded = "".join(event[2] for event in events)
+            markers = ("QNX> ", "uname -a", "Selected PHANTOM002", "Confirmed tags", "Submitted ") if name == "station.cast" else (
+                "QNX> ", "./scanstation status", " failed ", " sent "
+            )
+            if not all(marker in recorded for marker in markers):
+                raise ValueError(f"{name} is missing guest output")
+            duration_by_capture[name] = events[-1][0]
+        else:
+            streams = json.loads(media("ffprobe", "-v", "error", "-show_streams", "-of", "json", capture))["streams"]
+            if len(streams) != 1 or streams[0].get("avg_frame_rate") != f"{VIEW_FPS}/1":
+                raise ValueError(f"{name} is missing the steady browser capture")
+            duration_by_capture[name] = float(streams[0]["duration"])
+
+    for stem, wanted in sources.items():
+        item = manifest["clips"][stem]
+        spans = item["sources"]
+        if [(span["file"], span["kind"]) for span in spans] != wanted:
+            raise ValueError(f"{stem} lacks its live capture")
+        if digest(output / f"{stem}.mp4") != item["sha256"]:
+            raise ValueError(f"{stem} differs from the recorded cut")
+        for span in spans:
+            start = span["start"]
+            x, y, width, height = span["box"]
+            if start < 0 or start + durations[stem] > duration_by_capture[span["file"]]:
+                raise ValueError(f"{stem} runs outside the live capture")
+            if min(x, y, width, height) < 1 or x + width > SIZE[0] or y + height > CAPTION_BOX[1]:
+                raise ValueError(f"{stem} has an invalid live picture area")
+
+    if durations["01-order"] < 10:
+        raise ValueError("first 10 s lack live terminal coverage")
+    print("PASS first 10 s covered by the timed guest recording. Four live clips have original captures.")
+
+
 def inspect_frames(output, durations, work):
     from PIL import Image
 
     frame, strip = work / "frame.png", work / "caption.png"
-    seen_order = False
-    checked = 0
-    for stem, (caption, holds) in CLIPS.items():
+    wanted = {
+        "01-order": ("uname -a", "Selected PHANTOM002"),
+        "02-confirm": ("Proposal rejected", "Confirmed tags"),
+        "03-archive": ("No images stored yet.", "Newest stored image", "PHANTOM002"),
+        "04-recovery": ("failed", "sent", "Newest stored image"),
+        "05-gate": ("1,000 unique images",),
+    }
+    caption_cache = {}
+    checked = reads = 0
+    for stem, (caption, _) in CLIPS.items():
         clip = output / f"{stem}.mp4"
-        starts = {sum(holds[:n]) for n in range(len(holds))}
-        seconds = set(range(0, durations[stem], 2)) | starts | {durations[stem] - 1}
-        if stem in STILLS:
-            seconds.add(STILLS[stem])
-        for second in sorted(seconds):
-            extract(clip, second, frame)
-            visible = read_text(frame, 11)
-            match = BANNED.search(visible)
-            if match:
-                raise ValueError(f"blocked word {match[0]!r} in {clip.name} at {second} s")
-            with Image.open(frame) as image:
-                x, y, width, height = CAPTION_BOX
-                image.crop((x, y, x + width, y + height)).save(strip)
-            screen_caption = read_text(strip, 7)
-            if screen_caption != caption:
-                raise ValueError(f"caption differs in {clip.name} at {second} s: {screen_caption!r}")
-            if stem == "01-order" and second < 10 and "Selected PHANTOM002" in visible:
-                if not seen_order:
-                    print(f"PASS selected worklist order visible at {second} s")
-                seen_order = True
-            if STILLS.get(stem) == second:
-                still = output / f"{stem}.png"
-                with Image.open(still) as image:
-                    if image.format != "PNG" or image.size != SIZE:
-                        raise ValueError(f"{still.name} is not a 1080p PNG")
-                if pixels(still) != pixels(frame):
-                    raise ValueError(f"{still.name} pixels differ from the clip")
-            checked += 1
-    if not seen_order:
-        raise ValueError("selected worklist order not visible in the first 10 s")
-    return checked
+        seen = set()
+        text_cache = {}
+        with subprocess.Popen(
+            ["ffmpeg", "-v", "error", "-nostdin", "-threads", "2", "-i", str(clip),
+             "-pix_fmt", "rgb24", "-threads", "1", "-f", "rawvideo", "-"],
+            stdout=subprocess.PIPE,
+        ) as decoder:
+            for number in range(durations[stem] * FPS):
+                data = decoder.stdout.read(SIZE[0] * SIZE[1] * 3)
+                if len(data) != SIZE[0] * SIZE[1] * 3:
+                    raise ValueError(f"{clip.name} ended at frame {number}")
+                key = hashlib.blake2b(data, digest_size=16).digest()
+                if key not in text_cache:
+                    image = Image.frombytes("RGB", SIZE, data)
+                    image.save(frame)
+                    visible = read_text(frame, 11)
+                    match = BANNED.search(visible)
+                    if match:
+                        decoder.kill()
+                        decoder.wait()
+                        raise ValueError(f"blocked word {match[0]!r} in {clip.name} at frame {number}")
+                    x, y, width, height = CAPTION_BOX
+                    cropped = image.crop((x, y, x + width, y + height))
+                    crop_key = hashlib.blake2b(cropped.tobytes(), digest_size=16).digest()
+                    if crop_key not in caption_cache:
+                        cropped.save(strip)
+                        caption_cache[crop_key] = read_text(strip, 7)
+                    screen_caption = caption_cache[crop_key]
+                    if screen_caption != caption:
+                        raise ValueError(f"caption differs in {clip.name} at frame {number}: {screen_caption!r}")
+                    text_cache[key] = visible
+                    reads += 1
+                visible = re.sub(r"\bPHANTOM[O0]{2}2\b", "PHANTOM002", text_cache[key], flags=re.I)
+                seen.update(marker for marker in wanted[stem] if marker.lower() in visible.lower())
+                if stem in STILLS and number == STILLS[stem] * FPS:
+                    still = output / f"{stem}.png"
+                    with Image.open(still) as image:
+                        if image.format != "PNG" or image.size != SIZE or image.convert("RGB").tobytes() != data:
+                            raise ValueError(f"{still.name} pixels differ from the clip")
+                checked += 1
+            if decoder.stdout.read(1) or decoder.wait() != 0:
+                raise ValueError(f"{clip.name} has extra frames or did not decode")
+        if seen != set(wanted[stem]):
+            raise ValueError(f"{clip.name} missing visible text: {', '.join(sorted(set(wanted[stem]) - seen))}")
+        print(f"PASS {clip.name} screen text, caption and {durations[stem] * FPS} frames", flush=True)
+    return checked, reads
 
 
 def check(output):
+    if not (output / "sources.json").is_file():
+        raise ValueError("first 10 s lack live capture evidence (sources.json missing)")
     durations = inspect_media(output)
+    inspect_sources(output, durations)
     if (output / "captions.srt").read_text(encoding="utf-8") != captions_srt():
         raise ValueError("caption text or timing differs from the clip plan")
-    if len(list(output.glob("*.png"))) != len(STILLS):
-        raise ValueError("expected exactly three stills")
+    if {path.stem for path in output.glob("*.png")} != set(STILLS):
+        raise ValueError("expected exactly three named stills")
     with tempfile.TemporaryDirectory(prefix="film-check.") as temp:
-        frames = inspect_frames(output, durations, Path(temp))
-    print(f"PASS {frames} frames read. Onscreen captions match. No blocked words.")
+        frames, reads = inspect_frames(output, durations, Path(temp))
+    print(f"PASS all {frames} frames checked. Read {reads} distinct frames. No blocked words.")
     print(f"PASS {len(CLIPS)} silent clips and {len(STILLS)} matching stills. Total {sum(durations.values())} s.")
 
 
@@ -151,5 +248,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         check(args.output)
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         sys.exit(f"FAIL film: {error}")

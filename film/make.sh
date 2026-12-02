@@ -4,6 +4,7 @@ cd -- "$(dirname -- "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1
 mode=${1:-capture}
 machine=${2:-l5-sol-a-1}
+film_python=${FILM_PYTHON:-python3}
 case "$mode" in
     capture|check|plant) ;;
     *) printf 'Use capture, check or plant.\n' >&2; exit 2 ;;
@@ -37,8 +38,9 @@ if [[ $mode == capture ]]; then
         exit 1
     fi
     for attempt in {1..20}; do
-        if python3 -Bu film/capture.py "$film_work" "$machine" > "$film_work/capture.log" 2>&1; then
-            cat "$film_work/capture.log"
+        if "$film_python" -Bu film/capture.py "$film_work" "$machine" > "$film_work/capture.log" 2>&1; then
+            sed '/^T6 run files: /d' "$film_work/capture.log" | tee "$film_work/receipt.txt"
+            qvm list | awk -v name="$machine" '$1 == name && $2 == "inactive" { print "Guest inactive: " $1 "."; down=1 } END { exit !down }' | tee -a "$film_work/receipt.txt"
             break
         fi
         if (( attempt == 20 )) || ! grep -Fq 'limit reached:' "$film_work/capture.log"; then
@@ -50,18 +52,13 @@ if [[ $mode == capture ]]; then
     done
 fi
 
-if [[ -n ${FILM_TOOLS:-} ]]; then
-    libs=$FILM_TOOLS/lib/x86_64-linux-gnu
-    export PATH="$FILM_TOOLS/bin:$PATH"
-    export LD_LIBRARY_PATH="$libs:$libs/blas:$libs/lapack${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-    export TESSDATA_PREFIX="$FILM_TOOLS/share/tesseract-ocr/5/tessdata"
-fi
-
 case "$mode" in
     capture)
-        python3 -B film/render.py "$film_work"
-        python3 -B film/check.py
+        "$film_python" -B film/render.py "$film_work"
+        "$film_python" -B film/check.py | tee "$film_work/check.txt"
+        cp -- "$film_work/receipt.txt" film/live-run.txt
+        cp -- "$film_work/check.txt" film/check-after.txt
         ;;
-    check) python3 -B film/check.py ;;
-    plant) python3 -B film/plant.py "$film_work" ;;
+    check) "$film_python" -B film/check.py ;;
+    plant) "$film_python" -B film/plant.py "$film_work" ;;
 esac

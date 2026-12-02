@@ -1,24 +1,27 @@
 # Scan station film
 
-The five clips in [the film folder](../evidence/film/) run for 58 seconds and have no audio. Play them in number order. The caption file uses the combined clip times. The three stills come from the encoded clips.
+Play the five [clips](../evidence/film/) in number order. They run for 62 seconds and have no audio. The first four clips show a live run of the QNX scan station and its hospital archive viewer. Operator input and page refreshes are scripted. The terminal recording preserves the guest output and the time between actions.
 
-The first four clips use a real scan station session. Operator input is scripted. The worklist returns two chart orders. The operator selects the second order and corrects its fields. The archive is read back to confirm the stored fields and chart pixels. The archive is then stopped and restarted. The outbox retries the waiting image, and the archive records one new receipt. The last clip uses the [lane lead's recorded gate results](../evidence/gate-lead-20261202-repo-qvm.md). The capture does not rerun the full gate.
+The browser captures the empty viewer and the confirmed chart as it arrives. During recovery the page holds the first chart while the station shows the queued image. The new chart appears after the archive returns. The archive receipt count increases from one to two. Both stored charts have the confirmed fields and the original pixels.
 
-## Run
+The last clip uses the eleven [recorded check results](../evidence/gate-lead-20261202-repo-qvm.md). The film capture does not run the full set of checks.
 
-Run the commands from the checkout in the Linux build environment. Install the video, text recognition and image packages listed below. For capture, use the guest kit and host services required by the station gate. The capture uses a private guest and closes it when finished. No window opens.
+## Make and check the film
+
+Run from the checkout in the Linux build environment. Use the guest kit, media tools, and host services used by the station checks. The browser needs its hidden browser build in the local cache. The commands open no window and play no sound.
 
 ```sh
-sudo apt-get install ffmpeg tesseract-ocr tesseract-ocr-eng python3-pil fonts-dejavu-core
-bash film/make.sh capture l5-sol-a-1
+sudo apt-get install ffmpeg tesseract-ocr tesseract-ocr-eng asciinema python3-pil python3-pexpect python3-pyte fonts-dejavu-core python3-venv
+python3 -m venv --system-site-packages ~/.venvs/station-film
+~/.venvs/station-film/bin/python -m pip install playwright
+~/.venvs/station-film/bin/python -m playwright install chromium
+FILM_PYTHON=~/.venvs/station-film/bin/python bash film/make.sh capture l5-sol-a-1
 bash film/make.sh check
 bash film/make.sh plant
 ```
 
-Set `DCMTK_BUILD_DIR` to reuse a compatible station gate build with `bin/storescu`. Without it the script builds the station modules in a temporary folder on the Linux disk. Set `FILM_TOOLS` if the media packages are already unpacked under a private package directory.
+Set `DCMTK_BUILD_DIR` to reuse a compatible station build with `bin/storescu`. Without it the script builds the needed modules in a temporary Linux folder. Set `FILM_CHROMIUM` to use an existing compatible executable from the browser cache.
 
-The checker reads the video at each scene change and at two second intervals. It reads the caption directly from the picture and matches it to the caption file. It checks that the first clip shows the selected order and compares each still pixel for pixel. The last command plants a blocked word on one frame in a temporary copy and requires the checker to reject it.
+The [source list](../evidence/film/sources.json) ties each live clip to its original recording. The checker reads every frame, reuses the text read for identical frames, and compares the visible captions with the timed caption file. It also compares the three stills with the clips. The planted word check inserts one word on a single frame in a temporary copy.
 
-The check receipts are [before](check-before.txt), [after](check-after.txt) and [planted word](check-planted.txt).
-
-The [capture receipt](live-run.txt) records the archive checks and guest cleanup.
+The check outputs are [before](check-before.txt), [after](check-after.txt) and [planted word](check-planted.txt). The [capture receipt](live-run.txt) shows the archive counts and shutdown.

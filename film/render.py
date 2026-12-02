@@ -1,184 +1,209 @@
-"""Lay out the captured session as a silent film."""
+"""Cut the timed terminal recording and live page capture into the film."""
 
 import argparse
 import json
 from pathlib import Path
+import shutil
 import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
+import pyte
 
-from check import BANNED, CAPTION_BOX, CLIPS, FPS, OUTPUT, SIZE, STILLS, captions_srt, extract
+from check import (
+    BANNED, CAPTION_BOX, CLIPS, FPS, OUTPUT, SIZE, STILLS, VIEW_FPS,
+    captions_srt, cast_events, digest, extract,
+)
 
 
 BG = "#0a141e"
 PANEL = "#122434"
-EDGE = "#294356"
 WHITE = "#f4f7f9"
 MUTED = "#b8c8d4"
 GREEN = "#78e9bb"
-AMBER = "#ffcc80"
 FONTS = Path("/usr/share/fonts/truetype/dejavu")
+TITLES = {
+    "01-order": "Choose a worklist order",
+    "02-confirm": "Review the image fields",
+    "03-archive": "Receive the confirmed image",
+    "04-recovery": "Send after the archive returns",
+    "05-gate": "Eleven checks passed",
+}
 
 
 def font(style, size):
     return ImageFont.truetype(str(FONTS / f"DejaVu{style}.ttf"), size)
 
 
-class Canvas:
-    def __init__(self, stem, title, stage):
-        self.image = Image.new("RGB", SIZE, BG)
-        self.draw = ImageDraw.Draw(self.image)
-        self.text(100, 54, "DCMTK SCAN STATION", 28, GREEN, "Sans-Bold")
-        self.text(97, 110, title, 64, WHITE, "Sans-Bold")
-        self.text(100, 197, stage, 28, MUTED)
-        self.draw.line((100, 253, 1820, 253), fill=EDGE, width=2)
-        x, y, width, height = CAPTION_BOX
-        self.draw.rounded_rectangle((x, y, x + width, y + height), 12, fill=PANEL)
-        self.text(x + 30, y + 23, CLIPS[stem][0], 34, WHITE, "Sans-Bold")
-
-    def text(self, x, y, value, size, color=WHITE, style="Sans"):
-        if BANNED.search(value):
-            raise ValueError("blocked screen text")
-        face = font(style, size)
-        if x + face.getlength(value) > 1815 or y + size + 7 > SIZE[1]:
-            raise ValueError(f"screen text overflows: {value}")
-        self.draw.text((x, y), value, font=face, fill=color)
-
-    def box(self, x, y, width, height):
-        self.draw.rounded_rectangle((x, y, x + width, y + height), 14, fill=PANEL, outline=EDGE, width=2)
-
-    def console(self, title, lines, width=1720):
-        self.box(100, 300, width, 580)
-        self.text(138, 332, title, 28, GREEN, "Sans-Bold")
-        self.draw.line((138, 390, 100 + width - 38, 390), fill=EDGE, width=2)
-        for index, line in enumerate(lines):
-            color = GREEN if line.startswith(("Selected", "Confirmed", "Submitted", ">")) else WHITE
-            if font("SansMono", 31).getlength(line) > width - 76:
-                raise ValueError(f"console line too wide: {line}")
-            self.text(138, 422 + index * 62, line, 31, color, "SansMono")
-
-    def cards(self, cards):
-        for index, (label, value, detail, color) in enumerate(cards):
-            x = 100 + index * 580
-            self.box(x, 332, 560, 508)
-            self.text(x + 34, 380, label, 28, MUTED, "Sans-Bold")
-            self.text(x + 34, 478, value, 64, color, "Sans-Bold")
-            self.text(x + 34, 615, detail, 30)
+def text(draw, x, y, value, face, color=WHITE):
+    if BANNED.search(value) or x + face.getlength(value) > SIZE[0] - 80:
+        raise ValueError(f"Invalid screen text: {value}")
+    draw.text((x, y), value, font=face, fill=color)
 
 
-def matches(lines, *prefixes):
-    return [next(line for line in lines if line.startswith(prefix)) for prefix in prefixes]
+def base(stem):
+    image = Image.new("RGB", SIZE, BG)
+    draw = ImageDraw.Draw(image)
+    text(draw, 100, 43, "DCMTK SCAN STATION", font("Sans-Bold", 24), GREEN)
+    text(draw, 97, 79, TITLES[stem], font("Sans-Bold", 53))
+    x, y, width, height = CAPTION_BOX
+    draw.rounded_rectangle((x, y, x + width, y + height), 12, fill=PANEL)
+    text(draw, x + 30, y + 23, CLIPS[stem][0], font("Sans-Bold", 34))
+    return image
 
 
-def scenes(work):
-    data = json.loads((work / "capture.json").read_text(encoding="utf-8"))
-    lines = data["transcript"]
-    orders = matches(lines, "1 PHANTOM001 ", "2 PHANTOM002 ", "Enter order number")
-    selected, proposed_name, proposed_study = matches(lines, "Selected ", "PatientName=", "StudyDescription=")
-    correction = lines[lines.index("Proposal rejected"):]
-    edited = matches(correction, "PatientName=", "StudyDescription=", "Confirmed tags")
-    submitted, = matches(lines, "Submitted ")
-    short_first = data["first"][-16:]
-    short_second = data["second"][-16:]
+def gate_card(image, rows):
+    draw = ImageDraw.Draw(image)
+    text(draw, 100, 167, "Fresh clone  /  2 December 2026", font("Sans", 28), MUTED)
+    columns = (100, 335, 1040, 1680)
+    for x, label in zip(columns, ("ROW", "CHECK", "EVIDENCE", "RESULT")):
+        text(draw, x, 236, label, font("Sans-Bold", 25), MUTED)
+    face = font("Sans", 29)
+    for index, row in enumerate(rows):
+        y = 286 + index * 54
+        draw.rectangle((90, y, 1820, y + 48), fill=PANEL if index % 2 == 0 else BG)
+        for x, value in zip(columns, row):
+            text(draw, x, y + 5, value, face, GREEN if value == "PASS" else WHITE)
 
-    stem = "01-order"
-    page = Canvas(stem, "Choose a worklist order", "Scan station console")
-    page.console("Orders returned", [*orders, "> 2"])
-    yield stem, page
-    page = Canvas(stem, "Order selected", "Scan station console")
-    page.console("Order selection", [*orders, "> 2", selected])
-    yield stem, page
 
-    stem = "02-confirm"
-    page = Canvas(stem, "Review the proposed fields", "Scan station console")
-    page.console("Field proposal", [selected, proposed_name, proposed_study,
-                                    "Enter confirm, reject or cancel:", "> reject"])
-    yield stem, page
-    page = Canvas(stem, "Confirm the corrected fields", "Scan station console")
-    page.console("Operator confirmation", ["Proposal rejected", *edited[:2], "> confirm", edited[2]])
-    yield stem, page
+def terminal_frames(path, start, count, size, compact):
+    header, events = cast_events(path)
+    screen = pyte.Screen(header["width"], header["height"])
+    stream = pyte.Stream(screen)
+    index = 0
+    face = font("SansMono", 17 if compact else 30)
+    line_height = 25 if compact else 32
+    last = None
+    for frame in range(count):
+        when = start + frame / FPS
+        while index < len(events) and events[index][0] <= when:
+            stream.feed(events[index][2])
+            index += 1
+        state = tuple(screen.display)
+        if state != last:
+            panel = Image.new("RGB", size, "#0c1924")
+            draw = ImageDraw.Draw(panel)
+            for row, value in enumerate(state):
+                draw.text((24, 24 + row * line_height), value.rstrip(), font=face, fill=WHITE)
+            last = state
+        yield panel
 
-    stem = "03-archive"
-    page = Canvas(stem, "Send the confirmed image", "Scan station console")
-    page.console("Image submitted to the outbox", [edited[2], submitted, f"Image ID ends in {short_first}"])
-    yield stem, page
-    page = Canvas(stem, "The image is in the archive", "Archive readback")
-    page.box(100, 300, 1020, 580)
-    tags = data["fields"]
-    fields = [
-        ("Order", tags["AccessionNumber"]),
-        ("Name", tags["PatientName"]),
-        ("Study", tags["StudyDescription"]),
-        ("Image ID ending", short_first),
-        ("Archive count", f"{data['archive_before']} image"),
-    ]
-    for i, (label, value) in enumerate(fields):
-        y = 341 + i * 100
-        page.text(140, y, label, 27, MUTED)
-        page.text(140, y + 33, value, 38, GREEN if i == 4 else WHITE, "Sans-Bold")
-    page.box(1145, 300, 675, 580)
-    size = (int(tags["Columns"]), int(tags["Rows"]))
-    chart = Image.frombytes("RGB", size, (work / "chart.rgb").read_bytes())
-    page.image.paste(chart.resize((452, 452), Image.Resampling.NEAREST), (1256, 330))
-    page.text(1256, 803, f"Archive pixels  /  {size[0]} by {size[1]}", 29, MUTED)
-    yield stem, page
 
-    stem = "04-recovery"
-    page = Canvas(stem, "The archive goes offline", f"Next image ID ends in {short_second}")
-    page.cards([
-        ("ARCHIVE", "Offline", "Archive listener stopped", AMBER),
-        ("STATION", "Submitted", "Image handed to the outbox", GREEN),
-        ("OUTBOX", "Waiting", "One image waiting to retry", AMBER),
-    ])
-    yield stem, page
-    page = Canvas(stem, "The archive comes back", f"Queued image ID ends in {short_second}")
-    page.cards([
-        ("ARCHIVE", "Online", "Same archive reopened", GREEN),
-        ("OUTBOX", "Sent", f"{data['attempts']} send attempts", GREEN),
-        ("STORED IMAGES", str(data["archive_after"]), f"Previously {data['archive_before']}", WHITE),
-    ])
-    yield stem, page
-    page = Canvas(stem, "One new archive receipt", f"Queued image ID ends in {short_second}")
-    page.cards([
-        ("NEW RECEIPTS", str(data["new_receipts"]), "For the queued image", GREEN),
-        ("IMAGE FIELDS", "Match", "Same confirmed order and fields", GREEN),
-        ("IMAGE PIXELS", "Match", "Same chart as the capture", GREEN),
-    ])
-    yield stem, page
+def browser_frames(path, duration, size):
+    width, height = size
+    with subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-nostdin", "-threads", "2", "-i", str(path),
+         "-vf", f"fps={FPS},scale={width}:{height}", "-pix_fmt", "rgb24",
+         "-f", "rawvideo", "-threads", "1", "-"],
+        stdout=subprocess.PIPE,
+    ) as decoder:
+        for _ in range(duration * FPS):
+            data = decoder.stdout.read(width * height * 3)
+            if len(data) != width * height * 3:
+                raise ValueError("Live viewer capture ended early")
+            yield Image.frombytes("RGB", size, data)
+        for _ in iter(lambda: decoder.stdout.read(1024 * 1024), b""):
+            pass
+        if decoder.wait() != 0:
+            raise ValueError("Live viewer capture could not be decoded")
 
-    stem = "05-gate"
-    page = Canvas(stem, "Eleven checks passed", "Fresh clone  /  2 December 2026")
-    for x, label in [(100, "ROW"), (335, "CHECK"), (1040, "EVIDENCE"), (1680, "RESULT")]:
-        page.text(x, 280, label, 25, MUTED, "Sans-Bold")
-    for index, row in enumerate(data["gate"]):
-        y = 324 + index * 50
-        page.draw.rectangle((90, y, 1820, y + 45), fill=PANEL if index % 2 == 0 else BG)
-        for x, value in zip((100, 335, 1040, 1680), row):
-            page.text(x, y + 4, value, 29, GREEN if value == "PASS" else WHITE)
-    yield stem, page
+
+def encode(path, frames):
+    with subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pixel_format", "rgb24",
+         "-video_size", f"{SIZE[0]}x{SIZE[1]}", "-framerate", str(FPS), "-i", "-",
+         "-an", "-c:v", "libx264", "-threads", "3", "-preset", "fast", "-qp", "8",
+         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path)],
+        stdin=subprocess.PIPE,
+    ) as encoder:
+        for frame in frames:
+            encoder.stdin.write(frame)
+        encoder.stdin.close()
+        if encoder.wait() != 0:
+            raise ValueError(f"Could not encode {path.name}")
+
+
+def compose(stem, spans, output, capture, duration):
+    layout = base(stem)
+    if not spans:
+        gate_card(layout, capture["gate"])
+        yield from (layout.tobytes(),) * (duration * FPS)
+        return
+
+    panels = []
+    for span in spans:
+        x, y, width, height = span["box"]
+        path = output / span["file"]
+        if span["kind"] == "terminal":
+            frames = terminal_frames(path, span["start"], duration * FPS, (width, height), len(spans) == 2)
+        else:
+            frames = browser_frames(path, duration, (width, height))
+        panels.append((frames, (x, y)))
+
+    for contents in zip(*(frames for frames, _ in panels), strict=True):
+        image = layout.copy()
+        for panel, (_, position) in zip(contents, panels):
+            image.paste(panel, position)
+        yield image.tobytes()
+
+
+def source(name, kind, start, box):
+    return {"file": name, "kind": kind, "start": start, "box": box}
+
+
+def prompt_offset(path):
+    _, events = cast_events(path)
+    terminal = ""
+    for when, _, content in events:
+        terminal += content
+        if "QNX> " in terminal:
+            return when
+    raise ValueError("QNX prompt missing from the terminal recording")
 
 
 def render(work, output):
     output.mkdir(parents=True, exist_ok=True)
-    frames = {stem: [] for stem in CLIPS}
-    for stem, page in scenes(work):
-        frame = work / f"{stem}.{len(frames[stem])}.png"
-        page.image.save(frame)
-        frames[stem].append(frame)
-    for stem, (_, holds) in CLIPS.items():
-        manifest = work / f"{stem}.concat"
-        entries = [f"file {frame.name}\nduration {hold}\n"
-                   for frame, hold in zip(frames[stem], holds, strict=True)]
-        manifest.write_text("".join(entries) + f"file {frames[stem][-1].name}\n", encoding="ascii")
-        clip = output / f"{stem}.mp4"
+    capture = json.loads((work / "capture.json").read_text(encoding="utf-8"))
+    raw_files = ("station.cast", "recovery.cast", "arrival-source.mp4", "recovery-source.mp4")
+    station, recovery, arrival, restored = raw_files
+    for name in (station, recovery):
+        shutil.copyfile(work / name, output / name)
+    for name, directory, stem in ((arrival, "arrival", "03-archive"), (restored, "recovery", "04-recovery")):
         subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "1", "-i", str(manifest),
-             "-t", str(sum(holds)), "-vf", f"fps={FPS}", "-an", "-c:v", "libx264", "-threads", "3",
-             "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(clip)],
-            check=True, timeout=120,
+            ["ffmpeg", "-v", "error", "-y", "-framerate", str(VIEW_FPS), "-i",
+             str(work / directory / "%04d.png"), "-t", str(sum(CLIPS[stem][1])),
+             "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2:color=0x101923",
+             "-an", "-c:v", "libx264", "-threads", "2", "-qp", "8", "-pix_fmt", "yuv420p", str(output / name)],
+            check=True, timeout=90,
         )
+
+    begin = prompt_offset(output / station)
+    clips = {
+        "01-order": [source(station, "terminal", begin, [100, 157, 1720, 766])],
+        "02-confirm": [source(station, "terminal", begin + sum(CLIPS["01-order"][1]), [100, 157, 1720, 766])],
+        "03-archive": [source(arrival, "browser", 0, [404, 154, 1112, 770])],
+        "04-recovery": [
+            source(recovery, "terminal", prompt_offset(output / recovery) + capture["recovery_offset"],
+                   [100, 155, 884, 768]),
+            source(restored, "browser", 0, [1000, 155, 820, 714]),
+        ],
+        "05-gate": [],
+    }
+
+    for stem, (_, holds) in CLIPS.items():
+        clip = output / f"{stem}.mp4"
+        encode(clip, compose(stem, clips[stem], output, capture, sum(holds)))
         if stem in STILLS:
             extract(clip, STILLS[stem], output / f"{stem}.png")
+        print(f"Rendered {clip.name}", flush=True)
+
+    manifest = {
+        "captures": {name: digest(output / name) for name in raw_files},
+        "clips": {
+            stem: {"sources": spans, "sha256": digest(output / f"{stem}.mp4")}
+            for stem, spans in clips.items()
+        },
+    }
+    (output / "sources.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (output / "captions.srt").write_text(captions_srt(), encoding="utf-8")
 
 

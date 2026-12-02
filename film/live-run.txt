@@ -1,5 +1,8 @@
-Confirmed chart stored. Archive fields and pixels match.
-Archive stopped. One image is waiting to retry.
-Archive returned. Exactly one new receipt. Archive fields and pixels match.
+Browser closed: arrival.
+First image stored. Visible fields and pixels match.
+Archive listener stopped. One image is waiting in the station outbox.
+Browser closed: recovery.
+Archive returned. Exactly one new image and one new receipt. Fields and pixels match.
 Guest is down
-Guest service state: inactive
+T6 passed
+Guest inactive: l5-sol-a-1.

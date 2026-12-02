@@ -1,0 +1,89 @@
+{
+  "captures": {
+    "station.cast": "cd38408fe17b3ee56806f5ed80b52970f3779521968b4132a642afd48fad53fa",
+    "recovery.cast": "765938e937a9f008da40df1f997b5b8a956d91139f8efbc0c0aa84bea1f20ac2",
+    "arrival-source.mp4": "809f2daa930f8e887316ed215ce79182add423f5ef366fe5e0dd6bcb473df275",
+    "recovery-source.mp4": "8746c468202830df2dd5088f70166a62db2146e788556db8676a9a6af4057f43"
+  },
+  "clips": {
+    "01-order": {
+      "sources": [
+        {
+          "file": "station.cast",
+          "kind": "terminal",
+          "start": 0.16193,
+          "box": [
+            100,
+            157,
+            1720,
+            766
+          ]
+        }
+      ],
+      "sha256": "dadbb2de378dcd3a1daccfcd41dd26427b25ab0baa5cf8025a936ae583b964e9"
+    },
+    "02-confirm": {
+      "sources": [
+        {
+          "file": "station.cast",
+          "kind": "terminal",
+          "start": 10.16193,
+          "box": [
+            100,
+            157,
+            1720,
+            766
+          ]
+        }
+      ],
+      "sha256": "b38b007c906196235119db5ef254d0fd5f3f543a3ae9d3037eaca4552bbe6d87"
+    },
+    "03-archive": {
+      "sources": [
+        {
+          "file": "arrival-source.mp4",
+          "kind": "browser",
+          "start": 0,
+          "box": [
+            404,
+            154,
+            1112,
+            770
+          ]
+        }
+      ],
+      "sha256": "ae83790aa4b38ca518ddf81db087dc8816ff7e5b583ca4feeae66cce7886d45e"
+    },
+    "04-recovery": {
+      "sources": [
+        {
+          "file": "recovery.cast",
+          "kind": "terminal",
+          "start": 0.588961331001298,
+          "box": [
+            100,
+            155,
+            884,
+            768
+          ]
+        },
+        {
+          "file": "recovery-source.mp4",
+          "kind": "browser",
+          "start": 0,
+          "box": [
+            1000,
+            155,
+            820,
+            714
+          ]
+        }
+      ],
+      "sha256": "cf9dd7f093972f553020612f0c6e6cee218fb7586acf26ba12158aee1a47b4b9"
+    },
+    "05-gate": {
+      "sources": [],
+      "sha256": "26c0f42ca0899827c6daf1bd982914d287b03375147d7eae115976e2e8a6bae3"
+    }
+  }
+}
