@@ -1,0 +1,8 @@
+native ofstd: 78 passed, 78 run.
+cross ofstd: 78 passed, 78 run.
+native oficonv: 57 passed, 57 run.
+cross oficonv: 57 passed, 57 run.
+native dcmdata: 139 passed, 139 run.
+cross dcmdata: 139 passed, 139 run.
+PASS: T3 native and cross suite results match.
+T3 exit: 0
