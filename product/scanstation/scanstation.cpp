@@ -1,10 +1,12 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "scanstation.h"
+#include "../tagger/proposal.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
 #include "dcmtk/dcmdata/dcfilefo.h"
 #include "dcmtk/dcmdata/dcuid.h"
+#include "dcmtk/dcmdata/dcvrcs.h"
 #include "dcmtk/dcmdata/dcvrlo.h"
 #include "dcmtk/dcmdata/dcvrpn.h"
 #include "dcmtk/dcmdata/libi2d/i2d.h"
@@ -107,25 +109,15 @@ std::string get_text(DcmItem& item, const DcmTagKey& key) {
     return value.c_str();
 }
 
-struct Tags {
-    std::string name;
-    std::string description;
-};
-
-Tags split_tags(const std::string& text) {
-    const auto separator = text.find('\n');
-    if (separator == std::string::npos) throw std::invalid_argument("Missing tag values");
-    return {text.substr(0, separator), text.substr(separator + 1)};
-}
-
 bool printable(std::string_view value) {
     return std::all_of(value.begin(), value.end(), [](unsigned char c) { return c >= 32 && c <= 126; });
 }
 
-bool valid(const Tags& tags) {
-    return printable(tags.name) && printable(tags.description) &&
+bool valid(const CaptureTags& tags) {
+    return printable(tags.name) && printable(tags.description) && printable(tags.body_part) &&
            DcmPersonName::checkStringValue(tags.name.c_str(), "1").good() &&
-           DcmLongString::checkStringValue(tags.description.c_str(), "1").good();
+           DcmLongString::checkStringValue(tags.description.c_str(), "1").good() &&
+           DcmCodeString::checkStringValue(tags.body_part.c_str(), "1").good();
 }
 
 void save_picture(DcmFileFormat& file, E_TransferSyntax syntax, const std::string& output) {
@@ -210,14 +202,19 @@ public:
         return orders;
     }
 
-    std::optional<std::string> confirm_tags(const WorkOrder& order,
-                                            const std::string& proposed_tags) override {
-        Tags tags = split_tags(proposed_tags);
+    std::optional<CaptureTags> confirm_tags(const WorkOrder& order, CaptureTags tags) override {
+        const bool edit_body_part = !tags.body_part.empty();
+        bool picture_proposal = edit_body_part;
         std::cout << "Selected " << order.accession_number << '\n';
         for (;;) {
             std::cout << "PatientName=" << (printable(tags.name) ? tags.name : "[edit required]")
                       << "\nStudyDescription=" << (printable(tags.description) ? tags.description : "[edit required]")
-                      << "\nEnter confirm, reject or cancel:\n";
+                      << '\n';
+            if (edit_body_part) {
+                std::cout << (picture_proposal ? "BodyPartExamined (picture)=" : "BodyPartExamined=")
+                          << (printable(tags.body_part) ? tags.body_part : "[edit required]") << '\n';
+            }
+            std::cout << "Enter confirm, reject or cancel:\n";
             std::string action;
             if (!std::getline(std::cin, action) || action == "cancel") return std::nullopt;
             if (action == "confirm") {
@@ -226,20 +223,24 @@ public:
                     continue;
                 }
                 std::cout << "Confirmed tags\n";
-                return tags.name + '\n' + tags.description;
+                return tags;
             }
             if (action == "reject") {
                 std::cout << "Proposal rejected\nEnter PatientName:\n";
                 if (!std::getline(std::cin, tags.name)) return std::nullopt;
                 std::cout << "Enter StudyDescription:\n";
                 if (!std::getline(std::cin, tags.description)) return std::nullopt;
+                if (edit_body_part) {
+                    std::cout << "Enter BodyPartExamined or leave blank:\n";
+                    if (!std::getline(std::cin, tags.body_part)) return std::nullopt;
+                    picture_proposal = false;
+                }
             }
         }
     }
 
     Submission wrap(const WorkOrder& order, const std::string& picture_path,
-                    const std::string& confirmed_tags) override {
-        const Tags tags = split_tags(confirmed_tags);
+                    const CaptureTags& tags) override {
         if (!valid(tags)) throw std::invalid_argument("Invalid confirmed tags");
         I2DBmpSource picture;
         picture.setImageFile(picture_path.c_str());
@@ -262,10 +263,14 @@ public:
         check(request->putAndInsertString(DCM_ScheduledProcedureStepID, order.scheduled_step_id.c_str()), "Set step ID");
         const std::string uid = get_text(*image, DCM_SOPInstanceUID);
         if (uid.empty()) throw std::runtime_error("Picture has no image ID");
-        const std::string tag_text = "{\"00100010\":" + json_string(tags.name) +
-            ",\"00081030\":" + json_string(tags.description) + "}";
+        std::string tag_text = "{\"00100010\":" + json_string(tags.name) +
+            ",\"00081030\":" + json_string(tags.description);
+        if (!tags.body_part.empty()) {
+            check(image->putAndInsertString(DCM_BodyPartExamined, tags.body_part.c_str()), "Set body part");
+            tag_text += ",\"00180015\":" + json_string(tags.body_part);
+        }
         save_picture(file, syntax, output_);
-        return {uid, output_, tag_text};
+        return {uid, output_, tag_text + '}'};
     }
 
     Job hand_to_outbox(const Submission& object, Outbox& outbox) override {
@@ -312,7 +317,10 @@ void run_capture(ScanStation& station, const char* station_ae, const char* pictu
     const auto selected = select_order(orders);
     if (selected) {
         const auto& order = orders[*selected];
-        const auto confirmed = station.confirm_tags(order, order.patient_name + '\n' + order.procedure_description);
+        const char* port_text = std::getenv("SCANSTATION_TAGGER_PORT");
+        const unsigned port = port_text ? parse_number(port_text) : 0;
+        const auto body_part = port <= 65535 ? tagger::propose(picture, static_cast<unsigned short>(port)) : "";
+        const auto confirmed = station.confirm_tags(order, {order.patient_name, order.procedure_description, body_part});
         if (confirmed) {
             const auto object = station.wrap(order, picture, *confirmed);
             submit(object);
