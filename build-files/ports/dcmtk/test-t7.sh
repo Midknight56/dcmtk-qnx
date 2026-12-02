@@ -30,11 +30,23 @@ for arch in x86_64 aarch64; do
     mkdir -p "$unpacked"
     tar -xzf "$package" -C "$unpacked"
 
+    for file in lib/libdcmdata.a lib/libdcmnet.a include/dcmtk/dcmdata/dctk.h \
+        lib/libofstd.a lib/liboflog.a lib/liboficonv.a lib/libdcmimgle.a \
+        lib/libdcmimage.a lib/libdcmjpeg.a lib/libdcmjpls.a lib/libdcmtls.a \
+        lib/libdcmqrdb.a lib/libdcmwlm.a include/dcmtk/config/osconfig.h; do
+        if [[ ! -s $unpacked/$file ]]; then
+            printf 'T7: %s package missing %s\n' "$arch" "$file" >&2
+            exit 1
+        fi
+        cmp "$stage/$file" "$unpacked/$file"
+    done
+    grep -Fx '#define WITH_OPENSSL' "$unpacked/include/dcmtk/config/osconfig.h"
+
     case $arch in
         x86_64) machine='Advanced Micro Devices X86-64' ;;
         aarch64) machine='AArch64' ;;
     esac
-    for tool in dump2dcm dcmdump; do
+    for tool in dump2dcm dcmdump echoscu storescu storescp; do
         binary="$unpacked/bin/$tool"
         test -x "$binary"
         cmp "$stage/bin/$tool" "$binary"
@@ -43,13 +55,13 @@ for arch in x86_64 aarch64; do
             END { exit !matches }
         '
     done
-    test -s "$unpacked/share/dcmtk/dicom.dic"
-    test -s "$unpacked/share/doc/dcmtk/COPYRIGHT"
-    cmp "$stage/share/dcmtk/dicom.dic" "$unpacked/share/dcmtk/dicom.dic"
-    cmp "$stage/share/doc/dcmtk/COPYRIGHT" "$unpacked/share/doc/dcmtk/COPYRIGHT"
+    for file in share/dcmtk-3.7.1/dicom.dic share/doc/dcmtk-3.7.1/COPYRIGHT; do
+        test -s "$unpacked/$file"
+        cmp "$stage/$file" "$unpacked/$file"
+    done
     grep -Fx 'upstream=DCMTK-3.7.1 108acdae424d6999b2e398243938d8c563315ecf' "$unpacked/BUILD-INFO"
     grep -Fx "architecture=$arch" "$unpacked/BUILD-INFO"
-    printf 'T7: %s package has both tools and the dictionary\n' "$arch"
+    printf 'T7: %s package has libraries, headers, tools and the dictionary\n' "$arch"
 done
 
 cat > "$work/order.dump" <<'EOF'
@@ -59,16 +71,38 @@ cat > "$work/order.dump" <<'EOF'
 (0010,0010) PN [TEST^RECIPE]
 EOF
 
+cat > "$work/echo.sh" <<'EOF'
+set -eu
+export DCMDICTPATH="$PWD/share/dcmtk-3.7.1/dicom.dic"
+bin/storescp -v --single-process -aet RECIPESCP 11112 > storescp.log 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || :; wait "$server" 2>/dev/null || :; cat storescp.log' EXIT
+attempt=0
+until kill -0 "$server" 2>/dev/null &&
+    bin/echoscu -v -to 1 -ta 2 -td 2 -aec RECIPESCP 127.0.0.1 11112 > echoscu.log 2>&1; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 5 ]; then
+        cat echoscu.log 2>/dev/null || :
+        exit 1
+    fi
+    sleep 1
+done
+cat echoscu.log
+EOF
+
 remote=$(qvm ssh "$guest" 'mktemp -d /tmp/dcmtk-t7.XXXXXXXX')
 [[ $remote =~ ^/tmp/dcmtk-t7\.[[:alnum:]]{8}$ ]]
 trap 'qvm ssh "$guest" "rm -r -- $remote"' EXIT
-qvm put "$guest" "$work/packages/dcmtk-qnx-0.1.0-x86_64.tar.gz" "$work/order.dump" "$remote"
+qvm put "$guest" "$work/packages/dcmtk-qnx-0.1.0-x86_64.tar.gz" "$work/order.dump" "$work/echo.sh" "$remote"
 qvm ssh "$guest" "set -e
     cd '$remote'
     tar -xzf dcmtk-qnx-0.1.0-x86_64.tar.gz
-    export DCMDICTPATH=\"\$PWD/share/dcmtk/dicom.dic\"
+    export DCMDICTPATH=\"\$PWD/share/dcmtk-3.7.1/dicom.dic\"
     bin/dump2dcm order.dump order.dcm
     bin/dcmdump +P AccessionNumber +P PatientName order.dcm" | tee "$work/guest-dump.log"
 grep -F '[RECIPE001]' "$work/guest-dump.log" | grep -F 'AccessionNumber'
 grep -F '[TEST^RECIPE]' "$work/guest-dump.log" | grep -F 'PatientName'
-printf 'T7 PASS: both packages checked and the x86_64 guest read the test order\n'
+qvm ssh "$guest" "cd '$remote' && sh ./echo.sh" | tee "$work/guest-echo.log"
+grep -iF 'Association accepted' "$work/guest-echo.log"
+grep -iF 'Received Echo Response (Success)' "$work/guest-echo.log"
+printf 'T7 PASS: both packages checked and the x86_64 guest read the test order and completed a DICOM echo\n'
