@@ -12,7 +12,7 @@ OrganScan by VectorSense uses Apache 2.0. The model file is 2,857,382 bytes. The
 ef4822e3c98bea0a68bec3a261c33470c09387cd14490c0174fd9aea185c1dd3
 ```
 
-[Model download](https://huggingface.co/vectorsense/organscan/resolve/155c24dbc25663b20415988796bbb830eb0a90b0/model.int8.onnx) · [Model card and licence](https://huggingface.co/vectorsense/organscan) · [Training data credits](https://huggingface.co/vectorsense/organscan/blob/155c24dbc25663b20415988796bbb830eb0a90b0/ATTRIBUTION.md)
+[Model download](https://huggingface.co/vectorsense/organscan/resolve/155c24dbc25663b20415988796bbb830eb0a90b0/model.int8.onnx) · [Model card and licence](https://huggingface.co/vectorsense/organscan)
 
 The model runs on the Linux host. The kit used for the guest has no copy of the model reader. A local socket [connection on the same machine] carries the bitmap to the host through an SSH tunnel [encrypted guest connection]. The station sends the bitmap bytes without the order fields or file path. The host and tunnel listeners bind to loopback [the address for local connections].
 
