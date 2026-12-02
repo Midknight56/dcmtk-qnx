@@ -1,7 +1,9 @@
 # DCMTK port recipe
 
-The package contains `dump2dcm`, `dcmdump`, the public DICOM dictionary and
-the upstream copyright notice. It uses the pinned DCMTK release and the
+The package contains static libraries, public headers, command line tools,
+data files and the upstream copyright notice. It builds the image, network,
+encryption, archive and worklist modules along with their core libraries.
+It uses OpenSSL from the QNX target kit, the pinned DCMTK release and the
 checked probe answers in `cmake/qnx-tryrun-answers.cmake`.
 
 The top Makefile, shared `common.mk`, toolchain file and CPU folders follow
@@ -25,9 +27,10 @@ make -C build-files/ports/dcmtk CPULIST='x86_64 aarch64' \
     WORK_ROOT="$work" INSTALL_ROOT_nto="$work/stage" USE_INSTALL_ROOT=1 package
 ```
 
-Use `all` to build the tools or `install` to stage them. The `package`
-target builds, stages and packs the tools. Set `CPULIST` to one CPU to
-build only that target. Set `JLEVEL` to choose the number of build jobs.
+Use `all` to build the port or `install` to stage it. The `package` target
+runs the CMake install and packs the files it installed. Set `CPULIST` to
+one CPU to build only that target. Set `JLEVEL` to choose the number of
+build jobs.
 
 The files for each CPU go under `$work/stage/<CPU directory>/usr/local`.
 The CPU directories are `x86_64` and `aarch64le`. Find both archives in
@@ -36,17 +39,19 @@ The CPU directories are `x86_64` and `aarch64le`. Find both archives in
 Set the dictionary path from that folder before using the tools.
 
 ```sh
-export DCMDICTPATH="$PWD/share/dcmtk/dicom.dic"
+export DCMDICTPATH="$PWD/share/dcmtk-3.7.1/dicom.dic"
 bin/dcmdump input.dcm
 ```
 
 ## T7
 
 T7 needs `readelf` and a running x86_64 guest [a virtual machine]. It builds
-both archives in a fresh folder. It checks the CPU type of each tool and
-compares the packages with the staged files. It then writes and reads a
-test order on the guest. The test prints the work folder and saves the
-guest output there as `guest-dump.log`.
+both archives in a fresh folder. It checks the libraries, headers and
+OpenSSL setting in both packages. It checks the CPU type of the tools and
+compares package files with the staged files. It writes and reads a test
+order on the guest, then runs `echoscu` against `storescp` on that guest.
+The test prints the work folder and saves `guest-dump.log` and
+`guest-echo.log` there.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh

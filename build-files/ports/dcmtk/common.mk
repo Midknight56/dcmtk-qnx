@@ -24,11 +24,13 @@ BUILD_DIR := $(WORK_ROOT)/$(CPUVARDIR)/build
 STAGE_DIR := $(INSTALL_ROOT)/$(CPUVARDIR)$(PREFIX)
 PACKAGE_DIR := $(WORK_ROOT)/packages
 PACKAGE := dcmtk-qnx-$(PORT_VERSION)-$(CPU).tar.gz
+DCMTK_MODULES := ofstd;oflog;oficonv;dcmdata;dcmimgle;dcmimage;dcmjpeg;dcmjpls;dcmtls;dcmnet;dcmqrdb;dcmwlm
 
 CMAKE_ARGS = -DCMAKE_TOOLCHAIN_FILE="$(PROJECT_ROOT)/qnx.nto.toolchain.cmake" \
              -DQNX_ARCH=$(CPU) -C "$(REPO_ROOT)/cmake/qnx-tryrun-answers.cmake" \
              -DCMAKE_BUILD_TYPE=$(CMAKE_BUILD_TYPE) -DCMAKE_INSTALL_PREFIX="$(PREFIX)" \
-             -DBUILD_SHARED_LIBS=OFF -DDCMTK_ENABLE_CHARSET_CONVERSION=oficonv \
+             -DBUILD_SHARED_LIBS=OFF -DDCMTK_MODULES="$(DCMTK_MODULES)" \
+             -DDCMTK_WITH_OPENSSL=ON -DDCMTK_ENABLE_CHARSET_CONVERSION=oficonv \
              -DDCMTK_WITH_ICONV=OFF -DDCMTK_WITH_STDLIBC_ICONV=OFF
 
 .PHONY: all install package check-paths
@@ -46,13 +48,13 @@ check-paths:
 all: check-paths
 	bash "$(REPO_ROOT)/scripts/fetch-upstream.sh" "$(QNX_PROJECT_ROOT)"
 	cmake -S "$(QNX_PROJECT_ROOT)" -B "$(BUILD_DIR)" -G Ninja $(CMAKE_ARGS)
-	cmake --build "$(BUILD_DIR)" --parallel "$(JLEVEL)" --target dump2dcm dcmdump
+	@grep -Fxq 'DCMTK_WITH_OPENSSL:BOOL=ON' "$(BUILD_DIR)/CMakeCache.txt" || { \
+	    echo 'DCMTK requires OpenSSL from the QNX target kit' >&2; exit 1; \
+	}
+	cmake --build "$(BUILD_DIR)" --parallel "$(JLEVEL)"
 
 install: all
-	install -Dm755 "$(BUILD_DIR)/bin/dump2dcm" "$(STAGE_DIR)/bin/dump2dcm"
-	install -Dm755 "$(BUILD_DIR)/bin/dcmdump" "$(STAGE_DIR)/bin/dcmdump"
-	install -Dm644 "$(QNX_PROJECT_ROOT)/dcmdata/data/dicom.dic" "$(STAGE_DIR)/share/dcmtk/dicom.dic"
-	install -Dm644 "$(QNX_PROJECT_ROOT)/COPYRIGHT" "$(STAGE_DIR)/share/doc/dcmtk/COPYRIGHT"
+	cmake --install "$(BUILD_DIR)" --prefix "$(STAGE_DIR)"
 	@set -eu; \
 	commit=$$(git -C "$(QNX_PROJECT_ROOT)" rev-parse HEAD); \
 	tag=$$(git -C "$(QNX_PROJECT_ROOT)" describe --tags --exact-match "$$commit"); \
@@ -64,8 +66,10 @@ package: install
 	mkdir -p "$(PACKAGE_DIR)"; \
 	archive=$$(mktemp "$(PACKAGE_DIR)/.$(PACKAGE).XXXXXXXX"); \
 	trap 'rm -f -- "$$archive"' EXIT; \
-	tar -czf "$$archive" -C "$(STAGE_DIR)" BUILD-INFO bin/dump2dcm bin/dcmdump \
-	    share/dcmtk/dicom.dic share/doc/dcmtk/COPYRIGHT; \
+	awk -v prefix="$(STAGE_DIR)/" 'index($$0, prefix) == 1 { print substr($$0, length(prefix) + 1); next } { exit 1 }' \
+	    "$(BUILD_DIR)/install_manifest.txt" > "$(BUILD_DIR)/package-files.txt"; \
+	tar -czf "$$archive" -C "$(STAGE_DIR)" --no-recursion --verbatim-files-from \
+	    -T "$(BUILD_DIR)/package-files.txt" BUILD-INFO; \
 	chmod 644 "$$archive"; \
 	mv -fT -- "$$archive" "$(PACKAGE_DIR)/$(PACKAGE)"; \
 	printf 'Package: %s\n' "$(PACKAGE_DIR)/$(PACKAGE)"
