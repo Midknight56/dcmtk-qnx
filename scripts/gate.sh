@@ -2,7 +2,7 @@
 cd "$(dirname "$0")/.." || exit 1
 source scripts/lib/gate-lib.sh
 gate_begin "DCMTK foundation"
-gate_case H1 "Host queue and scan station contracts" make -C tests/host test
+gate_case H1 "Host queue and scan station contracts" make --no-print-directory -C tests/host test CXX="${HOST_CXX:-g++}"
 gate_case T0 "Guest echo to host archive" bash scripts/skeleton.sh
 gate_case T1 "Original port build error retained" grep -Em1 'error:|CMake Error|undefined reference|No rule to make target' evidence/before.txt
 gate_todo T2 "Upstream tests pass per module"

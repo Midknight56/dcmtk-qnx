@@ -16,9 +16,9 @@ for target in "${targets[@]}"; do
     [[ $target =~ ^[a-zA-Z0-9_]+$ ]] || { echo "Invalid target: $target" >&2; exit 2; }
 done
 cd "$root"
-work=${DCMTK_BUILD_ROOT:-"$HOME/lane5/foundation/build"}
+work=${DCMTK_BUILD_ROOT:-"$root/build"}
 mkdir -p "$work" evidence
-src="${DCMTK_SOURCE_DIR:-$HOME/lane5/foundation/_upstream/dcmtk}"
+src="${DCMTK_SOURCE_DIR:-$root/_upstream/dcmtk}"
 bash scripts/fetch-upstream.sh "$src"
 # The digest keeps source and configure caches separate when a patch changes.
 archive=$(mktemp "$work/source.XXXXXXXX")
@@ -32,8 +32,14 @@ if ! qvm ssh "$machine" "test -f $remote/source.ready"; then
     qvm ssh "$machine" "cd $remote && tar -xzf $(basename "$archive") -C src && rm $(basename "$archive") && touch source.ready"
 fi
 # Select targets at build time so CMake retains the upstream dependency graph.
-qvm ssh "$machine" "cd $remote && cmake -S src -B build -DCMAKE_BUILD_TYPE=Release" \
-    2>&1 | tee evidence/native-configure.txt
+configure_rc=0
+QVM_TIMEOUT=2400 qvm ssh "$machine" "cd $remote && cmake -S src -B build -DCMAKE_BUILD_TYPE=Release" \
+    > evidence/native-configure.txt 2>&1 || configure_rc=$?
+tail -n 12 evidence/native-configure.txt
+if ((configure_rc)); then
+    qvm get "$machine" "$remote/build/CMakeCache.txt" "$work/native-cache.txt" || true
+    exit "$configure_rc"
+fi
 qvm get "$machine" "$remote/build/CMakeCache.txt" "$work/native-cache.txt"
 args=
 if ((${#targets[@]})); then

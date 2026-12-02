@@ -2,10 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
-work=${DCMTK_BUILD_ROOT:-"$HOME/lane5/foundation/build"}
-src=${DCMTK_SOURCE_DIR:-"$HOME/lane5/foundation/_upstream/dcmtk"}
+work=${DCMTK_BUILD_ROOT:-"$root/build"}
+src=${DCMTK_SOURCE_DIR:-"$root/_upstream/dcmtk"}
 machine=${SKELETON_MACHINE:-l5-found-1}
 mkdir -p "$work" evidence
+exec > >(tee "$root/evidence/skeleton.txt") 2>&1
 tmp=$(mktemp -d "$work/echo.XXXXXXXX")
 server=
 owned=0
@@ -21,7 +22,7 @@ bash scripts/fetch-upstream.sh "$src"
 storescp=${STORESCP:-$(command -v storescp || true)}
 if [[ -z $storescp ]]; then
     if [[ ! -x "$work/host-dcmtk/bin/storescp" ]]; then
-        cmake -S "$src" -B "$work/host-dcmtk" -DDCMTK_WITH_OPENSSL=OFF \
+        CC="${HOST_CC:-gcc}" CXX="${HOST_CXX:-g++}" cmake -S "$src" -B "$work/host-dcmtk" -DDCMTK_WITH_OPENSSL=OFF \
             -DDCMTK_MODULES='ofstd;oflog;oficonv;dcmdata;dcmtls;dcmnet'
         cmake --build "$work/host-dcmtk" --parallel 4 --target storescp
     fi
@@ -43,9 +44,14 @@ cmake -S "$src" -B "$work/skeleton-client" \
 cmake --build "$work/skeleton-client" --parallel 4 --target echoscu >"$work/skeleton-build.txt" 2>&1 || {
     tail -30 "$work/skeleton-build.txt"; exit 1;
 }
-for attempt in {1..16}; do
+retries=${QVM_CAPACITY_RETRIES:-15}
+[[ $retries =~ ^[0-9]+$ ]] || { echo 'Invalid QVM_CAPACITY_RETRIES'; exit 2; }
+for ((attempt=0; attempt<=retries; attempt++)); do
     if msg=$(qvm up "$machine" --mem 4G --cpus 8 2>&1); then owned=1; break; fi
-    if [[ $msg != *"limit reached"* || $attempt == 16 ]]; then
+    case "$msg" in
+        *"did not answer ssh"*|*"stopped while booting"*) owned=1 ;;
+    esac
+    if [[ $msg != *"limit reached"* || $attempt == "$retries" ]]; then
         echo "$msg" >&2
         exit 1
     fi

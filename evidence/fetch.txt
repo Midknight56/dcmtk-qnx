@@ -1,0 +1,5 @@
+DCMTK-3.7.1 at 108acdae424d6999b2e398243938d8c563315ecf
+DCMTK-3.7.1 at 108acdae424d6999b2e398243938d8c563315ecf
+Repeat fetch kept the patched content
+Unexpected source revision, expected DCMTK-3.7.1 at 108acdae424d6999b2e398243938d8c563315ecf
+Wrong revision rejected
