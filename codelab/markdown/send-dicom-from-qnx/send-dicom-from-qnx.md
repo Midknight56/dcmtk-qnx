@@ -6,7 +6,7 @@ tags: intermediate
 platforms: QEMU, Windows (WSL)
 published: 2026-12-02
 status: draft
-authors: Scan Relay team
+authors: Adrian Ferguson
 feedback_link: https://github.com/qnx/codelabs/issues
 
 # Send a medical image to an archive with Scan Relay
