@@ -1,0 +1,10 @@
+Exchange and service logs: /home/qnx/lane5/l5-port-c/t4.parY8neg
+PASS: Echo
+PASS: Worklist returned PHANTOM001 for TEST^PHANTOM
+PASS: Store
+PASS: Find returned study 2.25.265310147353300431179965549997381426012 for PHANTOM001
+PASS: Move returned instance 2.25.265310147353300431179965549997381426014
+PASS: Certificate rejection left the archive empty
+PASS: Encrypted delivery stored instance 2.25.265310147353300431179965549997381426014 for PHANTOM001 in the independent archive
+Demo stopped.
+T4 exit 0
