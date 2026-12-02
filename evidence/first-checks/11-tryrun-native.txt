@@ -1,0 +1,22 @@
+DCMTK 3.7.1 native Release configuration, static libraries
+Source commit 108acdae424d6999b2e398243938d8c563315ecf
+Guest l5-a-1, CMake 4.4.2, Clang 22.1.8 through gcc and g++.
+
+The CMakeConfigureLog.yaml file recorded one try_run call.
+It ran config/tests/iconv.cc through CMake/GenerateDCMTKConfigure.cmake:1011.
+
+Entries from CMakeCache.txt:
+
+COMPILE_RESULT:INTERNAL=TRUE
+DCMTK_FIXED_ICONV_CONVERSION_FLAGS:INTERNAL=AbortTranscodingOnIllegalSequence
+DCMTK_ICONV_FLAGS_ANALYZED:INTERNAL=TRUE
+RUN_RESULT:INTERNAL=0
+
+Settings that control these checks:
+
+DCMTK_ENABLE_CHARSET_CONVERSION:STRING=oficonv
+DCMTK_WITH_ICONV:BOOL=ON
+DCMTK_WITH_STDLIBC_ICONV:BOOL=OFF
+
+DCMTK_STDLIBC_ICONV_HAS_DEFAULT_ENCODING was absent.
+The default encoding check runs only when DCMTK_WITH_STDLIBC_ICONV is ON.
