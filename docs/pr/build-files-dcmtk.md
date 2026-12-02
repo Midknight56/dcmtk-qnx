@@ -12,11 +12,14 @@ The package test checked both architectures. On the `x86_64` guest it read a tes
 
 The recipe repository uses the BSD 3 clause licence. The package includes DCMTK's own copyright notice.
 
+## Draft files
+
+Copy `docs/pr/workflow-dcmtk.yml` to `.github/workflows/dcmtk.yml`.
+Add the row from `docs/pr/readme-row-dcmtk.md` to the Port Status table in `README.md`.
+
 ## Open for the owner
 
-Confirm the file layout for submission. The recipe currently reads the source fetch script, patches and build settings from shared paths in our repository. The target repository puts each port under `ports/`.
-
-Decide whether to include a workflow that builds the port on GitHub. All three reviewed port changes added one. Decide whether to add the DCMTK row to the target README port table in the same change.
+Confirm the file layout for submission. The draft expects the recipe and its supporting files under `ports/dcmtk/` in the target repository.
 
 <!--
 Format: no pull request template or CONTRIBUTING file in qnx-ports/build-files or qnx-ports/.github.
@@ -28,5 +31,5 @@ PORTING.md: patch and build setting rationale.
 evidence/tests-t2-base.txt, evidence/tests-t2-network.txt and evidence/tests-t2-image.txt: suite and image results.
 evidence/tests-t7.txt and build-files/ports/dcmtk/test-t7.sh: package result and guest checks.
 LICENSE: recipe repository licence.
-build-files/ports/dcmtk/common.mk and qnx.nto.toolchain.cmake: shared paths.
+build-files/ports/dcmtk/common.mk and qnx.nto.toolchain.cmake: recipe paths.
 -->
