@@ -1,0 +1,17 @@
+Step 1
+architecture=x86_64
+Step 2
+$dcmtk: storescu v3.7.1 2026-10-15 $
+Step 3
+I: Received Store Response (Success)
+Archive has 1 image with the original ID.
+Step 4
+Outbox accepted the job.
+2.25.265310147353300431179965549997381426015 failed
+Step 5
+2.25.265310147353300431179965549997381426015 sent
+Archive has two images, one copy of each ID.
+Step 6
+Test archive stopped.
+PASS: All codelab output lines matched.
+Test guest stopped.
