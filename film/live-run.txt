@@ -1,0 +1,4 @@
+Confirmed chart stored. Archive fields and pixels match.
+Archive stopped. One image is waiting to retry.
+Archive returned. Exactly one new receipt. Archive fields and pixels match.
+Guest is down
