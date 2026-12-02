@@ -1,0 +1,31 @@
+Run 1
+Hospital archive    127.0.0.1:11112  HOSTSCP
+Hospital worklist   127.0.0.1:11113  WORKLIST
+Independent archive 127.0.0.1:4242  ARCHIVE
+Archive API        http://127.0.0.1:8042
+Viewer             http://127.0.0.1:8088
+Test order         PHANTOM001  TEST^PHANTOM
+Stop               bash scripts/demo-down.sh
+PASS: All five listeners use 127.0.0.1
+PASS: Worklist returned PHANTOM001 for TEST^PHANTOM
+PASS: Independent archive contains exactly instance 2.25.265310147353300431179965549997381426014 with the right tags
+PASS: Hospital archive stored the phantom and the viewer served the matching image
+PASS: Viewer switched to the newest image and kept the previous image link
+Demo stopped.
+PASS: No demo process or listener remains
+
+Run 2
+Hospital archive    127.0.0.1:11112  HOSTSCP
+Hospital worklist   127.0.0.1:11113  WORKLIST
+Independent archive 127.0.0.1:4242  ARCHIVE
+Archive API        http://127.0.0.1:8042
+Viewer             http://127.0.0.1:8088
+Test order         PHANTOM001  TEST^PHANTOM
+Stop               bash scripts/demo-down.sh
+PASS: All five listeners use 127.0.0.1
+PASS: Worklist returned PHANTOM001 for TEST^PHANTOM
+PASS: Independent archive contains exactly instance 2.25.265310147353300431179965549997381426014 with the right tags
+PASS: Hospital archive stored the phantom and the viewer served the matching image
+PASS: Viewer switched to the newest image and kept the previous image link
+Demo stopped.
+PASS: No demo process or listener remains
