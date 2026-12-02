@@ -1,0 +1,45 @@
+PASS absent
+T2
+Module	Passed	Run	Skipped	Failed	Status
+absent	-	-	-	-	MISSING
+absent: missing executable ./absent_tests
+PASS nonexecutable
+T2
+Module	Passed	Run	Skipped	Failed	Status
+blocked	-	-	-	-	MISSING
+blocked: missing executable ./blocked_tests
+PASS failing
+T2
+Module	Passed	Run	Skipped	Failed	Status
+fail	1	2	1	1	FAIL
+fail: suite exit 1
+Test results for module 'fail': 1 succeeded, 1 failed.
+PASS continued
+T2
+Module	Passed	Run	Skipped	Failed	Status
+absent	-	-	-	-	MISSING
+absent: missing executable ./absent_tests
+fail	1	2	1	1	FAIL
+fail: suite exit 1
+Test results for module 'fail': 1 succeeded, 1 failed.
+pass	2	2	1	0	PASS
+PASS passing
+T2
+Module	Passed	Run	Skipped	Failed	Status
+pass	2	2	1	0	PASS
+PASS exhaustive
+T2
+Module	Passed	Run	Skipped	Failed	Status
+pass	3	3	0	0	PASS
+PASS missing_summary
+T2
+Module	Passed	Run	Skipped	Failed	Status
+incomplete	-	-	-	-	ERROR
+incomplete: invalid test summary (exit 0)
+PASS wrong_count
+T2
+Module	Passed	Run	Skipped	Failed	Status
+wrongcount	-	-	-	-	ERROR
+wrongcount: invalid test summary (exit 0)
+Test results for module 'wrongcount': 1 succeeded, 0 failed.
+Check exit: 0
