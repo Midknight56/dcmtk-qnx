@@ -8,7 +8,7 @@ fi
 
 result=0
 expect() {
-    if ! grep -Eq "$2" "$1"; then
+    if ! grep -E "$2" <(sed 's/\r$//' "$1") >/dev/null; then
         printf 'Missing expected row in %s: %s\n' "$1" "$2" >&2
         result=1
     fi
@@ -17,9 +17,9 @@ expect() {
 for row in 'T2 base' 'T2 image' 'T2 network' T3 T4 T5; do
     expect "$1" "^\| $row \| [^|]+ \| PASS \|"
 done
-for row in T6 T7; do
-    expect "$1" "^\| $row \| [^|]+ \| RED \(not built\) \|"
-done
+expect "$1" '^\| T6 \| [^|]+ \| PASS \| 3 session checks and 4 tagger checks passed \|'
+expect "$1" '^\| T7 \| [^|]+ \| PASS \| 2 packages checked, order read, 4 echoes passed \|'
+expect "$1" '^Red: 0 of [0-9]+\.'
 
 while read -r module count kind; do
     expect "$2" "^\| $module \| $count \| $count \| PASS \| $kind \|$"
