@@ -1,4 +1,4 @@
-﻿# DCMTK for QNX
+﻿# Scan Relay
 
 DCMTK on QNX 8.0 brings DICOM medical image transfer to a scan station with an outbox that retries when the archive returns. [Target setup](evidence/first-checks/11-C2.md)
 

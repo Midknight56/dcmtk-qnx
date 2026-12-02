@@ -1,4 +1,4 @@
-# DCMTK for QNX
+# Scan Relay design
 
 The capture station queries a hospital worklist, shows the order to the operator, wraps the confirmed tags and a test picture as a DICOM object, and writes it to `/dev/dicom/outbox`. The queue sends the object to an archive. The viewer reads the stored result. Other local programs use the same queue device.
 

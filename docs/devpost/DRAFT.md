@@ -1,4 +1,4 @@
-# Scan Relay (working name)
+# Scan Relay
 
 Send medical images from a QNX scan station. Match each image to an order, review its fields and keep delivery queued until the archive returns.
 <!-- 144 characters -->

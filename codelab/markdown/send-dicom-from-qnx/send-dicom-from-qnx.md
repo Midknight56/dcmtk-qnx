@@ -1,15 +1,15 @@
 id: send-dicom-from-qnx
-title: Send a medical image from QNX to a test archive
+title: Send a medical image to an archive with Scan Relay
 summary: Build DCMTK for QNX 8.0. Send a made up image and watch the outbox retry when the archive returns.
 categories: Porting & Open Source
 tags: intermediate
 platforms: QEMU, Windows (WSL)
 published: 2026-12-02
 status: draft
-authors: DCMTK for QNX team
+authors: Scan Relay team
 feedback_link: https://github.com/qnx/codelabs/issues
 
-# Send a medical image from QNX to a test archive
+# Send a medical image to an archive with Scan Relay
 ## Introduction
 Duration: 1:00
 
@@ -26,7 +26,7 @@ Use only the test chart made by this lab. The receiver stays on the host's local
 * Ubuntu 24.04 in Windows Subsystem for Linux (WSL). Use a fresh Bash terminal and keep the same terminal for all steps.
 * The QNX 8.0 development kit installed at `~/qnx800`.
 * Git, Make, CMake, Ninja, a C compiler and Python 3. Install the Ubuntu `dcmtk`, `openssh-client` and `sshpass` packages on the host.
-* A local checkout of the DCMTK for QNX project. Open its root folder in your terminal. It must include `build-files/ports/dcmtk/` and `product/outbox/`.
+* A local checkout of the Scan Relay project. Open its root folder in your terminal. It must include `build-files/ports/dcmtk/` and `product/outbox/`.
 * A fresh x86_64 QNX 8.0 Quick Start Target Image (QSTI) for QEMU. Follow the [QSTI codelab for WSL](https://qnx.github.io/codelabs/docs/qsti-qemu-on-wsl/). Skip the network bridge setup. In the QEMU launch command, replace the `-netdev bridge` option and its value with `-netdev user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22`. Keep the network card on `net0`. Set the display option to `-display none`. This setup gives the guest the host address `10.0.2.2` and lets the host reach the guest through port 2222.
 
 ---

@@ -70,8 +70,8 @@ def check(text, readme):
         if not prose(sections.get(name, "")).strip() and name != "Codelab":
             errors.append(f"missing field: {name}")
 
-    if not re.fullmatch(r"# .+ \(working name\)", opening[0] if opening else ""):
-        errors.append("missing title or working name marker")
+    if not re.fullmatch(r"# (?!.*QNX)(?!.*working name).+", opening[0] if opening else ""):
+        errors.append("missing title, or the title names QNX")
     tagline = next((line.strip() for line in opening[1:] if line.strip()), "")
     if not tagline or tagline.startswith("<!--") or len(tagline) >= 200:
         errors.append("tagline must have 1 to 199 characters")
