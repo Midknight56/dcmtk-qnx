@@ -1,0 +1,6 @@
+make: Entering directory '/home/qnx/lane5/foundation/tests/host'
+mkdir -p "../../build/host"
+g++ -std=c++17 -Wall -Wextra -Werror   contracts.cpp -o "../../build/host/contracts"
+"../../build/host/contracts"
+Outbox and scan station contracts passed
+make: Leaving directory '/home/qnx/lane5/foundation/tests/host'
