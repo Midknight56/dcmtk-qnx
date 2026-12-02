@@ -1,0 +1,14 @@
+9f28e3b Serve the durable DICOM outbox
+209:    dcmtk = Path(os.environ.get("DCMTK_BUILD_DIR", str(BUILD.parent / "l5-port-c/build")))
+resmgr test exit 0 after 55 s
+Fresh guest ready
+Three queued jobs. Repeat kept one job. Conflicts, invalid writes and other writer refused.
+Three sent jobs. Archive has three matching images.
+Fourth write survived a daemon kill before sending. Archive has four matching images.
+Archive refusal saved a failed job. Retry sent it and archive has five matching images.
+Guest is down
+Demo stopped.
+Outbox device test passed
+no outbox guest up
+
+[exited with code 0]
