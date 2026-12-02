@@ -8,12 +8,12 @@
 | Emulator and archive | QEMU 8.2.2 and Orthanc 1.12.2, checked on the host |
 | Build tools | Git, Make, GCC and G++, CMake 3.28.3 and Ninja 1.11.1 |
 | Other host tools | Python 3.12.3, DCMTK, OpenSSL, curl, OpenSSH and sshpass |
-| Guest helper | `qvm` on `PATH`. Use the copy supplied with the test environment. It has no version command. |
+| Guest helper | `tools/qvm` in this repository. The scripts call it from there, so there is nothing to install. It needs `qemu-system-x86 qemu-utils sshpass python3-pil`. |
 
 ## Steps
 
-1. Install the development kit and prepare the target image. The guest helper reads `~/qsti/qemu/output` by default. Set `QVM_IMG` to the image output folder if it lives elsewhere.
-2. Make sure the guest helper can reach the image over SSH and manage guest services through systemd. The power cut test needs permission to signal its own guest service through `sudo -n`.
+1. Install the development kit and prepare the target image. Install the guest helper's packages: `sudo apt install qemu-system-x86 qemu-utils sshpass python3-pil`. The guest helper reads `~/qsti/qemu/output` by default. Set `QVM_IMG` to the image output folder if it lives elsewhere.
+2. The guest helper reaches each guest over SSH. It uses systemd when the account has passwordless sudo, and otherwise runs QEMU in the background without root. It uses KVM when `/dev/kvm` is usable and runs slower without it. The power cut test needs permission to signal its own guest service through `sudo -n`.
 3. In Bash, open the root of a fresh clone and follow [Run it](README.md#run-it). The gate fetches the pinned source, builds the programs and starts and stops its own guests.
 
 The gate prints the results and saves its tables under `evidence/`. It prints the log folder at the start. The logs and build files stay under `DCMTK_GATE_WORK`.

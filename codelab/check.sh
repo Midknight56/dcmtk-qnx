@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Use this repository's own guest manager first.
+PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)/tools:$PATH"
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 guide=codelab/markdown/send-dicom-from-qnx/send-dicom-from-qnx.md

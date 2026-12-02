@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Use this repository's own guest manager first.
+PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)/tools:$PATH"
 cd "$(dirname "$0")/.."
 root=$PWD
 work=${DCMTK_BUILD_ROOT:-"$root/build"}
