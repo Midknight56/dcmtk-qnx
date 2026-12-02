@@ -9,7 +9,7 @@ Send medical images from a QNX scan station. Match each image to an order, revie
 
 **Design.** The operator can choose an order, review its fields and confirm or cancel. The 3 session checks cover cancellation, a missing picture and delivery with the chosen order and matching pixels. [Check it](../../evidence/gate-lead-20261202-repo-qvm.md)
 
-**Potential Impact.** A scan station can queue a send while its archive is away. After staged power and network cuts, the test archive held 1000 images with distinct IDs and matching contents. [Check it](../../evidence/tests-t5.txt)
+**Potential Impact.** A scan station can queue a send while its archive is away. After staged power and network cuts, the archive held 1000 images with distinct IDs and matching contents. [Check it](../../evidence/tests-t5.txt)
 
 **Innovation & AI Creativity.** Optional image analysis suggests a body part. The operator can accept it, correct it or cancel. The 4 checks cover how the station handles suggestions and what it does when none arrives. [Check it](../../evidence/gate-lead-20261202-repo-qvm.md)
 
@@ -63,8 +63,8 @@ Pull request URL: N/A until opened
 
 ## Video guide
 
-- 00:00:00,000 Pick a chart order from the worklist. [Caption](../../evidence/film/captions.srt)
-- 00:00:10,000 Review, correct and confirm the image fields. [Caption](../../evidence/film/captions.srt)
-- 00:00:25,000 The archive receives the confirmed image. [Caption](../../evidence/film/captions.srt)
-- 00:00:35,000 The queued image arrives once when the archive returns. [Caption](../../evidence/film/captions.srt)
-- 00:00:52,000 All eleven checks pass on a fresh clone. [Caption](../../evidence/film/captions.srt)
+- 0:00 Pick a chart order from the worklist. [Caption](../../evidence/film/captions.srt)
+- 0:10 Review, correct and confirm the image fields. [Caption](../../evidence/film/captions.srt)
+- 0:25 The archive receives the confirmed image. [Caption](../../evidence/film/captions.srt)
+- 0:35 The queued image arrives once when the archive returns. [Caption](../../evidence/film/captions.srt)
+- 0:52 All eleven checks pass on a fresh clone. [Caption](../../evidence/film/captions.srt)
