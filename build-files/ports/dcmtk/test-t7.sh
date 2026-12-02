@@ -90,10 +90,72 @@ done
 cat echoscu.log
 EOF
 
+cat > "$work/fork-echo.sh" <<'EOF'
+set -eu
+export DCMDICTPATH="$PWD/share/dcmtk-3.7.1/dicom.dic"
+port=11113
+bin/storescp -v --fork -aet RECIPESCP "$port" > storescp-fork.log 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || :; wait "$server" 2>/dev/null || :; cat storescp-fork.log' EXIT
+
+listening()
+{
+    netstat -an -p tcp > fork-sockets.txt
+    awk -v port="$port" '$4 ~ ("[.:]" port "$") && $6 == "LISTEN" { ready = 1 }
+        END { exit !ready }' fork-sockets.txt
+}
+
+attempt=0
+until listening; do
+    if ! kill -0 "$server" 2>/dev/null || [ "$attempt" -ge 5 ]; then
+        echo 'T7: storescp --fork did not start listening'
+        exit 1
+    fi
+    attempt=$((attempt + 1))
+    sleep 1
+done
+
+for request in 1 2 3; do
+    kill -0 "$server"
+    result=0
+    bin/echoscu -v -to 1 -ta 2 -td 2 -aec RECIPESCP 127.0.0.1 "$port" > "fork-echo-$request.log" 2>&1 || result=$?
+    cat "fork-echo-$request.log"
+    if [ "$result" -ne 0 ]; then
+        echo "T7: fork echo $request failed"
+        exit 1
+    fi
+    grep -iFq 'Received Echo Response (Success)' "fork-echo-$request.log"
+
+    child=$(sed -n 's/^.*Association Received in child process (pid: \([1-9][0-9]*\)).*$/\1/p' storescp-fork.log |
+        sed -n "${request}p")
+    if [ -z "$child" ] || [ "$child" = "$server" ]; then
+        echo "T7: fork echo $request has no child process in the server log"
+        exit 1
+    fi
+    attempt=0
+    while kill -0 "$child" 2>/dev/null; do
+        if [ "$attempt" -ge 5 ]; then
+            echo "T7: storescp child $child for echo $request did not exit"
+            exit 1
+        fi
+        attempt=$((attempt + 1))
+        sleep 1
+    done
+    kill -0 "$server"
+    printf 'T7: fork echo %s succeeded and child %s exited\n' "$request" "$child"
+done
+
+test "$(grep -cF 'Association Received in child process' storescp-fork.log)" -eq 3
+if grep -Ei 'EINTR|Interrupted system call' storescp-fork.log; then
+    exit 1
+fi
+EOF
+
 remote=$(qvm ssh "$guest" 'mktemp -d /tmp/dcmtk-t7.XXXXXXXX')
 [[ $remote =~ ^/tmp/dcmtk-t7\.[[:alnum:]]{8}$ ]]
 trap 'qvm ssh "$guest" "rm -r -- $remote"' EXIT
-qvm put "$guest" "$work/packages/dcmtk-qnx-0.1.0-x86_64.tar.gz" "$work/order.dump" "$work/echo.sh" "$remote"
+qvm put "$guest" "$work/packages/dcmtk-qnx-0.1.0-x86_64.tar.gz" \
+    "$work/order.dump" "$work/echo.sh" "$work/fork-echo.sh" "$remote"
 qvm ssh "$guest" "set -e
     cd '$remote'
     tar -xzf dcmtk-qnx-0.1.0-x86_64.tar.gz
@@ -105,4 +167,5 @@ grep -F '[TEST^RECIPE]' "$work/guest-dump.log" | grep -F 'PatientName'
 qvm ssh "$guest" "cd '$remote' && sh ./echo.sh" | tee "$work/guest-echo.log"
 grep -iF 'Association accepted' "$work/guest-echo.log"
 grep -iF 'Received Echo Response (Success)' "$work/guest-echo.log"
-printf 'T7 PASS: both packages checked and the x86_64 guest read the test order and completed a DICOM echo\n'
+qvm ssh "$guest" "cd '$remote' && sh ./fork-echo.sh" | tee "$work/guest-fork-echo.log"
+printf 'T7 PASS: both packages checked and the x86_64 guest read the order and completed single process and fork echoes\n'
