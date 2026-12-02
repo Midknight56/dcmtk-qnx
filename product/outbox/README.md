@@ -15,3 +15,24 @@ For enqueue, build the complete job in a private temporary sibling directory. Sy
 Take the oldest queued job or failed job whose retry time has arrived. Break ties by id. Persist the sending state and increment attempts under the lock before returning the job. On failure, save the retry time and failed state. On a successful store, sync the archive reply before marking the job sent. Recover before accepting claims. A durable reply wins over any other state. A sending job with no recorded reply returns to queued.
 
 A cut can occur after the archive stores an image and before the sender records the reply. The sender cannot determine the outcome from its own disk. The archive must support lookup by instance UID or durable deduplication by UID. Reconcile ambiguous sends with that archive before resending, or retry against its deduplication contract. Test this cut explicitly. Count stored instances and accepted jobs separately from transmission attempts.
+
+## Queue library
+
+Compile `disk_outbox.cpp` and include `disk_outbox.h`. For a guest build, define `_QNX_SOURCE` [the switch that exposes the platform file calls]. Call `dicom::open_disk_outbox` with a directory whose parent already exists. Keep the directory private to the service. Call `recover` once at service startup before starting senders. Stop all senders before running recovery again.
+
+Place the guest queue on a `qnx6` volume with disk sync enabled. For directory updates, the queue syncs the regular lock file on that volume. This commits a snapshot [a durable view of the whole volume]. [QNX snapshot guide](https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.user_guide/topic/fsystems_QNX6_snapshots.html)
+
+The stored `file_path` is relative to its job directory. The returned job has the absolute path. A receipt stores the archive response in the `archive_reply` string. An identical submission returns the original job. A content or tag conflict returns `EEXIST`.
+
+## T5
+
+Run this from the repository root in WSL [Linux on Windows].
+
+```bash
+source ~/qnx800/qnxsdp-env.sh
+python3 product/outbox/tests/t5.py
+```
+
+T5 uses a fresh guest disk for `l5-port-f-1`. It cuts the guest network once. It cuts power after a claim and again after the archive stores the object but before it replies. It reuses the disk across both restarts and shuts down the guest at the end. The independent test archive stores one copy per instance ID and compares every byte. It uses a test socket protocol. Production DICOM transport is covered separately.
+
+Run `python3 product/outbox/tests/t5.py --host` for a local check. It closes the archive connection and kills sender processes to model the same interruption points.
