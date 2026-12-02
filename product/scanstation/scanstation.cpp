@@ -1,0 +1,348 @@
+#include "dcmtk/config/osconfig.h"
+
+#include "scanstation.h"
+
+#include "dcmtk/dcmdata/dcdeftag.h"
+#include "dcmtk/dcmdata/dcfilefo.h"
+#include "dcmtk/dcmdata/dcuid.h"
+#include "dcmtk/dcmdata/dcvrlo.h"
+#include "dcmtk/dcmdata/dcvrpn.h"
+#include "dcmtk/dcmdata/libi2d/i2d.h"
+#include "dcmtk/dcmdata/libi2d/i2dbmps.h"
+#include "dcmtk/dcmdata/libi2d/i2dplsc.h"
+#include "dcmtk/dcmnet/scu.h"
+
+#include <algorithm>
+#include <cerrno>
+#include <charconv>
+#include <cstdlib>
+#include <fcntl.h>
+#include <iostream>
+#include <stdexcept>
+#include <string_view>
+#include <system_error>
+#include <tuple>
+#include <unistd.h>
+#include <utility>
+
+namespace dicom {
+namespace {
+constexpr char device_path[] = "/dev/dicom/outbox";
+
+void check(const OFCondition& condition, const char* action) {
+    if (condition.bad()) {
+        throw std::runtime_error(std::string(action) + ": " + condition.text());
+    }
+}
+
+std::system_error io_error(const char* action) {
+    return std::system_error(errno, std::generic_category(), action);
+}
+
+class DeviceFile {
+public:
+    explicit DeviceFile(int flags) : fd(open(device_path, flags)) {
+        if (fd == -1) throw io_error("Open outbox");
+    }
+    ~DeviceFile() { close(fd); }
+    DeviceFile(const DeviceFile&) = delete;
+    DeviceFile& operator=(const DeviceFile&) = delete;
+
+    const int fd;
+};
+
+std::string json_string(std::string_view value) {
+    constexpr char hex[] = "0123456789abcdef";
+    std::string quoted = "\"";
+    for (unsigned char c : value) {
+        if (c == '"' || c == '\\') quoted += '\\';
+        if (c < 32) {
+            quoted += "\\u00";
+            quoted += hex[c >> 4];
+            quoted += hex[c & 15];
+        } else {
+            quoted += static_cast<char>(c);
+        }
+    }
+    return quoted + '"';
+}
+
+void submit(const Submission& object) {
+    const std::string record = "{\"id\":" + json_string(object.id) +
+        ",\"file_path\":" + json_string(object.file_path) +
+        ",\"tag_text\":" + json_string(object.tag_text) + "}\n";
+    DeviceFile device(O_WRONLY);
+    ssize_t written;
+    do {
+        written = write(device.fd, record.data(), record.size());
+    } while (written == -1 && errno == EINTR);
+    if (written == -1) throw io_error("Submit to outbox");
+    if (static_cast<std::size_t>(written) != record.size()) {
+        throw std::runtime_error("Outbox did not accept the whole record");
+    }
+}
+
+void print_status() {
+    DeviceFile device(O_RDONLY);
+    char buffer[4096];
+    for (;;) {
+        const ssize_t count = read(device.fd, buffer, sizeof(buffer));
+        if (count == 0) return;
+        if (count == -1 && errno == EINTR) continue;
+        if (count == -1) throw io_error("Read outbox status");
+        if (!std::cout.write(buffer, count)) throw std::runtime_error("Print outbox status");
+    }
+}
+
+struct FindResponses {
+    OFList<QRResponse*> items;
+    ~FindResponses() {
+        for (auto* response : items) delete response;
+    }
+};
+
+std::string get_text(DcmItem& item, const DcmTagKey& key) {
+    OFString value;
+    item.findAndGetOFStringArray(key, value);
+    return value.c_str();
+}
+
+struct Tags {
+    std::string name;
+    std::string description;
+};
+
+Tags split_tags(const std::string& text) {
+    const auto separator = text.find('\n');
+    if (separator == std::string::npos) throw std::invalid_argument("Missing tag values");
+    return {text.substr(0, separator), text.substr(separator + 1)};
+}
+
+bool printable(std::string_view value) {
+    return std::all_of(value.begin(), value.end(), [](unsigned char c) { return c >= 32 && c <= 126; });
+}
+
+bool valid(const Tags& tags) {
+    return printable(tags.name) && printable(tags.description) &&
+           DcmPersonName::checkStringValue(tags.name.c_str(), "1").good() &&
+           DcmLongString::checkStringValue(tags.description.c_str(), "1").good();
+}
+
+void save_picture(DcmFileFormat& file, E_TransferSyntax syntax, const std::string& output) {
+    if (output.empty() || output.front() != '/') {
+        throw std::invalid_argument("Use an absolute output path");
+    }
+    std::string pending = output + ".XXXXXX";
+    const int fd = mkstemp(pending.data());
+    if (fd == -1) throw io_error("Create picture file");
+    close(fd);
+    try {
+        check(file.saveFile(pending.c_str(), syntax), "Save picture");
+        if (link(pending.c_str(), output.c_str()) == -1) throw io_error("Set picture output path");
+    } catch (...) {
+        unlink(pending.c_str());
+        throw;
+    }
+    unlink(pending.c_str());
+}
+
+class CaptureStation final : public ScanStation {
+public:
+    CaptureStation(const char* host, unsigned short port, const char* worklist_ae,
+                   std::string output) : host_(host), port_(port), worklist_ae_(worklist_ae),
+                                         output_(std::move(output)) {}
+
+    std::vector<WorkOrder> query_worklist(const std::string& station_ae) override {
+        DcmSCU scu;
+        scu.setAETitle(station_ae.c_str());
+        scu.setPeerHostName(host_);
+        scu.setPeerPort(port_);
+        scu.setPeerAETitle(worklist_ae_);
+        scu.setConnectionTimeout(5);
+        scu.setACSETimeout(5);
+        scu.setDIMSEBlockingMode(DIMSE_NONBLOCKING);
+        scu.setDIMSETimeout(10);
+        const char* model = UID_FINDModalityWorklistInformationModel;
+        check(scu.addPresentationContext(model, {UID_LittleEndianExplicitTransferSyntax,
+                                                 UID_LittleEndianImplicitTransferSyntax}), "Set worklist model");
+
+        DcmDataset query;
+        for (const auto& key : {DCM_PatientID, DCM_AccessionNumber, DCM_StudyInstanceUID,
+                                DCM_PatientName, DCM_RequestedProcedureDescription}) {
+            check(query.putAndInsertString(key, ""), "Set worklist return key");
+        }
+        DcmItem* step = nullptr;
+        check(query.findOrCreateSequenceItem(DCM_ScheduledProcedureStepSequence, step), "Set worklist step");
+        check(step->putAndInsertString(DCM_ScheduledStationAETitle, station_ae.c_str()), "Set station filter");
+        check(step->putAndInsertString(DCM_ScheduledProcedureStepID, ""), "Request step ID");
+
+        check(scu.initNetwork(), "Open worklist connection");
+        check(scu.negotiateAssociation(), "Connect to worklist");
+        const auto context = scu.findPresentationContextID(model, "");
+        if (!context) throw std::runtime_error("Worklist model was refused");
+        FindResponses responses;
+        check(scu.sendFINDRequest(context, &query, &responses.items), "Query worklist");
+        check(scu.releaseAssociation(), "Close worklist connection");
+        if (responses.items.empty() || responses.items.back()->m_status != STATUS_FIND_Success) {
+            throw std::runtime_error("Worklist query did not complete");
+        }
+
+        std::vector<WorkOrder> orders;
+        for (const auto* response : responses.items) {
+            auto* data = response->m_dataset;
+            if (!data) continue;
+            DcmItem* scheduled = nullptr;
+            check(data->findAndGetSequenceItem(DCM_ScheduledProcedureStepSequence, scheduled), "Read worklist step");
+            WorkOrder order{get_text(*data, DCM_PatientID), get_text(*data, DCM_AccessionNumber),
+                            get_text(*data, DCM_StudyInstanceUID), get_text(*scheduled, DCM_ScheduledProcedureStepID),
+                            get_text(*data, DCM_PatientName), get_text(*data, DCM_RequestedProcedureDescription)};
+            if (order.patient_id.empty() || order.accession_number.empty() || order.study_instance_uid.empty() ||
+                order.scheduled_step_id.empty() || !printable(order.patient_id) ||
+                !printable(order.accession_number) || !printable(order.scheduled_step_id)) {
+                throw std::runtime_error("Worklist order has invalid identifiers");
+            }
+            orders.push_back(std::move(order));
+        }
+        std::sort(orders.begin(), orders.end(), [](const WorkOrder& a, const WorkOrder& b) {
+            return std::tie(a.accession_number, a.scheduled_step_id, a.study_instance_uid) <
+                   std::tie(b.accession_number, b.scheduled_step_id, b.study_instance_uid);
+        });
+        return orders;
+    }
+
+    std::optional<std::string> confirm_tags(const WorkOrder& order,
+                                            const std::string& proposed_tags) override {
+        Tags tags = split_tags(proposed_tags);
+        std::cout << "Selected " << order.accession_number << '\n';
+        for (;;) {
+            std::cout << "PatientName=" << (printable(tags.name) ? tags.name : "[edit required]")
+                      << "\nStudyDescription=" << (printable(tags.description) ? tags.description : "[edit required]")
+                      << "\nEnter confirm, reject or cancel:\n";
+            std::string action;
+            if (!std::getline(std::cin, action) || action == "cancel") return std::nullopt;
+            if (action == "confirm") {
+                if (!valid(tags)) {
+                    std::cout << "Invalid tag values. Reject and enter printable DICOM text.\n";
+                    continue;
+                }
+                std::cout << "Confirmed tags\n";
+                return tags.name + '\n' + tags.description;
+            }
+            if (action == "reject") {
+                std::cout << "Proposal rejected\nEnter PatientName:\n";
+                if (!std::getline(std::cin, tags.name)) return std::nullopt;
+                std::cout << "Enter StudyDescription:\n";
+                if (!std::getline(std::cin, tags.description)) return std::nullopt;
+            }
+        }
+    }
+
+    Submission wrap(const WorkOrder& order, const std::string& picture_path,
+                    const std::string& confirmed_tags) override {
+        const Tags tags = split_tags(confirmed_tags);
+        if (!valid(tags)) throw std::invalid_argument("Invalid confirmed tags");
+        I2DBmpSource picture;
+        picture.setImageFile(picture_path.c_str());
+        I2DOutputPlugSC secondary_capture;
+        Image2Dcm converter;
+        converter.setValidityChecking(OFTrue, OFTrue, OFTrue);
+        secondary_capture.setValidityChecking(OFTrue, OFTrue, OFTrue);
+        converter.setOverrideKeys({
+            ("PatientID=" + order.patient_id).c_str(), ("AccessionNumber=" + order.accession_number).c_str(),
+            ("StudyInstanceUID=" + order.study_instance_uid).c_str(), ("PatientName=" + tags.name).c_str(),
+            ("StudyDescription=" + tags.description).c_str(), "Modality=OT",
+        });
+        DcmDataset* image = nullptr;
+        E_TransferSyntax syntax = EXS_Unknown;
+        check(converter.convertFirstFrame(&picture, &secondary_capture, 1, image, syntax), "Wrap picture");
+        DcmFileFormat file(image, OFFalse);
+        check(converter.adjustByteOrder(1), "Set picture byte order");
+        DcmItem* request = nullptr;
+        check(image->findOrCreateSequenceItem(DCM_RequestAttributesSequence, request), "Add request attributes");
+        check(request->putAndInsertString(DCM_ScheduledProcedureStepID, order.scheduled_step_id.c_str()), "Set step ID");
+        const std::string uid = get_text(*image, DCM_SOPInstanceUID);
+        if (uid.empty()) throw std::runtime_error("Picture has no image ID");
+        const std::string tag_text = "{\"00100010\":" + json_string(tags.name) +
+            ",\"00081030\":" + json_string(tags.description) + "}";
+        save_picture(file, syntax, output_);
+        return {uid, output_, tag_text};
+    }
+
+    Job hand_to_outbox(const Submission& object, Outbox& outbox) override {
+        return outbox.enqueue(object);
+    }
+
+private:
+    const char* host_;
+    unsigned short port_;
+    const char* worklist_ae_;
+    std::string output_;
+};
+
+unsigned parse_number(std::string_view text) {
+    if (text.empty()) return 0;
+    unsigned value = 0;
+    const auto end = text.data() + text.size();
+    const auto parsed = std::from_chars(text.data(), end, value);
+    return parsed.ec == std::errc{} && parsed.ptr == end ? value : 0;
+}
+
+std::optional<std::size_t> select_order(const std::vector<WorkOrder>& orders) {
+    for (std::size_t index = 0; index < orders.size(); ++index) {
+        const auto& order = orders[index];
+        std::cout << index + 1 << ' ' << order.accession_number << ' ' << order.patient_id << ' '
+                  << order.scheduled_step_id << '\n';
+    }
+    for (;;) {
+        std::cout << "Enter order number or cancel:\n";
+        std::string choice;
+        if (!std::getline(std::cin, choice) || choice == "cancel") return std::nullopt;
+        const auto selected = parse_number(choice);
+        if (selected > 0 && selected <= orders.size()) return selected - 1;
+        std::cout << "Choose a listed order.\n";
+    }
+}
+
+void run_capture(ScanStation& station, const char* station_ae, const char* picture) {
+    const auto orders = station.query_worklist(station_ae);
+    if (orders.empty()) {
+        std::cout << "No orders\n";
+        return;
+    }
+    const auto selected = select_order(orders);
+    if (selected) {
+        const auto& order = orders[*selected];
+        const auto confirmed = station.confirm_tags(order, order.patient_name + '\n' + order.procedure_description);
+        if (confirmed) {
+            const auto object = station.wrap(order, picture, *confirmed);
+            submit(object);
+            std::cout << "Submitted " << object.id << '\n';
+            return;
+        }
+    }
+    std::cout << "Cancelled\n";
+}
+}
+}
+
+int main(int argc, char** argv) {
+    try {
+        if (argc == 2 && std::string_view(argv[1]) == "status") {
+            dicom::print_status();
+            return 0;
+        }
+        if (argc == 8 && std::string_view(argv[1]) == "capture") {
+            const auto port = dicom::parse_number(argv[3]);
+            if (port == 0 || port > 65535) throw std::invalid_argument("Invalid worklist port");
+            dicom::CaptureStation station(argv[2], static_cast<unsigned short>(port), argv[5], argv[7]);
+            dicom::run_capture(station, argv[4], argv[6]);
+            return 0;
+        }
+        std::cerr << "Usage: scanstation capture HOST PORT STATION_AE WORKLIST_AE PICTURE OUTPUT\n"
+                     "       scanstation status\n";
+        return 2;
+    } catch (const std::exception& error) {
+        std::cerr << "Capture station: " << error.what() << '\n';
+        return 1;
+    }
+}
