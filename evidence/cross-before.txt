@@ -1,0 +1,35 @@
+[  1%] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_bcs_strtol.c.o
+[  1%] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_bcs.c.o
+[  1%] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_big5.c.o
+[  1%] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_bcs_strtoul.c.o
+[  1%] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_csmapper.c.o
+[  1%] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_db.c.o
+/home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c:66:35: error: 'PTHREAD_RWLOCK_INITIALIZER' undeclared here (not in a function); did you mean 'PTHREAD_COND_INITIALIZER'?
+   66 | static pthread_rwlock_t ma_lock = PTHREAD_RWLOCK_INITIALIZER;
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                   PTHREAD_COND_INITIALIZER
+/home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c: In function 'find_best_pivot_pvdb':
+/home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c:170:13: warning: implicit declaration of function 'strlcpy'; did you mean 'strncpy'? [-Wimplicit-function-declaration]
+  170 |             strlcpy(pivot, buf, pvlen);
+      |             ^~~~~~~
+      |             strncpy
+In file included from /home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c:48:
+/home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c: In function 'get_none':
+/home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_lock.h:47:23: warning: implicit declaration of function 'pthread_rwlock_wrlock' [-Wimplicit-function-declaration]
+   47 | #define WLOCK(lock)   pthread_rwlock_wrlock(lock);
+      |                       ^~~~~~~~~~~~~~~~~~~~~
+/home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c:350:5: note: in expansion of macro 'WLOCK'
+  350 |     WLOCK(&ma_lock);
+      |     ^~~~~
+/home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_lock.h:48:23: warning: implicit declaration of function 'pthread_rwlock_unlock'; did you mean 'pthread_mutex_unlock'? [-Wimplicit-function-declaration]
+   48 | #define UNLOCK(lock)  pthread_rwlock_unlock(lock);
+      |                       ^~~~~~~~~~~~~~~~~~~~~
+/home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c:365:5: note: in expansion of macro 'UNLOCK'
+  365 |     UNLOCK(&ma_lock);
+      |     ^~~~~~
+[  3%] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_db_factory.c.o
+gmake[3]: *** [oficonv/libsrc/CMakeFiles/oficonv.dir/build.make:132: oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_csmapper.c.o] Error 1
+gmake[3]: *** Waiting for unfinished jobs....
+gmake[2]: *** [CMakeFiles/Makefile2:1062: oficonv/libsrc/CMakeFiles/oficonv.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:2111: dcmnet/apps/CMakeFiles/echoscu.dir/rule] Error 2
+gmake: *** [Makefile:764: echoscu] Error 2

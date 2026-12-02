@@ -1,0 +1,6 @@
+make: Entering directory '/home/qnx/lane5/foundation/tests/host'
+mkdir -p "/home/qnx/lane5/foundation/build/host"
+x86_64-unknown-linux-gnu-g++ -std=c++17 -Wall -Wextra -Werror   contracts.cpp -o "/home/qnx/lane5/foundation/build/host/contracts"
+/bin/sh: 1: x86_64-unknown-linux-gnu-g++: not found
+make: *** [Makefile:6: test] Error 127
+make: Leaving directory '/home/qnx/lane5/foundation/tests/host'
