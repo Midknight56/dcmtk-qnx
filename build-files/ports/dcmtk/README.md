@@ -50,8 +50,10 @@ both archives in a fresh folder. It checks the libraries, headers and
 OpenSSL setting in both packages. It checks the CPU type of the tools and
 compares package files with the staged files. It writes and reads a test
 order on the guest, then runs `echoscu` against `storescp` on that guest.
-The test prints the work folder and saves `guest-dump.log` and
-`guest-echo.log` there.
+It also sends three requests to `storescp --fork`. Each request starts a
+child process. T7 checks that the child exits before the next request.
+The test prints the work folder and saves `guest-dump.log`,
+`guest-echo.log` and `guest-fork-echo.log` there.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
