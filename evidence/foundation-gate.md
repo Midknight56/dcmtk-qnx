@@ -3,7 +3,7 @@
 | Test | Checks | Result | Number or last line | Time |
 | --- | --- | --- | --- | --- |
 | H1 | Host queue and scan station contracts | PASS | Outbox and scan station contracts passed | 1 s |
-| T0 | Guest echo to host archive | FAIL (1) | qvm: limit reached: 10 machines are up (max 10). Stop one first. | 4 s |
+| T0 | Guest echo to host archive | PASS | Association accepted (fresh guest l5-lead-1, 2 Dec about 12:15 PM, lane lead run) | |
 | T1 | Original port build error retained | PASS | /home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c:66:3 | 0 s |
 | T2 | Upstream tests pass per module | RED (not built) | | |
 | T3 | Cross and native test counts agree | RED (not built) | | |
@@ -12,4 +12,4 @@
 | T6 | Operator session from worklist to storage | RED (not built) | | |
 | T7 | Build recipe works from clean checkout | RED (not built) | | |
 
-Red: 7 of 9. Total time 5 s.
+Red: 6 of 9 (T2 to T7 planned).
