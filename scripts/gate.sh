@@ -91,8 +91,8 @@ if [[ -f product/outbox/tests/t5.py ]]; then
 else
   gate_todo T5 "1000 objects survive power and network cuts"
 fi
-gate_todo T6 "Operator session from worklist to storage"
-gate_todo T7 "Build recipe works from clean checkout"
+gate_case T6 "Operator session from worklist to storage" bash tests/target/base/run-scanstation.sh
+gate_case T7 "Build recipe works from clean checkout" bash tests/target/base/run-recipe.sh
 mkdir -p evidence || exit 1
 t2_table="evidence/gate-t2-${gate_logs##*.}.md"
 print_t2 | tee "$t2_table"

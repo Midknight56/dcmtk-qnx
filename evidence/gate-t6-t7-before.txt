@@ -1,0 +1,7 @@
+| T6 | Operator session from worklist to storage | RED (not built) | | |
+| T7 | Build recipe works from clean checkout | RED (not built) | | |
+Red: 2 of 11. Total time 2298 s.
+Missing expected row in evidence/gate-20261202-124138.md: ^\| T6 \| [^|]+ \| PASS \| 3 session checks and 4 tagger checks passed \|
+Missing expected row in evidence/gate-20261202-124138.md: ^\| T7 \| [^|]+ \| PASS \| 2 packages checked, order read, 4 echoes passed \|
+Missing expected row in evidence/gate-20261202-124138.md: ^Red: 0 of [0-9]+\.
+Checker exit: 1
