@@ -1,0 +1,15 @@
+T2
+Module	Passed	Run	Skipped	Failed	Status
+dcmimage	0	1	0	1	FAIL
+dcmimage: suite exit 1
+Running rgb_crop
+W: ##########################################################################
+W: #                                                                        #
+W: #              dcm2pnm is deprecated, use dcm2img instead!               #
+W: #                                                                        #
+W: ##########################################################################
+
+P3 83x59, maximum sample difference 1 (limit 0)
+Failed rgb_crop
+Test results for module 'dcmimage': 0 succeeded, 1 failed.
+Guest runner exit: 1
