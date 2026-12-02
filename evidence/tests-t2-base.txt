@@ -1,0 +1,24 @@
+after ofstd-regression
+Test results for module 'ofstd': 1 succeeded, 0 failed.
+Exit: 0
+after dcmdata-regression
+Test results for module 'dcmdata': 1 succeeded, 0 failed.
+Exit: 0
+after ofstd-condition-regression
+Test results for module 'ofstd': 1 succeeded, 0 failed.
+Exit: 0
+after dcmdata-condition-regression
+Test results for module 'dcmdata': 1 succeeded, 0 failed.
+Exit: 0
+after dcmdata-uid-regression
+Test results for module 'dcmdata': 1 succeeded, 0 failed.
+Exit: 0
+after dcmdata
+Test results for module 'dcmdata': 139 succeeded, 0 failed.
+Exit: 0
+after oficonv
+Test results for module 'oficonv': 57 succeeded, 0 failed.
+Exit: 0
+after ofstd
+Test results for module 'ofstd': 79 succeeded, 0 failed.
+Exit: 0
