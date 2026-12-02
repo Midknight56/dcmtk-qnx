@@ -18,7 +18,7 @@ Imaging teams need to match a picture to an order and deliver it even when the a
 
 ## Run it
 
-Start in a fresh clone in Bash with the development kit, guest helper and independent host archive set up as listed in [BUILD.md](BUILD.md). Use an empty folder on the Linux disk outside the clone for `DCMTK_GATE_WORK`. The gate [full test run] starts and stops its own guests.
+Start in a fresh clone in Bash with the development kit, the guest helper's packages and the independent host archive set up as listed in [BUILD.md](BUILD.md). The guest helper is [tools/qvm](tools/qvm) in this repository. Use an empty folder on the Linux disk outside the clone for `DCMTK_GATE_WORK`. The gate [full test run] starts and stops its own guests.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh || exit 1
