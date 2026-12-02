@@ -1,0 +1,18 @@
+2885133 Guard the optional storescp restart flag
+l5-lead11i-1 up: ssh port 22240 (15 s)
+T7 exit 0 after 538 s
+I: Association Release
+I: Association Received in child process (pid: 1081374)
+I: Association Acknowledged (Max Send PDV: 16372)
+I: Received Echo Request (MsgID 1)
+I: Association Release
+I: Association Received in child process (pid: 1134622)
+I: Association Acknowledged (Max Send PDV: 16372)
+I: Received Echo Request (MsgID 1)
+I: Association Release
+T7 PASS: both packages checked and the x86_64 guest read the order and completed single process and fork echoes
+l5-lead11i-1     active   22240 
+
+[exited with code 0]
+T7: x86_64 package has libraries, headers, tools and the dictionary
+T7: aarch64 package has libraries, headers, tools and the dictionary
