@@ -1,0 +1,17 @@
+FAIL absent: exit 1, expected 1
+/bin/sh: l5-port-e/run-tests-on-target.sh: No such file or directory
+FAIL nonexecutable: exit 1, expected 1
+/bin/sh: l5-port-e/run-tests-on-target.sh: No such file or directory
+FAIL failing: exit 1, expected 1
+/bin/sh: l5-port-e/run-tests-on-target.sh: No such file or directory
+FAIL continued: exit 1, expected 1
+/bin/sh: l5-port-e/run-tests-on-target.sh: No such file or directory
+FAIL passing: exit 1, expected 0
+/bin/sh: l5-port-e/run-tests-on-target.sh: No such file or directory
+FAIL exhaustive: exit 1, expected 0
+/bin/sh: l5-port-e/run-tests-on-target.sh: No such file or directory
+FAIL missing_summary: exit 1, expected 1
+/bin/sh: l5-port-e/run-tests-on-target.sh: No such file or directory
+FAIL wrong_count: exit 1, expected 1
+/bin/sh: l5-port-e/run-tests-on-target.sh: No such file or directory
+Check exit: 1
