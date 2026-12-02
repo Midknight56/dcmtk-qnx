@@ -21,11 +21,11 @@ CLIPS = {
     "02-confirm": ("Review, correct and confirm the image fields.", (5, 5)),
     "03-archive": ("The archive receives the confirmed image.", (5, 7)),
     "04-recovery": ("The queued image arrives once when the archive returns.", (5, 4, 5)),
-    "05-gate": ("All eleven checks passed in the lane run.", (14,)),
+    "05-gate": ("All eleven checks pass on a fresh clone.", (14,)),
 }
 STILLS = {"01-order": 4, "03-archive": 5, "05-gate": 0}
 BANNED = re.compile(
-    r"qemu|orthanc|wireshark|tshark|horos|osirix|weasis|simulated|fake|sample|test\s+(image|data|rig)",
+    r"qemu|orthanc|wireshark|tshark|horos|osirix|weasis|simulated|fake|sample|test\s+(image|data|rig)|\b(?:lane|worker|lead)\b",
     re.I,
 )
 

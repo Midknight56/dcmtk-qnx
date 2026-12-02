@@ -1,1 +1,7 @@
-FAIL film: missing 01-order.mp4
+PASS 01-order.mp4, 8 s, 80682 bytes
+PASS 02-confirm.mp4, 10 s, 167234 bytes
+PASS 03-archive.mp4, 12 s, 162355 bytes
+PASS 04-recovery.mp4, 14 s, 218246 bytes
+PASS 05-gate.mp4, 14 s, 268450 bytes
+PASS selected worklist order visible at 4 s
+FAIL film: blocked word 'Lane' in 05-gate.mp4 at 0 s

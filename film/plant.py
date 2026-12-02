@@ -15,7 +15,7 @@ def plant(work):
     replacement = work / "replacement.mp4"
     overlay = (
         "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:"
-        "text=SAMPLE:fontsize=60:fontcolor=white:box=1:boxcolor=black:"
+        "text=WORKER:fontsize=60:fontcolor=white:box=1:boxcolor=black:"
         f"x=180:y=810:enable='eq(n,{2 * FPS})'"
     )
     subprocess.run(
@@ -30,7 +30,7 @@ def plant(work):
     )
     print(result.stdout, end="")
     print(result.stderr, end="")
-    expected = "FAIL film: blocked word 'SAMPLE' in 01-order.mp4 at 2 s"
+    expected = "FAIL film: blocked word 'WORKER' in 01-order.mp4 at 2 s"
     if result.returncode != 1 or expected not in result.stderr:
         sys.exit("FAIL planted word did not cause the expected rejection")
     print("PASS the checker rejected the copy. The delivered clip was untouched.")

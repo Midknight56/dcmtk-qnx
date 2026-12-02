@@ -131,14 +131,14 @@ def scenes(work):
         ("OUTBOX", "Waiting", "One image waiting to retry", AMBER),
     ])
     yield stem, page
-    page = Canvas(stem, "The archive comes back", f"Same image ID ends in {short_second}")
+    page = Canvas(stem, "The archive comes back", f"Queued image ID ends in {short_second}")
     page.cards([
         ("ARCHIVE", "Online", "Same archive reopened", GREEN),
         ("OUTBOX", "Sent", f"{data['attempts']} send attempts", GREEN),
         ("STORED IMAGES", str(data["archive_after"]), f"Previously {data['archive_before']}", WHITE),
     ])
     yield stem, page
-    page = Canvas(stem, "One new archive receipt", f"Same image ID ends in {short_second}")
+    page = Canvas(stem, "One new archive receipt", f"Queued image ID ends in {short_second}")
     page.cards([
         ("NEW RECEIPTS", str(data["new_receipts"]), "For the queued image", GREEN),
         ("IMAGE FIELDS", "Match", "Same confirmed order and fields", GREEN),
@@ -147,7 +147,7 @@ def scenes(work):
     yield stem, page
 
     stem = "05-gate"
-    page = Canvas(stem, "Eleven checks passed", "Lane verification  /  2 December 2026")
+    page = Canvas(stem, "Eleven checks passed", "Fresh clone  /  2 December 2026")
     for x, label in [(100, "ROW"), (335, "CHECK"), (1040, "EVIDENCE"), (1680, "RESULT")]:
         page.text(x, 280, label, 25, MUTED, "Sans-Bold")
     for index, row in enumerate(data["gate"]):

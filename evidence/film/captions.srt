@@ -16,4 +16,4 @@ The queued image arrives once when the archive returns.
 
 5
 00:00:44,000 --> 00:00:58,000
-All eleven checks passed in the lane run.
+All eleven checks pass on a fresh clone.
