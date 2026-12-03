@@ -358,14 +358,14 @@ def capture(work, machine):
         with ThreadPoolExecutor(max_workers=1) as pool:
             first_refresh = threading.Event()
             with terminal(work, station, "station.cast") as (shell, start):
-                pause_until(start, 0.6)
+                pause_until(start, 0.2)
                 shell.sendline("uname -a")
                 shell.expect(r"QNX\s+station\s+8[.]")
                 shell.expect_exact("QNX> ")
-                pause_until(start, 3)
+                pause_until(start, 1)
                 shell.sendline("./capture first.dcm")
                 shell.expect_exact("Enter order number or cancel:")
-                pause_until(start, 6)
+                pause_until(start, 4)
                 shell.sendline("2")
                 shell.expect_exact("Selected PHANTOM002")
                 shell.expect_exact("PatientName=PHANTOM^CALIBRATION")
