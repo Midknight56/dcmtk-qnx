@@ -5,13 +5,13 @@ Send medical images from a QNX scan station. Match each image to an order, revie
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** The DCMTK port passed 275 base tests on a QNX guest. [Check it](../../evidence/gate-lead-20261202-repo-qvm.md)
+**Technological Implementation.** The DCMTK port passed 275 base tests on a QNX guest. [Check it](../../evidence/gate-lead-20261203-fresh.md)
 
-**Design.** The operator can choose an order, review its fields and confirm or cancel. The 3 session checks cover cancellation, a missing picture and delivery with the chosen order and matching pixels. [Check it](../../evidence/gate-lead-20261202-repo-qvm.md)
+**Design.** The operator can choose an order, review its fields and confirm or cancel. The 3 session checks cover cancellation, a missing picture and delivery with the chosen order and matching pixels. [Check it](../../evidence/gate-lead-20261203-fresh.md)
 
-**Potential Impact.** For the radiographer at a scan station, in a hospital or a mobile unit. England alone reported nearly fifty million imaging tests in one year, and when the network is down staff move images by hand. Scan Relay queues each send on the station until the archive is back. After staged power and network cuts, the archive held 1000 images with distinct IDs and matching contents. [Check it](../../evidence/tests-t5.txt) · [Sources](../research/user-and-problem.md)
+**Potential Impact.** For the radiographer at a scan station, in a hospital or a mobile unit. England alone reported nearly fifty million imaging tests in one year, and when the network is down staff move images by hand. Scan Relay queues each send on the station until the archive is back. After staged power and network cuts, the archive held 1000 images with distinct IDs and matching contents. While the outbox retried, our capture loop met 99.9 % of its 100 frames a second deadlines in QEMU, against 59.7 % for the same loop at low priority. [Check it](../../evidence/tests-t5.txt) · [Capture test](../../evidence/tests-capture.txt) · [Sources](../research/user-and-problem.md)
 
-**Innovation & AI Creativity.** Optional image analysis suggests a body part. The operator can accept it, correct it or cancel. The 4 checks cover how the station handles suggestions and what it does when none arrives. [Check it](../../evidence/gate-lead-20261202-repo-qvm.md)
+**Innovation & AI Creativity.** Optional image analysis suggests a body part. The operator can accept it, correct it or cancel. The 4 checks cover how the station handles suggestions and what it does when none arrives. [Check it](../../evidence/gate-lead-20261203-fresh.md)
 
 ## In short
 

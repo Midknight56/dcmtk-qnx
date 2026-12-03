@@ -29,7 +29,7 @@ from check import CLIPS, VIEW_FPS
 
 ROOT = Path(__file__).resolve().parents[1]
 TAGGER_HOME = Path.home() / "build/dcmtk-qnx/11-k"
-GATE_REPORT = ROOT / "evidence/gate-lead-20261202-repo-qvm.md"
+GATE_REPORT = ROOT / "evidence/gate-lead-20261203-fresh.md"
 GATE_ROWS = {
     "H1": ("Queue and station contracts", "Passed"),
     "T0": ("Archive connection", "Association accepted"),
@@ -39,9 +39,12 @@ GATE_ROWS = {
     "T2 network": ("Network modules", "54 of 54"),
     "T3": ("Build check agreement", "274 of 274"),
     "T4": ("Network exchanges", "7 of 7"),
-    "T5": ("Archive recovery", "1,000 unique images"),
+    "T5": ("Archive recovery", "1,000 of 1,000 objects"),
     "T6": ("Operator session and tagging", "7 checks"),
     "T7": ("Clean build recipe", "2 packages, 4 echoes"),
+    "T8": ("Capture while retrying", "99.9 % on time"),
+    "T9": ("Results as pulses", "0 status polls"),
+    "T10": ("Boot start as qnxuser", "Other users refused"),
 }
 
 
@@ -55,10 +58,13 @@ def gate_rows():
                 raise ValueError(f"invalid gate evidence for {key}")
             rows[key] = detail
     expected = {
-        "H1": "contracts passed", "T0": "Association accepted", "T1": "citrus_csmapper.c",
+        "H1": "contracts passed", "T0": "Association accepted", "T1": "citrus_csmap",
         "T2 base": "275 of 275", "T2 image": "6 of 6", "T2 network": "54 of 54",
-        "T3": "274 of 274", "T4": "7 of 7", "T5": "1000 unique ids, 1000 matching objects",
+        "T3": "274 of 274", "T4": "7 of 7", "T5": "1000 of 1000 objects through /dev/dicom/outbox, 1000 distinct IDs",
         "T6": "3 session checks and 4 tagger checks passed", "T7": "2 packages checked, order read, 4 echoes",
+        "T8": "at least 90 % of capture deadlines met in each phase",
+        "T9": "20 images, 20 first outcomes, 5 retry outcomes, 0 status polls",
+        "T10": "user1 was refused with EACCES",
     }
     if rows.keys() != expected.keys() or any(proof not in rows[key] for key, proof in expected.items()):
         raise ValueError("gate evidence differs from the film table")
