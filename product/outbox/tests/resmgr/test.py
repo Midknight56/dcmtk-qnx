@@ -14,8 +14,8 @@ import urllib.request
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-BUILD = Path.home() / "lane5/l5-sol-e"
-MACHINE = "l5-sol-e-1"
+BUILD = Path.home() / "build/dcmtk-qnx/sol-e"
+MACHINE = "dcmtk-ge-1"
 REMOTE = "/data/outbox-resmgr"
 DEVICE = "/dev/dicom/outbox"
 IDS = tuple(f"2.25.1832277004615787123.{n}" for n in range(200001, 200006))
@@ -206,7 +206,7 @@ def main():
     package = ROOT / "product/outbox/resmgr"
     build_script = package / "build.sh"
     has_daemon = build_script.is_file()
-    dcmtk = Path(os.environ.get("DCMTK_BUILD_DIR", str(BUILD.parent / "l5-port-c/build")))
+    dcmtk = Path(os.environ.get("DCMTK_BUILD_DIR", str(BUILD.parent / "dcmtk-port-c/build")))
     storescu = dcmtk / "bin/storescu"
     if not storescu.is_file():
         raise RuntimeError("Set DCMTK_BUILD_DIR to a guest build with storescu")

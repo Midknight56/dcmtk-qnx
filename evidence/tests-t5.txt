@@ -12,6 +12,6 @@ Verified 1000 accepted jobs, 1000 receipts, 1003 send attempts and 1000 matching
 T5 PASS: archive has 1000 unique ids, 1000 matching objects and 1002 requests
 Guest is down
 T5 exit 0
-l5-port-f-1      inactive 22740 
+dcmtk-port-f-1      inactive 22740 
 
 [exited with code 0]

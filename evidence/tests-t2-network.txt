@@ -1,4 +1,4 @@
-Exchange and service logs: /home/qnx/lane5/l5-port-c/t2.BJKbCVbA
+Exchange and service logs: /home/qnx/build/dcmtk-qnx/port-c/t2.BJKbCVbA
 T2
 Module	Passed	Run	Skipped	Failed	Status
 dcmnet	42	42	0	0	PASS

@@ -1,9 +1,9 @@
-make: Entering directory '/home/qnx/lane5/foundation/tests/host'
-mkdir -p "/home/qnx/lane5/foundation/build/host"
-g++ -std=c++17 -Wall -Wextra -Werror   contracts.cpp -o "/home/qnx/lane5/foundation/build/host/contracts"
-"/home/qnx/lane5/foundation/build/host/contracts"
+make: Entering directory '/home/qnx/build/dcmtk-qnx/foundation/tests/host'
+mkdir -p "/home/qnx/build/dcmtk-qnx/foundation/build/host"
+g++ -std=c++17 -Wall -Wextra -Werror   contracts.cpp -o "/home/qnx/build/dcmtk-qnx/foundation/build/host/contracts"
+"/home/qnx/build/dcmtk-qnx/foundation/build/host/contracts"
 Outbox and scan station contracts passed
-make: Leaving directory '/home/qnx/lane5/foundation/tests/host'
+make: Leaving directory '/home/qnx/build/dcmtk-qnx/foundation/tests/host'
 Built product contracts for x86_64 and aarch64
 DCMTK-3.7.1 at 108acdae424d6999b2e398243938d8c563315ecf
 qvm: no such machine

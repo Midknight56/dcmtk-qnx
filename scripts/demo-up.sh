@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-base="$HOME/lane5/l5-port-h"
+base="$HOME/build/dcmtk-qnx/port-h"
 state="$base/demo-state"
 host=127.0.0.1
 ports='( sport = :11112 or sport = :11113 or sport = :4242 or sport = :8042 or sport = :8088 )'

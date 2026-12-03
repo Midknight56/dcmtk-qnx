@@ -16,7 +16,7 @@ fail() {
 if [[ "${1:-}" == --stopped ]]; then
     listeners=$(ss -Hltn "$ports")
     [[ -z "$listeners" ]] || fail 'A demo port still has a listener'
-    state="$HOME/lane5/l5-port-h/demo-state"
+    state="$HOME/build/dcmtk-qnx/port-h/demo-state"
     for command_line in /proc/[0-9]*/cmdline; do
         if grep -zFq -- "$state/" "$command_line" 2>/dev/null; then
             fail "A demo process is still running: $command_line"
@@ -36,7 +36,7 @@ expected=$(printf '%s\n' "$host:11112" "$host:11113" "$host:4242" "$host:8042" "
 [[ "$addresses" == "$expected" ]] || fail "Expected five loopback listeners. Found: $addresses"
 printf 'PASS: All five listeners use %s\n' "$host"
 
-tmp=$(mktemp -d "$HOME/lane5/l5-port-h/demo-check.XXXXXXXX")
+tmp=$(mktemp -d "$HOME/build/dcmtk-qnx/port-h/demo-check.XXXXXXXX")
 trap 'rm -f -- "$tmp"/*; rmdir -- "$tmp"' EXIT
 
 findscu -W -v -X -od "$tmp" -to 3 -ta 3 -td 3 -aet SCANSTATION -aec WORKLIST \

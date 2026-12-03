@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 work=${DCMTK_BUILD_ROOT:-"$root/build"}
 src=${DCMTK_SOURCE_DIR:-"$root/_upstream/dcmtk"}
-machine=${SKELETON_MACHINE:-l5-found-1}
+machine=${SKELETON_MACHINE:-dcmtk-found-1}
 mkdir -p "$work" evidence
 exec > >(tee "$root/evidence/skeleton.txt") 2>&1
 tmp=$(mktemp -d "$work/echo.XXXXXXXX")

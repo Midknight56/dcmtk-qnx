@@ -1,4 +1,4 @@
-Clean work folder: /home/qnx/lane5/j2.uuYzEpwb
+Clean work folder: /home/qnx/build/dcmtk-qnx/j2.uuYzEpwb
 | T6 | Operator session from worklist to storage | PASS | 3 session checks and 4 tagger checks passed | 135 s |
 | T7 | Build recipe works from clean checkout | PASS | 2 packages checked, order read, 4 echoes passed | 290 s |
 Red: 0 of 11. Total time 2447 s.
@@ -6,14 +6,14 @@ Gate rows, module counts and requested failure evidence match.
 Checker exit: 0
 
 Guest states after cleanup
-l5-sol-a-probe-t6-1 inactive
-l5-sol-a-probe-t7-1 inactive
-l5-sol-a-t0-1 inactive
-l5-sol-a-t2-base-1 inactive
-l5-sol-a-t2-image-1 inactive
-l5-sol-a-t2-network-1 inactive
-l5-sol-a-t3-1 inactive
-l5-sol-a-t4-1 inactive
-l5-sol-a-t5-1 inactive
-l5-sol-a-t6-1 inactive
-l5-sol-a-t7-1 inactive
+dcmtk-ga-probe-t6-1 inactive
+dcmtk-ga-probe-t7-1 inactive
+dcmtk-ga-t0-1 inactive
+dcmtk-ga-t2-base-1 inactive
+dcmtk-ga-t2-image-1 inactive
+dcmtk-ga-t2-network-1 inactive
+dcmtk-ga-t3-1 inactive
+dcmtk-ga-t4-1 inactive
+dcmtk-ga-t5-1 inactive
+dcmtk-ga-t6-1 inactive
+dcmtk-ga-t7-1 inactive

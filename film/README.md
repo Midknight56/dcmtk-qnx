@@ -15,7 +15,7 @@ sudo apt-get install ffmpeg tesseract-ocr tesseract-ocr-eng asciinema python3-pi
 python3 -m venv --system-site-packages ~/.venvs/station-film
 ~/.venvs/station-film/bin/python -m pip install playwright
 ~/.venvs/station-film/bin/python -m playwright install chromium
-FILM_PYTHON=~/.venvs/station-film/bin/python bash film/make.sh capture l5-sol-a-1
+FILM_PYTHON=~/.venvs/station-film/bin/python bash film/make.sh capture dcmtk-ga-1
 bash film/make.sh check
 bash film/make.sh plant
 ```

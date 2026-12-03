@@ -10,10 +10,10 @@ if [[ ! -f "$guide" ]]; then
     exit 1
 fi
 
-lab="$HOME/lane5/l5-11-m"
+lab="$HOME/build/dcmtk-qnx/11-m"
 mkdir -p -- "$lab"
 export CODELAB_WORK_PARENT="$lab"
-export CODELAB_GUEST=l5-11-m-1
+export CODELAB_GUEST=dcmtk-11-m-1
 exec 9>"$lab/check.lock"
 flock -n 9 || { printf 'FAIL: A codelab check is already running.\n' >&2; exit 1; }
 if systemctl is-active --quiet "qvm-$CODELAB_GUEST.service"; then

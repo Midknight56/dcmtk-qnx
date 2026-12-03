@@ -6,7 +6,7 @@ its own build folder on the Linux disk.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-export DCMTK_BUILD_ROOT="$HOME/lane5/l5-port-d/build"
+export DCMTK_BUILD_ROOT="$HOME/build/dcmtk-qnx/port-d/build"
 ./scripts/build-cross.sh --arch x86_64 --modules 'ofstd_tests oficonv_tests dcmdata_tests'
 ./scripts/build-cross.sh --arch aarch64 --modules 'ofstd_tests oficonv_tests dcmdata_tests'
 ```
@@ -42,11 +42,11 @@ Run the comparison from WSL while the guest is up. Pass the native
 program folder on the guest and the cross program folder in WSL.
 
 ```bash
-bash cmake/test-cross.sh l5-port-d-1 "$DCMTK_BUILD_ROOT/upstream" \
-    dcmtk-native/build/bin "$DCMTK_BUILD_ROOT/x86_64/bin" "$HOME/lane5/l5-port-d/t3"
+bash cmake/test-cross.sh dcmtk-port-d-1 "$DCMTK_BUILD_ROOT/upstream" \
+    dcmtk-native/build/bin "$DCMTK_BUILD_ROOT/x86_64/bin" "$HOME/build/dcmtk-qnx/port-d/t3"
 ```
 
 The script runs the standard suite with the same dictionaries and
 conversion data on both sides. It compares the tests run, the pass counts
 and the names of any failed tests. It saves the six suite logs in the last
-folder. Shut down the guest with `qvm down l5-port-d-1` when finished.
+folder. Shut down the guest with `qvm down dcmtk-port-d-1` when finished.

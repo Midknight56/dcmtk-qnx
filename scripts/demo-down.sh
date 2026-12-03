@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 077
 
-base="$HOME/lane5/l5-port-h"
+base="$HOME/build/dcmtk-qnx/port-h"
 state="$base/demo-state"
 [[ -d "$base" ]] || exit 0
 exec 9>"$base/demo.lock"

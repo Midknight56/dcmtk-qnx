@@ -2,7 +2,7 @@
 | --- | --- | --- | --- | --- |
 | H1 | Host queue and scan station contracts | PASS | Outbox and scan station contracts passed | 0 s |
 | T0 | Guest echo to host archive | PASS | Association accepted | 111 s |
-| T1 | Original port build error retained | PASS | /home/qnx/lane5/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c:66:3 | 0 s |
+| T1 | Original port build error retained | PASS | /home/qnx/build/dcmtk-qnx/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c:66:3 | 0 s |
 | T2 base | Base module suites | PASS | 275 of 275 passed | 214 s |
 | T2 image | Image checks | PASS | 6 of 6 passed | 215 s |
 | T2 network | Network module suites | PASS | 54 of 54 passed | 285 s |
@@ -14,4 +14,4 @@
 
 Red: 0 of 11. Total time 2260 s.
 
-Lane lead run, 2 Dec 2026: fresh clone of main at f332436, empty DCMTK_GATE_WORK, guest prefix l5-lg11. No guest left up.
+Lane lead run, 2 Dec 2026: fresh clone of main at f332436, empty DCMTK_GATE_WORK, guest prefix dcmtk-lg11. No guest left up.

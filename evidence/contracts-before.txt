@@ -1,4 +1,4 @@
-make: Entering directory '/home/qnx/lane5/foundation/tests/host'
+make: Entering directory '/home/qnx/build/dcmtk-qnx/foundation/tests/host'
 mkdir -p "../../build/host"
 g++ -std=c++17 -Wall -Wextra -Werror   contracts.cpp -o "../../build/host/contracts"
 contracts.cpp:1:10: fatal error: ../../product/outbox/outbox.h: No such file or directory
@@ -6,4 +6,4 @@ contracts.cpp:1:10: fatal error: ../../product/outbox/outbox.h: No such file or 
       |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 compilation terminated.
 make: *** [Makefile:6: test] Error 1
-make: Leaving directory '/home/qnx/lane5/foundation/tests/host'
+make: Leaving directory '/home/qnx/build/dcmtk-qnx/foundation/tests/host'

@@ -16,11 +16,11 @@ import urllib.request
 
 STATION = Path(__file__).resolve().parents[1]
 ROOT = STATION.parents[1]
-BUILD = Path.home() / "lane5/l5-port-g"
-MACHINE = "l5-port-g-1"
+BUILD = Path.home() / "build/dcmtk-qnx/port-g"
+MACHINE = "dcmtk-port-g-1"
 REMOTE = "/data/scanstation-t6"
 GUEST_HOST = "10.0.2.2"
-DCMTK = Path(os.environ.get("DCMTK_BUILD_DIR", str(BUILD.parent / "l5-port-c/build")))
+DCMTK = Path(os.environ.get("DCMTK_BUILD_DIR", str(BUILD.parent / "dcmtk-port-c/build")))
 
 
 def run(*args, **kwargs):

@@ -3,7 +3,7 @@ set -eo pipefail
 cd -- "$(dirname -- "$0")/.."
 export PYTHONDONTWRITEBYTECODE=1
 mode=${1:-capture}
-machine=${2:-l5-sol-a-1}
+machine=${2:-dcmtk-ga-1}
 film_python=${FILM_PYTHON:-python3}
 case "$mode" in
     capture|check|plant) ;;
@@ -26,7 +26,7 @@ if [[ $mode == capture ]]; then
         prepare_row film
         build_cross scanstation 'ofstd;oflog;oficonv;dcmdata;dcmtls;dcmnet' OFF storescu
         export DCMTK_BUILD_DIR="${cross_bin%/bin}"
-        machine=${2:-l5-sol-a-1}
+        machine=${2:-dcmtk-ga-1}
     fi
     mkdir "$film_work/bin"
     sed 's/\r$//' tools/qvm > "$film_work/bin/qvm"

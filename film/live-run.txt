@@ -5,4 +5,4 @@ Browser closed: recovery.
 Archive returned. Exactly one new image and one new receipt. Fields and pixels match.
 Guest is down
 T6 passed
-Guest inactive: l5-sol-a-1.
+Guest inactive: dcmtk-ga-1.

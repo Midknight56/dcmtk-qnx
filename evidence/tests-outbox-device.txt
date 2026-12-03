@@ -1,5 +1,5 @@
 9f28e3b Serve the durable DICOM outbox
-209:    dcmtk = Path(os.environ.get("DCMTK_BUILD_DIR", str(BUILD.parent / "l5-port-c/build")))
+209:    dcmtk = Path(os.environ.get("DCMTK_BUILD_DIR", str(BUILD.parent / "dcmtk-port-c/build")))
 resmgr test exit 0 after 55 s
 Fresh guest ready
 Three queued jobs. Repeat kept one job. Conflicts, invalid writes and other writer refused.

@@ -33,6 +33,6 @@ source ~/qnx800/qnxsdp-env.sh
 python3 product/outbox/tests/t5.py
 ```
 
-T5 uses a fresh guest disk for `l5-port-f-1`. It cuts the guest network once. It cuts power after a claim and again after the archive stores the object but before it replies. It reuses the disk across both restarts and shuts down the guest at the end. The independent test archive stores one copy per instance ID and compares every byte. It uses a test socket protocol. Production DICOM transport is covered separately.
+T5 uses a fresh guest disk for `dcmtk-port-f-1`. It cuts the guest network once. It cuts power after a claim and again after the archive stores the object but before it replies. It reuses the disk across both restarts and shuts down the guest at the end. The independent test archive stores one copy per instance ID and compares every byte. It uses a test socket protocol. Production DICOM transport is covered separately.
 
 Run `python3 product/outbox/tests/t5.py --host` for a local check. It closes the archive connection and kills sender processes to model the same interruption points.

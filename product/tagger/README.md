@@ -25,7 +25,7 @@ The host accepts at most 16 MiB of bitmap data. The station gives the local requ
 Run from the repository root on the host. Installation and model download are one time steps. Keep the model and packages outside the repository.
 
 ```sh
-work="$HOME/lane5/l5-11-k"
+work="$HOME/build/dcmtk-qnx/11-k"
 mkdir -p "$work/model"
 python3 -m venv "$work/.venv"
 "$work/.venv/bin/python" -m pip install numpy onnxruntime pillow
@@ -53,7 +53,7 @@ python3 -u product/scanstation/tests/t6-tagger.py
 For the optional model run, use the installed packages and set the model file path.
 
 ```sh
-work="$HOME/lane5/l5-11-k"
+work="$HOME/build/dcmtk-qnx/11-k"
 TAGGER_MODEL="$work/model/model.int8.onnx" "$work/.venv/bin/python" -u product/scanstation/tests/t6-tagger.py
 ```
 
@@ -65,4 +65,4 @@ OrganScan gave the right suggestion on 2 of 3 fictional pictures drawn by `sampl
 | Abdomen | ABDOMEN | CHEST |
 | Head | HEAD | HEAD |
 
-Before the station change, the test reported `Valid picture proposal was not shown`. After the change, the archive received `CHEST` after confirmation and `WRIST` after the operator replaced the suggestion. Unknown, empty and malformed replies left the body part field absent. The original capture test also passed. The logs are in `~/lane5/l5-11-k/` as `before.log`, `after.log`, and `t6-regression.log`.
+Before the station change, the test reported `Valid picture proposal was not shown`. After the change, the archive received `CHEST` after confirmation and `WRIST` after the operator replaced the suggestion. Unknown, empty and malformed replies left the body part field absent. The original capture test also passed. The logs are in `~/build/dcmtk-qnx/11-k/` as `before.log`, `after.log`, and `t6-regression.log`.

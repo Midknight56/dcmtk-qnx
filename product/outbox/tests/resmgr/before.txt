@@ -4,4 +4,4 @@ Fresh guest ready
 job0: received -1 bytes and error 2 (No such file or directory), expected error 0
 Guest is down
 Demo stopped.
-Outbox device test failed: Command '('qvm', 'ssh', 'l5-sol-e-1', 'cd /data/outbox-resmgr && ./client job0 0')' returned non-zero exit status 1.
+Outbox device test failed: Command '('qvm', 'ssh', 'dcmtk-ge-1', 'cd /data/outbox-resmgr && ./client job0 0')' returned non-zero exit status 1.

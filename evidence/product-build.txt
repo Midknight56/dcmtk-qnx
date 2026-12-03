@@ -1,8 +1,8 @@
-[ 50%] Building CXX object CMakeFiles/contracts.dir/home/qnx/lane5/foundation/tests/host/contracts.cpp.o
+[ 50%] Building CXX object CMakeFiles/contracts.dir/home/qnx/build/dcmtk-qnx/foundation/tests/host/contracts.cpp.o
 [100%] Linking CXX executable contracts
 [100%] Built target contracts
 build/smoke-aarch64/contracts: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=3813f4c7c531a91ba8041cd9f5913b7e, with debug_info, not stripped
-[ 50%] Building CXX object CMakeFiles/contracts.dir/home/qnx/lane5/foundation/tests/host/contracts.cpp.o
+[ 50%] Building CXX object CMakeFiles/contracts.dir/home/qnx/build/dcmtk-qnx/foundation/tests/host/contracts.cpp.o
 [100%] Linking CXX executable contracts
 [100%] Built target contracts
 build/smoke-x86_64/contracts: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=d83e7ed71e17129c9085c2dc74d5fe0e, with debug_info, not stripped

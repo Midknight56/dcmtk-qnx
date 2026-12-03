@@ -1,4 +1,4 @@
-Exchange and service logs: /home/qnx/lane5/l5-port-c/t4.parY8neg
+Exchange and service logs: /home/qnx/build/dcmtk-qnx/port-c/t4.parY8neg
 PASS: Echo
 PASS: Worklist returned PHANTOM001 for TEST^PHANTOM
 PASS: Store

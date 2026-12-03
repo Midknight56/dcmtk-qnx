@@ -15,8 +15,8 @@ import threading
 import t6
 
 
-BUILD = Path.home() / "lane5/l5-11-k"
-MACHINE = "l5-sol-e-1"
+BUILD = Path.home() / "build/dcmtk-qnx/11-k"
+MACHINE = "dcmtk-ge-1"
 REMOTE = "/data/scanstation-tagger"
 PREVIEW = "BodyPartExamined (picture)="
 MODEL = os.environ.get("TAGGER_MODEL")

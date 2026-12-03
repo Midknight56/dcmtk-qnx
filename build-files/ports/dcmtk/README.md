@@ -68,8 +68,8 @@ The test prints the work folder and saves `guest-dump.log`,
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-mkdir -p ~/lane5/l5-port-i
-qvm up l5-port-i-1 --mem 4G --cpus 8
-bash build-files/ports/dcmtk/test-t7.sh l5-port-i-1 ~/lane5/l5-port-i
-qvm down l5-port-i-1
+mkdir -p ~/build/dcmtk-qnx/port-i
+qvm up dcmtk-port-i-1 --mem 4G --cpus 8
+bash build-files/ports/dcmtk/test-t7.sh dcmtk-port-i-1 ~/build/dcmtk-qnx/port-i
+qvm down dcmtk-port-i-1
 ```

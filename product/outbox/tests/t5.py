@@ -22,10 +22,10 @@ import time
 
 
 COUNT = 1000
-MACHINE = "l5-port-f-1"
+MACHINE = "dcmtk-port-f-1"
 REMOTE = "/data/outbox-t5"
 OUTBOX = Path(__file__).resolve().parents[1]
-BUILD = Path.home() / "lane5/l5-port-f"
+BUILD = Path.home() / "build/dcmtk-qnx/port-f"
 
 
 def require(condition, message):

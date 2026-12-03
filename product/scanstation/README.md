@@ -4,12 +4,12 @@ The station lists orders for its configured station name. The operator picks an 
 
 ## Build
 
-Run from the repository root in WSL [Linux on Windows]. Use the guest DCMTK build [the medical image toolkit]. Set `DCMTK_BUILD_DIR` if the build is outside `~/lane5/l5-port-c/build`.
+Run from the repository root in WSL [Linux on Windows]. Use the guest DCMTK build [the medical image toolkit]. Set `DCMTK_BUILD_DIR` if the build is outside `~/build/dcmtk-qnx/port-c/build`.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-mkdir -p ~/lane5/l5-port-g
-bash product/scanstation/build.sh ~/lane5/l5-port-g/scanstation
+mkdir -p ~/build/dcmtk-qnx/port-g
+bash product/scanstation/build.sh ~/build/dcmtk-qnx/port-g/scanstation
 ```
 
 ## Capture

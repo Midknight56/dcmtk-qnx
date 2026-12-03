@@ -2,7 +2,7 @@
 cd "$(dirname "$0")/.." || exit 1
 source scripts/lib/gate-lib.sh
 
-DCMTK_GATE_WORK=$(realpath -m "${DCMTK_GATE_WORK:-$HOME/lane5/l5-gate}") || exit 1
+DCMTK_GATE_WORK=$(realpath -m "${DCMTK_GATE_WORK:-$HOME/build/dcmtk-qnx/gate}") || exit 1
 export DCMTK_GATE_WORK
 case $DCMTK_GATE_WORK in
   /mnt/*|"$PWD"|"$PWD"/*)

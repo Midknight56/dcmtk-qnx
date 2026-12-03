@@ -4,14 +4,14 @@ PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/tools:$PATH"
 
 prepare_row() {
     row=$1
-    work=$(realpath -m "${DCMTK_GATE_WORK:-$HOME/lane5/l5-gate}")
+    work=$(realpath -m "${DCMTK_GATE_WORK:-$HOME/build/dcmtk-qnx/gate}")
     case $work in
         /mnt/*|"$root"|"$root"/*)
             echo 'Set DCMTK_GATE_WORK to a folder on the Linux disk outside this checkout.' >&2
             exit 2
             ;;
     esac
-    machine="${GUEST_PREFIX:-l5-gate}-$row-1"
+    machine="${GUEST_PREFIX:-dcmtk-gate}-$row-1"
     [[ $machine =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo 'Invalid guest prefix.' >&2; exit 2; }
     mkdir -p "$work"
     exec {row_lock}>"$work/$row.lock"

@@ -4,7 +4,7 @@ set -euo pipefail
 : "${QNX_TARGET:?source ~/qnx800/qnxsdp-env.sh first}"
 out=${1:?pass the output path for scanstation}
 src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-dcmtk=${DCMTK_BUILD_DIR:-"$HOME/lane5/l5-port-c/build"}
+dcmtk=${DCMTK_BUILD_DIR:-"$HOME/build/dcmtk-qnx/port-c/build"}
 upstream=$(sed -n 's/^DCMTK_SOURCE_DIR:STATIC=//p' "$dcmtk/CMakeCache.txt")
 [[ -d "$upstream/dcmdata/libi2d" ]] || { printf 'Set DCMTK_BUILD_DIR to the guest build.\n' >&2; exit 1; }
 

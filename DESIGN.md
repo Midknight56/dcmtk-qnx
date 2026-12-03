@@ -25,6 +25,6 @@ Fetch DCMTK at tag `DCMTK-3.7.1`. The fetch script checks the commit and applies
 
 ## Build
 
-In WSL [Linux on Windows], use a checkout on the Linux disk under `~/lane5/foundation/`. Source `~/qnx800/qnxsdp-env.sh`. Start a named guest with 4 GB and 8 CPUs. Run `bash scripts/build.sh --machine NAME --modules "ofstd dcmdata echoscu"`. Omitting the module list builds all default targets. Shut down the named guest after the build. Configure and build output go to `evidence/`. The cached echo binary stays in `~/lane5/foundation/build/`.
+In WSL [Linux on Windows], use a checkout on the Linux disk under `~/build/dcmtk-qnx/foundation/`. Source `~/qnx800/qnxsdp-env.sh`. Start a named guest with 4 GB and 8 CPUs. Run `bash scripts/build.sh --machine NAME --modules "ofstd dcmdata echoscu"`. Omitting the module list builds all default targets. Shut down the named guest after the build. Configure and build output go to `evidence/`. The cached echo binary stays in `~/build/dcmtk-qnx/foundation/build/`.
 
 Run `make -C tests/host test` for the host contracts. Run `bash scripts/skeleton.sh` for a fresh guest echo. Set `STORESCP` to use a specific host executable. Run `bash scripts/gate.sh` for the full table. Planned cases stay red until their packages provide evidence.

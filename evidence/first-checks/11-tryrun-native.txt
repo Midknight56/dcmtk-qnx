@@ -1,6 +1,6 @@
 DCMTK 3.7.1 native Release configuration, static libraries
 Source commit 108acdae424d6999b2e398243938d8c563315ecf
-Guest l5-a-1, CMake 4.4.2, Clang 22.1.8 through gcc and g++.
+Guest dcmtk-a-1, CMake 4.4.2, Clang 22.1.8 through gcc and g++.
 
 The CMakeConfigureLog.yaml file recorded one try_run call.
 It ran config/tests/iconv.cc through CMake/GenerateDCMTKConfigure.cmake:1011.

@@ -8,8 +8,8 @@ root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)
 mode=${1:?expected t2 or t4}
 machine=${2:?expected guest name}
 bin=${3:?expected guest directory with test executables}
-base="$HOME/lane5/l5-port-c"
-demo_state="$HOME/lane5/l5-port-h/demo-state"
+base="$HOME/build/dcmtk-qnx/port-c"
+demo_state="$HOME/build/dcmtk-qnx/port-h/demo-state"
 [[ "$mode" == t2 || "$mode" == t4 ]]
 [[ "$machine" =~ ^[a-zA-Z0-9_-]+$ && "$bin" =~ ^/[a-zA-Z0-9_/.-]+$ ]]
 

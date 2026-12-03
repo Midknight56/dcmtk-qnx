@@ -6,8 +6,8 @@ and the base patches from the main branch. The build stays on the Linux disk.
 ```bash
 set -eo pipefail
 root=$PWD
-work=$HOME/lane5/l5-port-c
-vm=l5-port-c-1
+work=$HOME/build/dcmtk-qnx/port-c
+vm=dcmtk-port-c-1
 source "$HOME/qnx800/qnxsdp-env.sh"
 mkdir -p "$work"
 bash scripts/fetch-upstream.sh "$work/upstream"
