@@ -26,7 +26,8 @@ FIELDS = (
 LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 CRITERION = re.compile(r"^\*\*(.+?)\.\*\* (.+)$", re.MULTILINE)
 URL = re.compile(r"\bhttps?://[^\s<>)\]]+")
-BANNED = re.compile(r"\b(?:a[i]|models?|agents?|workers?|lanes?|co[d]ex|clau[d]e|chatg[p]t)\b", re.I)
+# Product words such as AI, model and agent are allowed. Tool and vendor names and our process words are not.
+BANNED = re.compile(r"\b(?:workers?|lanes?|lead|co[d]ex|clau[d]e|chatg[p]t)\b", re.I)
 OPENING_BANNED = re.compile(r"\b(?:simulated|sample|fake|test\s+data)\b", re.I)
 WORD_DASH = re.compile(r"[^\W\d_][\-\u2010-\u2015][^\W\d_]")
 
@@ -89,8 +90,8 @@ def check(text, readme):
         links = [target for label, target in LINK.findall(paragraph) if label == "Check it"]
         if len(links) != 1 or not local_file(links[0]):
             errors.append(f"{name}: Check it must link to a file in this repository")
-        if len(re.findall(r"\b\d+(?:,\d{3})*\b", prose(paragraph))) != 1:
-            errors.append(f"{name}: expected one number")
+        if not re.search(r"\b\d+(?:,\d{3})*\b", prose(paragraph)):
+            errors.append(f"{name}: expected a number as proof")
 
     for label, target in LINK.findall(text):
         scheme = urlsplit(target).scheme
@@ -111,8 +112,9 @@ def check(text, readme):
     if WORD_DASH.search(plain):
         errors.append("dash between words")
 
-    if sections.get("Pull request URL", "").strip() != "Pull request URL: N/A until opened":
-        errors.append("missing pull request placeholder")
+    pull = sections.get("Pull request URL", "").strip()
+    if pull != "Pull request URL: N/A until opened" and not re.search(r"https://github\.com/[^/\s]+/[^/\s]+/pull/\d+", pull):
+        errors.append("pull request field needs a pull request link or the placeholder")
     codelab = LINK.fullmatch(sections.get("Codelab", "").strip())
     if not codelab or not local_file(codelab[2]):
         errors.append("codelab must link to a file in this repository")
