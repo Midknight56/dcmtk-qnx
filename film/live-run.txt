@@ -3,6 +3,9 @@ First image stored. Visible fields and pixels match.
 Archive listener stopped. One image is waiting in the station outbox.
 Browser closed: recovery.
 Archive returned. Exactly one new image and one new receipt. Fields and pixels match.
+Exit request sent.
+Model and tunnel stopped. The model received only the original bitmap.
+The archive stored the confirmed ABDOMEN with the original name and study.
 Guest is down
 T6 passed
-Guest inactive: dcmtk-ga-1.
+Guest inactive: dcmtk-film.

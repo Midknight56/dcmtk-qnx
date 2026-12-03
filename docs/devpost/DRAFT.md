@@ -73,4 +73,5 @@ Pull request URLs, five fixes sent to DCMTK:
 - 0:10 Review, correct and confirm the image fields. [Caption](../../evidence/film/captions.srt)
 - 0:25 The archive receives the confirmed image. [Caption](../../evidence/film/captions.srt)
 - 0:35 The queued image arrives once when the archive returns. [Caption](../../evidence/film/captions.srt)
-- 0:52 Every gate check passes on a fresh clone. [Caption](../../evidence/film/captions.srt)
+- 0:52 The model suggests CHEST. The operator corrects it to ABDOMEN. [Caption](../../evidence/film/captions.srt)
+- 1:02 Every gate check passes on a fresh clone. [Caption](../../evidence/film/captions.srt)

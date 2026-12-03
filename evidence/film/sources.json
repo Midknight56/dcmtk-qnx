@@ -1,9 +1,10 @@
 {
   "captures": {
-    "station.cast": "39e5418e4bcaf36fac14c83c3093e102fbfc3f7f841310edb97dc141e698a81e",
-    "recovery.cast": "666c03e9b03e098e7bd73b852f9c78181ffebcbfed12cb5bc50ce7b9718a6a7e",
-    "arrival-source.mp4": "6afc2cbe524c962c47693678637231056b75e58172087c92cf1566e63d088989",
-    "recovery-source.mp4": "d4215f88efe37520c178451c4d846b7bb54026f1066cf61ee7b674f16feb9732"
+    "station.cast": "26cf42601472f6f71f6abdb60611d9d3a291373ed4035f5cfb9d55f308b932f5",
+    "recovery.cast": "e101dc069d901c5ad50bc6819818cec8dde2800b063e8d9f29266dbdb13a738a",
+    "suggestion.cast": "93f0b627ad9494b77fd26585b625ee1f0942d9237313d52738cec8e205f63a9d",
+    "arrival-source.mp4": "442095ee38e5684072982dc98f5bc861a27a6a20a4b9ee5f6c1525787b3afdcf",
+    "recovery-source.mp4": "e8febdb19ff16163799d1f676064459d6a12c1a0ab1211fe78c05aec699ee2c0"
   },
   "clips": {
     "01-order": {
@@ -11,7 +12,7 @@
         {
           "file": "station.cast",
           "kind": "terminal",
-          "start": 0.150684,
+          "start": 0.186784,
           "box": [
             100,
             157,
@@ -27,7 +28,7 @@
         {
           "file": "station.cast",
           "kind": "terminal",
-          "start": 10.150684,
+          "start": 10.186784,
           "box": [
             100,
             157,
@@ -36,7 +37,7 @@
           ]
         }
       ],
-      "sha256": "7f32735b8b16f50ebc45158450d8d409b0723f0a6245763b5284289d3a67fe77"
+      "sha256": "02e023203baefc06eed765adfe79ecc7e8ddb3958a5b365423b7faf521cb26ec"
     },
     "03-archive": {
       "sources": [
@@ -52,14 +53,14 @@
           ]
         }
       ],
-      "sha256": "3fd3c8ef29019b17a23ccb12d316da161870ad2a0271d5ec062094a51cd859e7"
+      "sha256": "cd2a0659bac3421121c61c8c0458f216b54975077827b2bb70753d625b9f036a"
     },
     "04-recovery": {
       "sources": [
         {
           "file": "recovery.cast",
           "kind": "terminal",
-          "start": 0.5743088260019215,
+          "start": 0.5372674190031802,
           "box": [
             100,
             155,
@@ -79,11 +80,27 @@
           ]
         }
       ],
-      "sha256": "fb07edd042ccc3f99d8c1d01354a8555bb921020ad2ffd0ffbdf95aaa4093b01"
+      "sha256": "d83f8634996f746e988683fab0450f044eae7ceeb8987d49b6699d965aaacd92"
     },
-    "05-gate": {
+    "05-suggestion": {
+      "sources": [
+        {
+          "file": "suggestion.cast",
+          "kind": "terminal",
+          "start": 0.211251,
+          "box": [
+            100,
+            157,
+            1720,
+            766
+          ]
+        }
+      ],
+      "sha256": "dbd683772ca06d8114c09a7cfc5e9b4e44135098bb70a8fb50487f5bb7d3e27d"
+    },
+    "06-gate": {
       "sources": [],
-      "sha256": "26c0f42ca0899827c6daf1bd982914d287b03375147d7eae115976e2e8a6bae3"
+      "sha256": "15157637702a5b6676c4f924fb53aee0606b373a0921d0010c7a464dc008da7b"
     }
   }
 }
