@@ -1,0 +1,8 @@
+Gate row T6, tagger checks, from the fresh clone gate at d9669a7 on 3 December 2026.
+PASS: Visible suggestion could be cancelled without a file or job
+PASS: Confirmed CHEST reached the archive
+PASS: Unknown, empty and malformed replies had no suggestion or archive tag
+PASS: Reject kept the operator's WRIST value and discarded CHEST
+Exit request sent.
+Guest is down
+T6 passed

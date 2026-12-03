@@ -38,8 +38,9 @@ bash scripts/gate.sh
 | Port changes and module results | `PORTING.md` |
 | Network exchanges and delivery to an independent archive | `evidence/tests-t4.txt` |
 | Outbox recovery after power and network cuts | `evidence/tests-t5.txt` |
-| Operator session, confirmed fields and matching pixels | `product/scanstation/tests/t6.py` |
-| Operator control over body part suggestions | `product/scanstation/tests/t6-tagger.py` |
+| Operator session, confirmed fields and matching pixels | `evidence/tests-t6.txt`, from `product/scanstation/tests/t6.py` |
+| Send status checked after submitting | `evidence/tests-t6.txt`, the line `PASS: Status ... sent 1` |
+| Operator control over body part suggestions | `evidence/tests-t6-tagger.txt`, from `product/scanstation/tests/t6-tagger.py` |
 | Package contents and echo checks | `evidence/tests-t7.txt` |
 | Results as pulses, with no status polls | `evidence/tests-events.txt` |
 | Outbox start at boot as `qnxuser` | `evidence/tests-boot.txt` |
@@ -47,7 +48,7 @@ bash scripts/gate.sh
 
 ## Honest limits
 
-The QNX runtime tests ran only in QEMU on an x86_64 host. All reported times are elapsed test times from the virtual machine setup. The Arm package was built and inspected. The gate uses made up images and fixed suggestion replies. Capture deadlines are measured only for the entry's own capture loop in QEMU, in gate row T8, against a low priority control. Physical devices, clinical use and model accuracy are untested.
+The QNX runtime tests ran only in QEMU on an x86_64 host. All reported times are elapsed test times from the virtual machine setup. The Arm package was built and inspected. The gate uses made up images and fixed suggestion replies. Capture deadlines are measured only for the entry's own capture loop in QEMU, in gate row T8. The saved low priority control ran under different load and guest counts, so it is not like for like. Physical devices, clinical use and model accuracy are untested.
 
 ## Open source
 
