@@ -1,0 +1,5 @@
+Host deadline accounting passed.
+Capture and outbox built.
+The host archive stored and verified 200 fixtures.
+
+The guest permission file was absent. No guest measurement was made.
