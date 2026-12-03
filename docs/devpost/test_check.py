@@ -19,7 +19,7 @@ banned = [
     "The " + "lead checked it.",
     "Made with " + "Co" + "dex.",
     "Made with " + "Cla" + "ude.",
-    "Made with " + "Chat" + "GPT.",
+    "Made with " + "Chat" + "G" + "PT.",
 ]
 failed = [t for t in allowed if check.BANNED.search(t)] + [t for t in banned if not check.BANNED.search(t)]
 for text in failed:
