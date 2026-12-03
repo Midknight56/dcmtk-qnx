@@ -8,3 +8,4 @@ Makefile text eol=lf
 *.wav binary
 *.patch text eol=lf
 *.sh text eol=lf
+tools/qvm text eol=lf
