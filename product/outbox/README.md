@@ -33,6 +33,10 @@ source ~/qnx800/qnxsdp-env.sh
 python3 product/outbox/tests/t5.py
 ```
 
-T5 uses a fresh guest disk for `dcmtk-port-f-1`. It cuts the guest network once. It cuts power after a claim and again after the archive stores the object but before it replies. It reuses the disk across both restarts and shuts down the guest at the end. The independent test archive stores one copy per instance ID and compares every byte. It uses a test socket protocol. Production DICOM transport is covered separately.
+T5 writes 1000 jobs to `/dev/dicom/outbox`. The daemon sends them with `storescu` to a host archive. The test cuts the network before acceptance. It kills the daemon after a device write. It cuts power after a claim and again after the archive stores the object but before its reply reaches the sender. It reuses the disk on restart and shuts down the guest at the end.
 
-Run `python3 product/outbox/tests/t5.py --host` for a local check. It closes the archive connection and kills sender processes to model the same interruption points.
+The test needs `storescp` on the host and permission to start a guest. It builds the guest sender on the first run. To use an existing guest build of DCMTK, set `DCMTK_BUILD_DIR`.
+
+The archive keeps one copy per SOP Instance UID [the permanent ID of the image]. It compares every byte of each DICOM dataset [the image and its tags]. The file header is local to the source file. T5 also checks the final device state and attempt count for every job.
+
+Run `python3 product/outbox/tests/resmgr/t5_archive_test.py` to check the archive on the host. It uses real DICOM stores and checks all three archive cut points. Add `--plant-fault` to check that a changed dataset byte causes a failure.

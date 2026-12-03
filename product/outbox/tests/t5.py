@@ -1,16 +1,14 @@
-"""Run the outbox fault test with an independent archive on the WSL host."""
+"""Run the outbox cut test with a DICOM archive on the WSL host."""
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import select
-import shlex
 import signal
 import socket
-from socketserver import StreamRequestHandler, ThreadingTCPServer
+from socketserver import BaseRequestHandler, TCPServer
 import sqlite3
 import struct
 import subprocess
@@ -22,10 +20,14 @@ import time
 
 
 COUNT = 1000
-MACHINE = "dcmtk-port-f-1"
+MACHINE = "dcmtk-g1"
+DEVICE = "/dev/dicom/outbox"
 REMOTE = "/data/outbox-t5"
 OUTBOX = Path(__file__).resolve().parents[1]
-BUILD = Path.home() / "build/dcmtk-qnx/port-f"
+ROOT = OUTBOX.parents[1]
+BUILD = Path.home() / "build/dcmtk-qnx/11-V-t5-shipped"
+DCMTK_ROOT = BUILD
+MACHINES_OK = Path("/mnt/d/Projects/qnx-entries/_data/lane5-machines-ok")
 
 
 def require(condition, message):
@@ -68,274 +70,435 @@ def image(uid, index):
     )
 
 
+def dataset(file_bytes):
+    # The DICOM file header is local to the file and never sent in C-STORE.
+    require(file_bytes[128:140] == b"DICM\x02\x00\x00\x00UL\x04\x00",
+            "fixture is missing its file header")
+    meta_size, = struct.unpack_from("<I", file_bytes, 140)
+    return file_bytes[144 + meta_size:]
+
+
 def fixtures(work):
     expected = {}
     folder = work / "input"
     folder.mkdir()
+    manifest = []
     for index in range(COUNT):
         uid = f"2.25.1832277004615787123.{100000 + index}"
         expected[uid] = image(uid, index)
-        (folder / f"{uid}.dcm").write_bytes(expected[uid])
+        name = f"input/{uid}.dcm"
+        (work / name).write_bytes(expected[uid])
+        manifest.append(json.dumps({"id": uid, "file_path": f"{REMOTE}/{name}",
+                                    "tag_text": '{"00100010":"Fixture^Test"}'}))
+    (work / "jobs").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     with tarfile.open(work / "input.tar", "w") as bundle:
         bundle.add(folder, arcname="input")
+        bundle.add(work / "jobs", arcname="jobs")
     return expected
 
 
-class ArchiveHandler(StreamRequestHandler):
+def read_exact(connection, length):
+    data = bytearray()
+    while len(data) < length:
+        chunk = connection.recv(length - len(data))
+        if not chunk:
+            return None
+        data.extend(chunk)
+    return bytes(data)
+
+
+def read_pdu(connection):
+    header = read_exact(connection, 6)
+    if header is None:
+        return None
+    size, = struct.unpack(">I", header[2:])
+    require(size <= 1024 * 1024, "oversized DICOM message")
+    payload = read_exact(connection, size)
+    return None if payload is None else header + payload
+
+
+class ArchiveHandler(BaseRequestHandler):
     def handle(self):
         archive = self.server
+        mode = archive.next_cut
+        archive.next_cut = None
         try:
-            uid, length = self.rfile.readline(128).decode().split()
-            require(uid in archive.expected and int(length) == len(archive.expected[uid]),
-                    "invalid archive request")
-            data = self.rfile.read(int(length))
-            require(data == archive.expected[uid], f"archive content mismatch for {uid}")
-            with archive.lock:
-                mode = archive.mode
-                archive.requests[uid] += 1
-            if mode != "drop":
-                with sqlite3.connect(archive.db) as db:
-                    db.execute("PRAGMA synchronous = FULL")
-                    db.execute("INSERT INTO images VALUES (?, ?) ON CONFLICT (uid) DO NOTHING", (uid, data))
-                    row = db.execute("SELECT data FROM images WHERE uid = ?", (uid,)).fetchone()
-                    require(row == (data,), f"archive id conflict for {uid}")
-            if mode in ("drop", "hold"):
-                archive.interrupted_id = uid
-                archive.at_boundary.set()
-                require(archive.release.wait(90), f"archive test did not release {mode}")
-                return
-            self.wfile.write(f"OK {uid}\n".encode())
-        except Exception as error:
+            with socket.create_connection(archive.backend, timeout=5) as backend:
+                client = self.request
+                client.settimeout(5)
+                next_peer = {client: backend, backend: client}
+                while True:
+                    readable, _, _ = select.select(next_peer, [], [], 20)
+                    require(readable, "DICOM connection became idle")
+                    for source in readable:
+                        pdu = read_pdu(source)
+                        if pdu is None:
+                            return
+                        kind = pdu[0]
+                        # Stop after the sender starts, before forwarding the association.
+                        if mode == "claim" and source is client and kind == 1:
+                            archive.pause()
+                            return
+                        # Stop after association, before forwarding the store request.
+                        if mode == "network" and source is client and kind == 4:
+                            archive.pause()
+                            return
+                        if source is backend and kind == 4:
+                            # This receiver sends one response to the single store on
+                            # this association. Commit its file before forwarding it.
+                            archive.record_store()
+                            if mode == "reply":
+                                archive.pause()
+                                return
+                        next_peer[source].sendall(pdu)
+        except (OSError, RuntimeError) as error:
             archive.errors.append(str(error))
 
 
-class Archive(ThreadingTCPServer):
-    daemon_threads = True
-
+class Archive(TCPServer):
     def __init__(self, work, expected):
-        super().__init__(("127.0.0.1", 0), ArchiveHandler)
+        super().__init__(("127.0.0.1", 0), ArchiveHandler, bind_and_activate=False)
         self.db = work / "archive.db"
         self.expected = expected
-        self.lock = threading.Lock()
-        self.at_boundary = threading.Event()
+        self.incoming = work / "incoming"
+        self.incoming.mkdir()
+        self.process = None
+        self.boundary = threading.Event()
         self.release = threading.Event()
+        self.next_cut = None
         self.requests = Counter()
         self.errors = []
-        self.mode = "normal"
+        try:
+            self.server_bind()
+            self.server_activate()
+            with sqlite3.connect(self.db) as db:
+                db.execute("CREATE TABLE images (uid TEXT PRIMARY KEY, data BLOB NOT NULL)")
+            with socket.socket() as port:
+                port.bind(("127.0.0.1", 0))
+                self.backend = port.getsockname()
+            with (work / "archive.log").open("w") as log:
+                self.process = subprocess.Popen(
+                    ["storescp", "-ll", "error", "-dhl", "+xe", "+B", "-F", "-aet", "ARCHIVE",
+                     "-od", str(self.incoming), str(self.backend[1])],
+                    stdout=log, stderr=log,
+                )
+            wait_for(self.ready, "archive listener did not open", limit=5)
+        except BaseException:
+            self.server_close()
+            raise
+
+    def ready(self):
+        require(self.process.poll() is None, "archive process stopped")
+        try:
+            with socket.create_connection(self.backend, timeout=1):
+                return True
+        except ConnectionRefusedError:
+            return False
+
+    def server_close(self):
+        super().server_close()
+        if self.process is not None:
+            if self.process.poll() is None:
+                self.process.terminate()
+                try:
+                    self.process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    self.process.kill()
+                    self.process.wait()
+
+    def pause(self):
+        self.boundary.set()
+        require(self.release.wait(60), "archive cut was never released")
+
+    def arm(self, mode):
+        self.release.clear()
+        self.boundary.clear()
+        self.next_cut = mode
+
+    def record_store(self):
+        files = list(self.incoming.iterdir())
+        require(len(files) == 1, "store response must have exactly one archive file")
+        path, = files
+        uid = path.name.split(".", 1)[-1]
+        require(uid in self.expected, f"unexpected archive instance ID {uid}")
+        data = path.read_bytes()
         with sqlite3.connect(self.db) as db:
-            db.execute("CREATE TABLE images (uid TEXT PRIMARY KEY, data BLOB NOT NULL)")
-
-    def interrupt(self, mode):
-        with self.lock:
-            self.at_boundary.clear()
-            self.release.clear()
-            self.mode = mode
-
-    def resume(self):
-        with self.lock:
-            self.mode = "normal"
-            self.release.set()
+            db.execute("PRAGMA synchronous = FULL")
+            db.execute("INSERT INTO images VALUES (?, ?) ON CONFLICT (uid) DO NOTHING", (uid, data))
+            row = db.execute("SELECT data FROM images WHERE uid = ?", (uid,)).fetchone()
+            require(row == (data,), f"archive ID conflict for {uid}")
+        path.unlink()
+        self.requests[uid] += 1
 
     def stored(self):
         with sqlite3.connect(self.db) as db:
             return dict(db.execute("SELECT uid, data FROM images"))
 
 
-def qmp(path, command, args=None):
+def verify_archive(archive, expected):
+    require(not archive.errors, "archive error: " + ", ".join(archive.errors))
+    actual = archive.stored()
+    require(actual.keys() == expected.keys(), "archive instance count or IDs differ")
+    for uid, original in expected.items():
+        require(actual[uid] == dataset(original), f"archive dataset bytes differ for {uid}")
+
+
+def wait_for(check, message, limit=30, interval=0.2):
+    deadline = time.monotonic() + limit
+    while time.monotonic() < deadline:
+        if check():
+            return
+        time.sleep(interval)
+    raise RuntimeError(message)
+
+
+def qmp(path, command, arguments):
     with socket.socket(socket.AF_UNIX) as conn:
         conn.settimeout(10)
         conn.connect(str(path))
         with conn.makefile("rwb") as stream:
             require("QMP" in json.loads(stream.readline()), "missing monitor greeting")
-            for request in ({"execute": "qmp_capabilities"}, {"execute": command, "arguments": args or {}}):
+            for request in ({"execute": "qmp_capabilities"},
+                            {"execute": command, "arguments": arguments}):
                 stream.write(json.dumps(request).encode() + b"\n")
                 stream.flush()
                 while True:
                     reply = json.loads(stream.readline())
                     if "event" not in reply:
-                        require("return" in reply, f"monitor rejected {request}: {reply}")
+                        require("return" in reply, f"monitor rejected {command}: {reply}")
                         break
 
 
 class Runner:
-    def __init__(self, work, host):
+    def __init__(self, work, machine, port):
         self.work = work
-        self.host = host
-        self.address = "127.0.0.1" if host else "10.0.2.2"
+        self.machine = machine
+        self.port = port
         self.monitor = work / "monitor"
         self.owns_guest = False
+        self.qvm_path = ROOT / "tools/qvm"
+        script = self.qvm_path.read_bytes()
+        if b"\r\n" in script:
+            # Run the repository script even from a Windows checkout.
+            self.qvm_path = work / "qvm"
+            self.qvm_path.write_bytes(script.replace(b"\r\n", b"\n"))
+
+    def qvm(self, *args, check=True):
+        return subprocess.run(["bash", str(self.qvm_path), *args],
+                              text=True, capture_output=True, check=check,
+                              env={**os.environ, "QVM_TIMEOUT": "600", "QVM_MAX": "3"})
+
+    def active(self):
+        return {fields[0] for line in self.qvm("list").stdout.splitlines()[1:]
+                if (fields := line.split()) and fields[1] == "active"}
 
     def boot(self, keep=False):
-        if self.host:
-            return
-        command = (["qvm", "up", MACHINE, "--mem", "4G", "--cpus", "8"]
-                   + (["--keep"] if keep else [])
-                   + ["--", "-qmp", f"unix:{self.monitor},server=on,wait=off"])
-        for attempt in range(16):
-            result = subprocess.run(command, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            if not result.returncode:
-                self.owns_guest = True
-                print("Guest resumed with its existing disk" if keep else "Guest ready with a fresh disk")
-                return
-            if "did not answer ssh" in result.stdout or "stopped while booting" in result.stdout:
-                self.owns_guest = True
-            if "limit reached" not in result.stdout or attempt == 15:
-                raise RuntimeError(result.stdout.strip())
-            print("Waiting for an open guest slot")
-            time.sleep(120)
-
-    def prepare(self):
-        if self.host:
-            return
-        subprocess.run(
-            ["qvm", "sudo", MACHINE, f"mkdir -m 700 {REMOTE} && chown qnxuser {REMOTE}"],
-            check=True,
+        require(MACHINES_OK.is_file(), "guest permission file is missing")
+        require(self.machine not in self.active(), "requested guest is already active")
+        self.monitor.unlink(missing_ok=True)
+        cmd = ["up", self.machine, "--mem", "2G", "--cpus", "2"]
+        if keep:
+            cmd.append("--keep")
+        result = self.qvm(*cmd, "--", "-qmp", f"unix:{self.monitor},server=on,wait=off",
+                          check=False)
+        self.owns_guest = result.returncode == 0 or (
+            "already up" not in result.stderr and self.machine in self.active()
         )
-        subprocess.run(["qvm", "put", MACHINE, str(self.work / "t5"),
-                        str(self.work / "input.tar"), REMOTE + "/"], check=True)
-        subprocess.run(["qvm", "ssh", MACHINE, f"cd {REMOTE} && chmod +x t5 && tar xf input.tar"], check=True)
+        require(result.returncode == 0, f"guest startup did not complete, exit {result.returncode}")
 
-    def command(self, *args):
-        if self.host:
-            return ["./t5", *args]
-        return ["qvm", "ssh", MACHINE, f"cd {REMOTE} && exec ./t5 {shlex.join(args)}"]
+    def guest(self, command, root=False, check=True):
+        result = self.qvm("sudo" if root else "ssh", self.machine, command, check=False)
+        if check:
+            require(result.returncode == 0,
+                    f"guest command {command} returned {result.returncode}: {result.stderr.strip()}")
+        return result
 
-    def run(self, *args):
-        subprocess.run(self.command(*args), cwd=self.work, check=True,
-                       env={**os.environ, "QVM_TIMEOUT": "1200"})
+    def prepare(self, storescu, dictionary):
+        self.guest(f"mkdir -m 755 {REMOTE} && chown qnxuser {REMOTE}", root=True)
+        self.qvm("put", self.machine, *(str(self.work / name) for name in
+                 ("dicom-outboxd", "submit", "input.tar")), str(storescu),
+                 str(dictionary), REMOTE + "/")
+        self.guest(f"cd {REMOTE} && chmod 755 dicom-outboxd submit storescu && tar xf input.tar")
 
-    @contextmanager
-    def start(self, *args):
-        with subprocess.Popen(self.command(*args), cwd=self.work, text=True,
-                              stdout=subprocess.PIPE, start_new_session=True) as process:
-            try:
-                yield process
-            finally:
-                if process.poll() is None:
-                    os.killpg(process.pid, signal.SIGKILL)
-                process.wait(timeout=30)
+    def start(self, queue_only=False):
+        cmd = (f"cd {REMOTE} && DCMDICTPATH={REMOTE}/dicom.dic "
+               f"./dicom-outboxd --queue {REMOTE}/queue --storescu {REMOTE}/storescu "
+               f"--plain 10.0.2.2 {self.port} ARCHIVE")
+        if queue_only:
+            cmd += " --queue-only"
+        log = f"{REMOTE}/daemon.log"
+        self.guest(f": >{log} && {{ ({cmd}) </dev/null >>{log} 2>&1 & }}", root=True)
+        wait_for(self.daemon_pid, "outbox daemon did not become ready")
 
-    def cut_power(self, sender):
-        require(sender.poll() is None, "sender had already stopped")
-        if self.host:
-            sender.kill()
-        else:
-            subprocess.run(["qvm", "cut", MACHINE], check=True)
-        require(sender.wait(timeout=30) != 0, "sender survived the interruption")
+    def daemon_pid(self):
+        result = self.guest(f"cat {REMOTE}/daemon.log", check=False)
+        for line in result.stdout.splitlines():
+            if line.startswith("Outbox ready, pid "):
+                pid = int(line.rsplit(" ", 1)[-1])
+                require(pid > 1, "invalid daemon process ID")
+                return pid
+        return None
 
-    def reopen(self, uid):
-        if not self.host:
-            self.down()
-            self.monitor.unlink(missing_ok=True)
-            self.boot(keep=True)
-        self.run("pending", uid)
-        self.run("recover")
+    def stop(self, signal_name):
+        pid = self.daemon_pid()
+        require(pid, "outbox daemon process ID is missing")
+        self.guest(f"kill -{signal_name} {pid}", root=True)
+        wait_for(lambda: self.guest(f"test ! -c {DEVICE}", check=False).returncode == 0,
+                 "outbox device remained registered")
+
+    def submit(self, first, count):
+        self.guest(f"cd {REMOTE} && ./submit jobs {first} {count}")
+
+    def status(self):
+        result = self.guest(f"dd if={DEVICE} bs=4096 2>/dev/null")
+        jobs = {}
+        for row in result.stdout.splitlines():
+            uid, state, attempts = row.split()
+            require(uid not in jobs, f"duplicate queue ID {uid}")
+            jobs[uid] = (state, int(attempts))
+        return jobs
+
+    def expect(self, uid, state, attempts):
+        wait_for(lambda: self.status().get(uid) == (state, attempts),
+                 f"{uid} did not reach {state} with {attempts} attempts",
+                 limit=90 if state == "sent" else 20)
+
+    def link(self, up):
+        qmp(self.monitor, "set_link", {"name": "net0", "up": up})
+
+    def power_cut(self):
+        self.qvm("cut", self.machine)
+
+    def recover(self, uid):
+        self.down()
+        self.boot(keep=True)
+        self.start(queue_only=True)
+        self.expect(uid, "queued", 1)
+        self.stop("TERM")
+        self.start()
+        self.expect(uid, "sent", 2)
 
     def down(self):
         if self.owns_guest:
-            subprocess.run(["qvm", "down", MACHINE], check=True)
-            state = guest_state()
-            require(state in ("inactive", "unknown"), f"guest state after cleanup: {state}")
+            self.qvm("down", self.machine)
+            require(self.machine not in self.active(), "guest is still active")
             self.owns_guest = False
-            print("Guest is down")
 
 
-def guest_state():
-    """Return the guest's state as the guest manager lists it, or "unknown" if it is not listed."""
-    listing = subprocess.run(["qvm", "list"], text=True, capture_output=True, check=True).stdout
-    for line in listing.splitlines()[1:]:
-        fields = line.split()
-        if len(fields) >= 2 and fields[0] == MACHINE:
-            return fields[1]
-    return "unknown"
+def exercise(runner, archive, expected):
+    killed, network, claim, reply = list(expected)[:4]
+    runner.start(queue_only=True)
+    runner.submit(0, 1)
+    runner.expect(killed, "queued", 0)
+    runner.stop("KILL")
+    runner.start()
+    runner.expect(killed, "sent", 1)
+    print("Daemon kill after a durable device write. The job was sent after restart.")
+
+    archive.arm("network")
+    runner.submit(1, 1)
+    require(archive.boundary.wait(30), "network cut did not reach the store request")
+    runner.link(False)
+    try:
+        time.sleep(2)
+        archive.release.set()
+        require(network not in archive.stored(), "network cut came after archive acceptance")
+    finally:
+        runner.link(True)
+    runner.expect(network, "failed", 1)
+    runner.expect(network, "sent", 2)
+    print("Network cut before archive acceptance. The job was sent on retry.")
+
+    archive.arm("claim")
+    runner.submit(2, 1)
+    require(archive.boundary.wait(30), "claim cut did not reach the association request")
+    runner.expect(claim, "sending", 1)
+    require(claim not in archive.stored(), "claim cut came after archive acceptance")
+    runner.power_cut()
+    archive.release.set()
+    runner.recover(claim)
+    print("Power cut after a durable claim and before the transfer. The job was sent on retry.")
+
+    archive.arm("reply")
+    runner.submit(3, 1)
+    require(archive.boundary.wait(30), "reply cut did not reach a stored image")
+    runner.expect(reply, "sending", 1)
+    require(archive.stored().get(reply) == dataset(expected[reply]),
+            "reply cut needs matching bytes in the archive before power is cut")
+    runner.power_cut()
+    archive.release.set()
+    runner.recover(reply)
+    print("Power cut after archive acceptance and before the reply. Retry kept one stored instance.")
+
+    runner.submit(4, COUNT - 4)
+    attempts = {uid: ("sent", 1) for uid in expected}
+    attempts.update({uid: ("sent", 2) for uid in (network, claim, reply)})
+    wait_for(lambda: runner.status() == attempts, "queue IDs, states or attempts differ",
+             limit=1800, interval=2)
+    verify_archive(archive, expected)
+    requests = Counter(expected.keys())
+    requests.update([reply])
+    require(archive.requests == requests, "archive store counts differ by instance ID")
+    return (len(archive.stored()), sum(value[1] for value in attempts.values()),
+            archive.requests.total(), len(runner.active()))
 
 
-def run_t5(runner, archive):
-    runner.prepare()
-    runner.run("focused")
-    runner.run("seed")
-    endpoint = (runner.address, str(archive.server_address[1]))
-
-    archive.interrupt("drop")
-    with runner.start("drop", *endpoint) as sender:
-        require(archive.at_boundary.wait(30), "network test request did not reach archive")
-        failed_id = archive.interrupted_id
-        print(f"Network cut after reading request and before acceptance: {failed_id}")
-        if runner.host:
-            archive.resume()
-        else:
-            qmp(runner.monitor, "set_link", {"name": "net0", "up": False})
-            try:
-                time.sleep(5)
-            finally:
-                qmp(runner.monitor, "set_link", {"name": "net0", "up": True})
-                archive.resume()
-        output, _ = sender.communicate(timeout=45)
-        print(output, end="")
-        require(sender.returncode == 0 and f"Network cut saved failed job: {failed_id}" in output,
-                "sender did not persist the network failure")
-    require(not archive.stored(), "network cut should precede archive acceptance")
-
-    interruption = "Process kill" if runner.host else "Guest power cut"
-    with runner.start("claim") as sender:
-        require(bool(select.select([sender.stdout], [], [], 30)[0]), "claim did not reach disk")
-        line = sender.stdout.readline().strip()
-        marker = "Claim persisted before transfer: "
-        require(line.startswith(marker), f"missing claim marker: {line}")
-        claim_id = line.removeprefix(marker)
-        print(f"{interruption} after claim and before transfer: {claim_id}")
-        runner.cut_power(sender)
-    runner.reopen(claim_id)
-    require(not archive.stored(), "claim cut should precede archive transfer")
-
-    archive.interrupt("hold")
-    with runner.start("hold", *endpoint) as sender:
-        require(archive.at_boundary.wait(30), "acceptance test did not reach archive")
-        accepted_id = archive.interrupted_id
-        require(archive.stored() == {accepted_id: archive.expected[accepted_id]}, "acceptance was not stored")
-        print(f"{interruption} after durable archive acceptance and before reply: {accepted_id}")
-        runner.cut_power(sender)
-    archive.resume()
-    runner.reopen(accepted_id)
-
-    runner.run("drain", *endpoint)
-    runner.run("verify", failed_id, claim_id, accepted_id)
-    require(archive.stored() == archive.expected, "archive count, ids or bytes differ")
-    requests = Counter(archive.expected.keys())
-    requests.update([failed_id, accepted_id])
-    require(archive.requests == requests, "wrong archive requests by id")
-    require(not archive.errors, "; ".join(archive.errors))
-    print("T5 PASS: archive has 1000 unique ids, 1000 matching objects and 1002 requests")
+def build_guest(work):
+    custom_build = os.environ.get("DCMTK_BUILD_DIR")
+    dcmtk = Path(custom_build).resolve() if custom_build else DCMTK_ROOT / "x86_64"
+    storescu = dcmtk / "bin/storescu"
+    if not custom_build and not storescu.is_file():
+        subprocess.run(["bash", str(ROOT / "scripts/build-cross.sh"), "--modules", "storescu"],
+                       env={**os.environ, "DCMTK_BUILD_ROOT": str(DCMTK_ROOT)}, check=True)
+    require(storescu.is_file(), "set DCMTK_BUILD_DIR to a guest build with storescu")
+    cache = (dcmtk / "CMakeCache.txt").read_text()
+    source = next((line.split("=", 1)[1] for line in cache.splitlines()
+                   if line.startswith("DCMTK_SOURCE_DIR:STATIC=")), "")
+    dictionary = Path(source) / "dcmdata/data/dicom.dic"
+    require(dictionary.is_file(), "guest DICOM dictionary is missing")
+    subprocess.run(["bash", str(OUTBOX / "resmgr/build.sh"), str(work / "dicom-outboxd")],
+                   env={**os.environ, "DCMTK_BUILD_DIR": str(dcmtk)}, check=True)
+    subprocess.run(["q++", "-Vgcc_ntox86_64", "-D_QNX_SOURCE", "-std=c++17", "-O2",
+                    "-Wall", "-Wextra", "-Werror", str(OUTBOX / "tests/t5.cpp"),
+                    "-o", str(work / "submit")], check=True)
+    return storescu, dictionary
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--host", action="store_true", help="use process kills and close a socket instead of cutting the guest")
+    parser.add_argument("--machine", default=MACHINE)
+    parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
+    if not args.build_only:
+        require(MACHINES_OK.is_file(), "guest permission file is missing")
     BUILD.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="t5.", dir=BUILD) as tmp:
         work = Path(tmp)
-        compiler = ["g++", "-pthread"] if args.host else ["q++", "-Vgcc_ntox86_64", "-D_QNX_SOURCE"]
-        print("Build T5 for " + ("host" if args.host else "guest"), flush=True)
-        subprocess.run(
-            compiler + ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror",
-                        "-I", str(OUTBOX), str(OUTBOX / "tests/t5.cpp"),
-                        str(OUTBOX / "disk_outbox.cpp"), "-o", str(work / "t5")]
-            + ([] if args.host else ["-lsocket"]),
-            check=True,
-        )
-        runner = Runner(work, args.host)
-        with Archive(work, fixtures(work)) as archive:
-            service = threading.Thread(target=archive.serve_forever, daemon=True)
+        tools = build_guest(work)
+        if args.build_only:
+            print("PASS: built the outbox daemon and device writer for the guest")
+            return
+        expected = fixtures(work)
+        with Archive(work, expected) as archive:
+            runner = Runner(work, args.machine, archive.server_address[1])
+            service = threading.Thread(target=archive.serve_forever)
             service.start()
             try:
                 runner.boot()
-                run_t5(runner, archive)
+                runner.prepare(*tools)
+                distinct, sends, stores, active = exercise(runner, archive, expected)
             finally:
                 archive.release.set()
-                archive.shutdown()
-                service.join()
-                runner.down()
+                try:
+                    archive.shutdown()
+                    service.join()
+                finally:
+                    runner.down()
+        print(f"PASS: {COUNT} of {COUNT} objects through {DEVICE}, "
+              f"{distinct} distinct IDs, matching bytes")
+        print(f"{sends} send attempts, {stores} archive stores, "
+              f"4 cuts, {active} active guests at verification")
+        print("Test guest is down")
 
 
 if __name__ == "__main__":

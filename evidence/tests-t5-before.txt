@@ -1,0 +1,8 @@
+Test first against the original socket archive. Exit 1.
+Planted fault: changed one dataset byte before the store
+F: Association Request Failed: 0006:0317 Peer aborted Association (or never connected)
+FAIL: archive did not accept a DICOM store
+
+Same fault against the DICOM archive. Exit 1.
+Planted fault: changed one dataset byte before the store
+FAIL: archive dataset bytes differ for 2.25.1832277004615787123.100000

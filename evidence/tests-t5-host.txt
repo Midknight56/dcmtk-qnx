@@ -1,0 +1,10 @@
+T5 host checks and guest build
+
+PASS: built the outbox daemon and device writer for the guest
+PASS: three archive cut points, two DICOM stores, one instance ID, matching dataset bytes
+PASS: 1000 host DICOM stores, 1000 distinct IDs, matching dataset bytes
+PASS: guest manager listed active guests from the Windows checkout
+
+Guest permission file present: False
+T5 FAIL: guest permission file is missing
+This run started zero guests. The shipped path still needs a guest run.
