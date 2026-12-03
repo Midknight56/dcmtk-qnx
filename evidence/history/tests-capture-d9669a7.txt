@@ -1,0 +1,12 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+Measured in the QEMU emulator on an x86_64 PC.
+A frame copy that ends more than one 10 ms period after its tick misses the deadline.
+Pass rule: at least 90 % on time in each phase. Saved control at priority 8: 35806 of 60000 on time.
+| Phase | Frames | Deadlines met | Missed | On time | Active guests |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Retry | 30000 | 29981 | 19 | 99.9 % | 1 to 2 |
+| Drain | 30000 | 30000 | 0 | 100.0 % | 1 |
+PASS: at least 90 % of capture deadlines met in each phase, against 59.7 % in the control. The archive stored 200 instances.
+Guest stopped.
