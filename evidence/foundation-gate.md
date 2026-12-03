@@ -3,7 +3,7 @@
 | Test | Checks | Result | Number or last line | Time |
 | --- | --- | --- | --- | --- |
 | H1 | Host queue and scan station contracts | PASS | Outbox and scan station contracts passed | 1 s |
-| T0 | Guest echo to host archive | PASS | Association accepted (fresh guest dcmtk-lead-1, 2 Dec about 12:15 PM, lane lead run) | |
+| T0 | Guest echo to host archive | PASS | Association accepted (fresh guest dcmtk-lead-1, 2 Dec about 12:15 PM, full run) | |
 | T1 | Original port build error retained | PASS | /home/qnx/build/dcmtk-qnx/foundation/_upstream/dcmtk/oficonv/libsrc/citrus_csmapper.c:66:3 | 0 s |
 | T2 | Upstream tests pass per module | RED (not built) | | |
 | T3 | Cross and native test counts agree | RED (not built) | | |
