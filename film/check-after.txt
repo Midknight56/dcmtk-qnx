@@ -1,9 +1,9 @@
-PASS 01-order.mp4, 10 s, 200782 bytes
-PASS 02-confirm.mp4, 15 s, 583259 bytes
-PASS 03-archive.mp4, 10 s, 105067 bytes
-PASS 04-recovery.mp4, 17 s, 309699 bytes
-PASS 05-suggestion.mp4, 10 s, 572511 bytes
-PASS 06-gate.mp4, 10 s, 215452 bytes
+PASS 01-order.mp4, 10 s, 200685 bytes
+PASS 02-confirm.mp4, 15 s, 582842 bytes
+PASS 03-archive.mp4, 10 s, 105150 bytes
+PASS 04-recovery.mp4, 17 s, 309544 bytes
+PASS 05-suggestion.mp4, 10 s, 456018 bytes
+PASS 06-gate.mp4, 10 s, 226025 bytes
 PASS first 10 s covered by the timed guest recording. Five live clips have original captures.
 PASS the archive still has room below the Refresh link.
 PASS 01-order.mp4 screen text, caption and 150 frames
@@ -12,5 +12,5 @@ PASS 03-archive.mp4 screen text, caption and 150 frames
 PASS 04-recovery.mp4 screen text, caption and 255 frames
 PASS 05-suggestion.mp4 screen text, caption and 150 frames
 PASS 06-gate.mp4 screen text, caption and 150 frames
-PASS all 1080 frames checked. Read 175 distinct frames. No blocked words.
+PASS all 1080 frames checked. Read 166 distinct frames. No blocked words.
 PASS 6 silent clips and 3 matching stills. Total 72 s.
