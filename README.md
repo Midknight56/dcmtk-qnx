@@ -16,6 +16,23 @@ DCMTK on QNX 8.0 brings DICOM medical image transfer to a scan station with an o
 
 Imaging teams need to match a picture to an order and deliver it even when the archive goes offline. The station reads a worklist, lets the operator review the image fields and saves the send job to disk. The outbox runs as a QNX device service. The station can hand off a job and check its status while the service manages delivery. In gate row T8 the capture loop met 99.9 % of its deadlines while the outbox retried, with no extra load and 1 to 2 guests active, in QEMU. An earlier low priority control met 59.7 %, but it ran under extra load with 5 to 11 guests active, so the two are not like for like. [Capture test](evidence/tests-capture.txt) · [Control run](evidence/tests-capture-before.txt)
 
+## Try the station
+
+Set up the development kit and host tools from [BUILD.md](BUILD.md), then run one command in a fresh clone:
+
+```bash
+bash scripts/try-station.sh
+```
+
+It builds the station, starts the local worklist, archive and viewer, starts one QNX guest with the outbox device service, and opens a `QNX>` prompt. Then type:
+
+* `./capture first.dcm`, then `1` to pick the PHANTOM001 order.
+* Read the fields it shows, then type `confirm` (or `reject` to type your own, or `cancel`).
+* `./scanstation status` shows the job as `sent 1` ([a full run](evidence/tests-try-station.txt)). The viewer at http://127.0.0.1:8088 shows the stored image.
+* `exit` stops the guest and the local services.
+
+The screen at the confirm step looks like [this](film/02-confirm-frame.png).
+
 ## Run it
 
 Start in a fresh clone in Bash with the development kit, the guest helper's packages and the independent host archive set up as listed in [BUILD.md](BUILD.md). The guest helper is [tools/qvm](tools/qvm) in this repository. Use an empty folder on the Linux disk outside the clone for `DCMTK_GATE_WORK`. The gate [full test run] starts and stops its own guests.

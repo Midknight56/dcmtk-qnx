@@ -1,0 +1,41 @@
+One command run of scripts/try-station.sh on 3 December 2026, with the input typed through a pipe.
+Input: ./capture first.dcm, 1, confirm, ./scanstation status, exit.
+
+Hospital archive    127.0.0.1:11112  HOSTSCP
+Hospital worklist   127.0.0.1:11113  WORKLIST
+Independent archive 127.0.0.1:4242  ARCHIVE
+Archive API        http://127.0.0.1:8042
+Viewer             http://127.0.0.1:8088
+Test order         PHANTOM001  TEST^PHANTOM
+Stop               bash scripts/demo-down.sh
+
+The station is ready on the QNX guest.
+  ./capture first.dcm       pick an order, review the fields, then confirm, reject or cancel
+  ./scanstation status      see each send job and its state
+  exit                      leave the guest and stop everything
+Viewer of the hospital archive: http://127.0.0.1:8088
+
+QNX> ./capture first.dcm
+I: Requesting Association
+I: Association Accepted (Max Send PDV: 16372)
+I: Sending C-FIND Request
+I: Received C-FIND Response (Pending)
+I: Received C-FIND Response (Pending)
+I: Received C-FIND Response (Success)
+I: Releasing Association
+1 PHANTOM001 PHANTOM PHANTOM001
+2 PHANTOM002 CALIBRATION PHANTOM002
+Enter order number or cancel:
+1
+Selected PHANTOM001
+PatientName=TEST^PHANTOM
+StudyDescription=Resolution chart
+Enter confirm, reject or cancel:
+confirm
+Confirmed tags
+Submitted 1.2.276.0.7230010.3.1.4.2857742559.884765.1796317125.42496
+1.2.276.0.7230010.3.1.4.2857742559.884765.1796317125.42496 sent
+QNX> ./scanstation status
+1.2.276.0.7230010.3.1.4.2857742559.884765.1796317125.42496 sent 1
+QNX> exit
+Station, guest and local services stopped.
