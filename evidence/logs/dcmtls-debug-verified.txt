@@ -1,0 +1,164 @@
+I: Running 1 tests for module 'dcmtls':
+I:   Running test 'dcmtls_scp_tls'...
+D: DcmDataDictionary: Loading file: /data/home/qnxuser/network-verified/dicom.dic
+D: Configured a total of 1 presentation contexts for SCU
+D: Request Parameters:
+D: ====================== BEGIN A-ASSOCIATE-RQ =====================
+D: Our Implementation Class UID:      1.2.276.0.7230010.3.0.3.7.1
+D: Our Implementation Version Name:   OFFIS_DCMTK_371
+D: Their Implementation Class UID:    
+D: Their Implementation Version Name: 
+D: Application Context Name:    1.2.840.10008.3.1.1.1
+D: Calling Application Name:    REQUESTOR
+D: Called Application Name:     ACCEPTOR
+D: Responding Application Name: 
+D: Our Max PDU Receive Size:    16856
+D: Their Max PDU Receive Size:  0
+D: Presentation Contexts:
+D:   Context ID:        1 (Proposed)
+D:     Abstract Syntax: =VerificationSOPClass
+D:     Proposed SCP/SCU Role: SCU
+D:     Proposed Transfer Syntax(es):
+D:       =LittleEndianImplicit
+D: Requested Extended Negotiation: none
+D: Accepted Extended Negotiation:  none
+D: Requested User Identity Negotiation: none
+D: User Identity Negotiation Response:  none
+D: ======================= END A-ASSOCIATE-RQ ======================
+I: Requesting Association
+D: Association Received: 127.0.0.1
+D: setting network send timeout to 60 seconds
+D: setting network send timeout to 60 seconds
+D: setting network receive timeout to 60 seconds
+D: setting network receive timeout to 60 seconds
+D: ================== BEGIN TLS CONNECTION DETAILS =================
+D: Transport connection: TLS over TCP/IP
+D:   Protocol    : TLSv1.3
+D:   Ciphersuite : TLS_AES_256_GCM_SHA384, encryption: 256 bits
+D: Peer X.509v3 Certificate
+D:   Subject     : /C=DE/ST=DcmTls/L=Tests/O=OFFIS/OU=DCMTK/CN=dicom@offis.de
+D:   Issued by   : /C=DE/ST=DcmTls/L=Tests/O=OFFIS/OU=DCMTK/CN=dicom@offis.de
+D:   Serial no.  : 946153AB28610B29
+D:   Validity    : not before Feb 25 14:26:45 2019 GMT, not after Feb 25 14:26:45 2029 GMT
+D:   Public key  : RSA, 4096 bits
+D: =================== END TLS CONNECTION DETAILS ==================
+D: ================== BEGIN TLS CONNECTION DETAILS =================
+D: Transport connection: TLS over TCP/IP
+D:   Protocol    : TLSv1.3
+D:   Ciphersuite : TLS_AES_256_GCM_SHA384, encryption: 256 bits
+D: Peer did not provide a certificate or certificate verification is disabled.
+D: =================== END TLS CONNECTION DETAILS ==================
+D: Constructing Associate RQ PDU
+D: PDU Type: Associate Request, PDU Length: 230 + 6 bytes PDU header
+D:   01  00  00  00  00  e6  00  01  00  00  41  43  43  45  50  54
+D:   4f  52  20  20  20  20  20  20  20  20  52  45  51  55  45  53
+D:   54  4f  52  20  20  20  20  20  20  20  00  00  00  00  00  00
+D:   00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00
+D:   00  00  00  00  00  00  00  00  00  00  10  00  00  15  31  2e
+D:   32  2e  38  34  30  2e  31  30  30  30  38  2e  33  2e  31  2e
+D:   31  2e  31  20  00  00  2e  01  00  ff  00  30  00  00  11  31
+D:   2e  32  2e  38  34  30  2e  31  30  30  30  38  2e  31  2e  31
+D:   40  00  00  11  31  2e  32  2e  38  34  30  2e  31  30  30  30
+D:   38  2e  31  2e  32  50  00  00  53  51  00  00  04  00  00  41
+D:   d8  52  00  00  1b  31  2e  32  2e  32  37  36  2e  30  2e  37
+D:   32  33  30  30  31  30  2e  33  2e  30  2e  33  2e  37  2e  31
+D:   54  00  00  15  00  11  31  2e  32  2e  38  34  30  2e  31  30
+D:   30  30  38  2e  31  2e  31  01  00  55  00  00  0f  4f  46  46
+D:   49  53  5f  44  43  4d  54  4b  5f  33  37  31
+D: Parsing an A-ASSOCIATE PDU
+I: Association Received 127.0.0.1: REQUESTOR -> ACCEPTOR
+D: Incoming Association Request:
+D: ====================== BEGIN A-ASSOCIATE-RQ =====================
+D: Our Implementation Class UID:      1.2.276.0.7230010.3.0.3.7.1
+D: Our Implementation Version Name:   OFFIS_DCMTK_371
+D: Their Implementation Class UID:    1.2.276.0.7230010.3.0.3.7.1
+D: Their Implementation Version Name: OFFIS_DCMTK_371
+D: Application Context Name:    1.2.840.10008.3.1.1.1
+D: Calling Application Name:    REQUESTOR
+D: Called Application Name:     ACCEPTOR
+D: Responding Application Name: 
+D: Our Max PDU Receive Size:    16856
+D: Their Max PDU Receive Size:  16856
+D: Presentation Contexts:
+D:   Context ID:        1 (Proposed)
+D:     Abstract Syntax: =VerificationSOPClass
+D:     Proposed SCP/SCU Role: SCU
+D:     Proposed Transfer Syntax(es):
+D:       =LittleEndianImplicit
+D: Requested Extended Negotiation: none
+D: Accepted Extended Negotiation:  none
+D: Requested User Identity Negotiation: none
+D: User Identity Negotiation Response:  none
+D: ======================= END A-ASSOCIATE-RQ ======================
+D: Constructing Associate AC PDU
+W: setting accepted SCP/SCU role to NONE, i.e. both role fields are 0 in SCP/SCU role selection sub-item
+D: DcmSCP: Association Acknowledged
+I: Association Acknowledged (Max Send PDV: 16844)
+D: ====================== BEGIN A-ASSOCIATE-AC =====================
+D: Our Implementation Class UID:      1.2.276.0.7230010.3.0.3.7.1
+D: Our Implementation Version Name:   OFFIS_DCMTK_371
+D: Their Implementation Class UID:    1.2.276.0.7230010.3.0.3.7.1
+D: Their Implementation Version Name: OFFIS_DCMTK_371
+D: Application Context Name:    1.2.840.10008.3.1.1.1
+D: Calling Application Name:    REQUESTOR
+D: Called Application Name:     ACCEPTOR
+D: Responding Application Name: ACCEPTOR
+D: Our Max PDU Receive Size:    16856
+D: Their Max PDU Receive Size:  16856
+D: Presentation Contexts:
+D:   Context ID:        1 (Accepted)
+D:     Abstract Syntax: =VerificationSOPClass
+D:     Proposed SCP/SCU Role: SCU
+D:     Accepted SCP/SCU Role: SCP
+D:     Accepted Transfer Syntax: =LittleEndianImplicit
+D: Requested Extended Negotiation: none
+D: Accepted Extended Negotiation:  none
+D: Requested User Identity Negotiation: none
+D: User Identity Negotiation Response:  none
+D: ======================= END A-ASSOCIATE-AC ======================
+D: PDU Type: Associate Accept, PDU Length: 209 + 6 bytes PDU header
+D:   02  00  00  00  00  d1  00  01  00  00  41  43  43  45  50  54
+D:   4f  52  20  20  20  20  20  20  20  20  52  45  51  55  45  53
+D:   54  4f  52  20  20  20  20  20  20  20  00  00  00  00  00  00
+D:   00  00  00  00  00  00  00  00  00  00  00  00  00  00  00  00
+D:   00  00  00  00  00  00  00  00  00  00  10  00  00  15  31  2e
+D:   32  2e  38  34  30  2e  31  30  30  30  38  2e  33  2e  31  2e
+D:   31  2e  31  21  00  00  19  01  00  00  00  40  00  00  11  31
+D:   2e  32  2e  38  34  30  2e  31  30  30  30  38  2e  31  2e  32
+D:   50  00  00  53  51  00  00  04  00  00  41  d8  52  00  00  1b
+D:   31  2e  32  2e  32  37  36  2e  30  2e  37  32  33  30  30  31
+D:   30  2e  33  2e  30  2e  33  2e  37  2e  31  54  00  00  15  00
+D:   11  31  2e  32  2e  38  34  30  2e  31  30  30  30  38  2e  31
+D:   2e  31  00  00  55  00  00  0f  4f  46  46  49  53  5f  44  43
+D:   4d  54  4b  5f  33  37  31
+D: Parsing an A-ASSOCIATE PDU
+D: Association Parameters Negotiated:
+D: ====================== BEGIN A-ASSOCIATE-AC =====================
+D: Our Implementation Class UID:      1.2.276.0.7230010.3.0.3.7.1
+D: Our Implementation Version Name:   OFFIS_DCMTK_371
+D: Their Implementation Class UID:    1.2.276.0.7230010.3.0.3.7.1
+D: Their Implementation Version Name: OFFIS_DCMTK_371
+D: Application Context Name:    1.2.840.10008.3.1.1.1
+D: Calling Application Name:    REQUESTOR
+D: Called Application Name:     ACCEPTOR
+D: Responding Application Name: ACCEPTOR
+D: Our Max PDU Receive Size:    16856
+D: Their Max PDU Receive Size:  16856
+D: Presentation Contexts:
+D:   Context ID:        1 (Accepted)
+D:     Abstract Syntax: =VerificationSOPClass
+D:     Proposed SCP/SCU Role: SCU
+D:     Accepted SCP/SCU Role: None
+D:     Accepted Transfer Syntax: =LittleEndianImplicit
+D: Requested Extended Negotiation: none
+D: Accepted Extended Negotiation:  none
+D: Requested User Identity Negotiation: none
+D: User Identity Negotiation Response:  none
+D: ======================= END A-ASSOCIATE-AC ======================
+I: Association Accepted (Max Send PDV: 16844)
+I: Releasing Association
+I: Received Association Release Request
+D: DcmSCP: Association Terminated
+D: +++++++++++++++++++++++++++++
+D: Cleaning up internal association and network structures
+Test results for module 'dcmtls': 1 succeeded, 0 failed.

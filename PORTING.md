@@ -4,13 +4,13 @@ The port uses DCMTK 3.7.1. The [fetch record](evidence/fetch.txt) identifies the
 
 ## Optional signal restart flag
 
-The package build reported `error: 'SA_RESTART' was not declared in this scope; did you mean 'ERESTART'?` in `storescp.cc:1041`. This is in the worker log `t7-fork-before.log:1668`. In the QNX 8.0 kit, `signal.h:163` leaves the flag commented out. QNX 8.0 documents `SA_NOCLDSTOP` among its [signal handler flags](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigaction_struct.html).
+The package build reported `error: 'SA_RESTART' was not declared in this scope; did you mean 'ERESTART'?` in `storescp.cc:1041`. This is in [line 1668 of the package build log](evidence/logs/t7-fork-before.txt#L1668). In the QNX 8.0 kit, `signal.h:163` leaves the flag commented out. QNX 8.0 documents `SA_NOCLDSTOP` among its [signal handler flags](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigaction_struct.html).
 
-The [signal flag patch](patches/dcmnet-guard-sa-restart.patch) keeps `SA_NOCLDSTOP` and adds `SA_RESTART` only when the header defines it. The [package test](build-files/ports/dcmtk/test-t7.sh) sends three echo requests to `storescp --fork`. It checks for an echo response and a child process exit before the next request. The worker log `t7-fork-after.log:5261` ends the three requests with `T7: fork echo 3 succeeded and child 1134622 exited`. The patch and test are on `piece/recipe`.
+The [signal flag patch](patches/dcmnet-guard-sa-restart.patch) keeps `SA_NOCLDSTOP` and adds `SA_RESTART` only when the header defines it. The [package test](build-files/ports/dcmtk/test-t7.sh) sends three echo requests to `storescp --fork`. It checks for an echo response and a child process exit before the next request. The [package test log](evidence/logs/t7-fork-after.txt#L5261) ends the three requests with `T7: fork echo 3 succeeded and child 1134622 exited`. The patch and test are on `piece/recipe`.
 
 ## Host identifier
 
-The [first guest check](evidence/first-checks/11-C2.md#guest-tests) records that `qnxqemu` was missing from `/etc/hosts`. The focused `dcmdata_generateUniqueIdentifier` run reported `Test exit: 124` in `before-dcmdata-uid-regression.log:3`. The [Arm configuration log](evidence/tests-t3-aarch64-build.txt#L167) records `Looking for gethostid - not found`. QNX 8.0 documents [how its network stack uses the hosts file](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/migrate_app.html).
+The [first guest check](evidence/first-checks/11-C2.md#guest-tests) records that `qnxqemu` was missing from `/etc/hosts`. The focused `dcmdata_generateUniqueIdentifier` run reported `Test exit: 124` in [line 3 of its log](evidence/logs/before-dcmdata-uid-regression.txt#L3). The [Arm configuration log](evidence/tests-t3-aarch64-build.txt#L167) records `Looking for gethostid - not found`. QNX 8.0 documents [how its network stack uses the hosts file](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/migrate_app.html).
 
 The [identifier patch](patches/dcmdata-sequence-and-uid.patch) uses `getifaddrs` to find the first nonempty local link address outside the loopback interface. It uses a checksum of that address as the host part of the identifier. This avoids a name lookup. The [focused identifier result](evidence/tests-t2-base.txt#L13) reports `1 succeeded, 0 failed`.
 
@@ -22,7 +22,7 @@ The [sequence patch](patches/dcmdata-sequence-and-uid.patch) moves the pointer a
 
 ## Decimal conversion
 
-The [first guest check](evidence/first-checks/11-C2.md#guest-tests) records the large number mismatch in `ofstd_ftoa` and `FAILED test 'dcmdata_condition_FD'`. The worker log `before-ofstd-regression.log:10` shows `(inf) should equal (1.79769e+308)`. QNX 8.0 [supports C++17 with libc++](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/c_apps.html).
+The [first guest check](evidence/first-checks/11-C2.md#guest-tests) records the large number mismatch in `ofstd_ftoa` and `FAILED test 'dcmdata_condition_FD'`. [Line 10 of the ofstd log](evidence/logs/before-ofstd-regression.txt#L10) shows `(inf) should equal (1.79769e+308)`. QNX 8.0 [supports C++17 with libc++](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/c_apps.html).
 
 The [decimal patch](patches/ofstd-decimal-conversion.patch) reads into a wider number before rounding to `double`. It accepts values that round to the largest finite magnitude and rejects true overflow. It uses C++17 `std::to_chars` for fixed decimal output. The same patch adds checks for equality, overflow, exact digits and padding. The [focused number results](evidence/tests-t2-base.txt#L1) report `1 succeeded, 0 failed` for each of the formatting, parsing and DICOM number comparison checks.
 
@@ -46,9 +46,9 @@ The [answer file](cmake/qnx-tryrun-answers.cmake) sets `DCMTK_NO_TRY_RUN`. For x
 
 ## TLS test log level
 
-The two encrypted connection tests set their logger to debug and sent it to [standard error](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/stderr.html). The baseline worker log `dcmtls-baseline-direct.log` contains `DEBUG: Configured a total of 1 presentation contexts for SCU` at the default log level. This setting came from DCMTK test code.
+The two encrypted connection tests set their logger to debug and sent it to [standard error](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/stderr.html). The [baseline log](evidence/logs/dcmtls-baseline-direct.txt#L2) contains `DEBUG: Configured a total of 1 presentation contexts for SCU` at the default log level. This setting came from DCMTK test code.
 
-The [log level patch](patches/dcmtls-respect-test-log-level.patch) removes the forced debug setting so the tests use the runner's chosen level. The [T2 network result](evidence/tests-t2-network.txt#L5) records 2 of 2 `dcmtls` cases passed. The focused worker log `dcmtls-debug-verified.log` shows debug lines when requested and records `1 succeeded, 0 failed`.
+The [log level patch](patches/dcmtls-respect-test-log-level.patch) removes the forced debug setting so the tests use the runner's chosen level. The [T2 network result](evidence/tests-t2-network.txt#L5) records 2 of 2 `dcmtls` cases passed. The [focused log](evidence/logs/dcmtls-debug-verified.txt#L164) shows debug lines when requested and records `1 succeeded, 0 failed`.
 
 ## Guest data files
 
@@ -68,7 +68,7 @@ The outbox starts from the image startup hook through [outbox-start.sh](product/
 
 The [capture loop](product/outbox/tests/capture/capture_loop.c) copies a 1 MiB frame every 10 ms. A timer pulse wakes it at priority 20 under `SCHED_FIFO`. The outbox sender runs below it. The test reads the sender priority with `SchedGet` and stops if the order is wrong. A control run puts the capture at priority 8 under two load threads at priority 11. The guest shares the PC's cores with other emulated guests, so a host pause shows as a late frame whatever the priority.
 
-The pass rule comes from the control. The [control results](evidence/tests-capture-before.txt) show 35806 of 60000 frames on time at priority 8, which is 59.7 %. At priority 20, each phase must have at least 90 % of frames on time, 30 points above the control. This rule was written and committed on 3 December 2026 before the run that it judges. The [capture results](evidence/tests-capture.txt) give the counts and the number of active guests.
+The pass rule comes from the control. The [control results](evidence/tests-capture-before.txt) show 35806 of 60000 frames on time at priority 8, which is 59.7 %. At priority 20, each phase must have at least 90 % of frames on time, 30 points above the control. This rule was written and committed on 3 December 2026 before the run that it judges. The 90 % line comes from the control margin and was set after the earlier 99.24 % reading below. The [capture results](evidence/tests-capture.txt) give the counts and the number of active guests.
 
 An earlier rule asked for 99 %. We added that line at 2:16 AM on 3 December 2026, after a run had read 99.24 % (59543 of 60000). A pass line chosen after seeing the number does not test anything, so we replaced it with the rule above. The [earlier run](evidence/history/tests-capture-20261203-0216-99-line.txt) is kept as it was.
 

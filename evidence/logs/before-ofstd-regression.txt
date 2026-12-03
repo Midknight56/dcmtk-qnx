@@ -1,0 +1,12 @@
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:270: (1234567890000000012898000000000000000000000000000) should equal (1234567890000000012898796547947496515996930375163)
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:270: (1234567890000000012898000000000000000000000000000) should equal (1234567890000000012898796547947496515996930375163)
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:270: (1234567890000000012898000000000000000000000000000) should equal (1234567890000000012898796547947496515996930375163)
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:270: (1234567890000000012898000000000000000000000000000) should equal (1234567890000000012898796547947496515996930375163)
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:270: (1234567890000000012898000000000000000000000000000) should equal (1234567890000000012898796547947496515996930375163)
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:270: (1234567890000000012898000000000000000000000000000) should equal (1234567890000000012898796547947496515996930375163)
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:270: (1234567890000000012898000000000000000000000000000) should equal (1234567890000000012898796547947496515996930375163)
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:270: (1234567890000000012898000000000000000000000000000) should equal (1234567890000000012898796547947496515996930375163)
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:301: (1) should equal (0)
+FAILED test 'ofstd_ftoa' at ~/build/dcmtk-qnx/port/upstream/ofstd/tests/tftoa.cc:302: (inf) should equal (1.79769e+308)Test results for module 'ofstd': 0 succeeded, 1 failed.
+
+Exit: 1

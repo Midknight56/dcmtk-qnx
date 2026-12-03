@@ -1,0 +1,4 @@
+I: Running 1 tests for module 'dcmdata':
+I:   Running test 'dcmdata_generateUniqueIdentifier'...
+Test exit: 124
+Exit: 124
