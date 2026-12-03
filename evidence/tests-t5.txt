@@ -1,17 +1,9 @@
-60e57d2 Implement durable outbox and recovery test
-Recorded 200 receipts
-Recorded 300 receipts
-Recorded 400 receipts
-Recorded 500 receipts
-Recorded 600 receipts
-Recorded 700 receipts
-Recorded 800 receipts
-Recorded 900 receipts
-Recorded 1000 receipts
-Verified 1000 accepted jobs, 1000 receipts, 1003 send attempts and 1000 matching private copies after restart
-T5 PASS: archive has 1000 unique ids, 1000 matching objects and 1002 requests
-Guest is down
-T5 exit 0
-dcmtk-port-f-1      inactive 22740 
+One test guest ran on an x86_64 PC. The active count includes other guests.
 
-[exited with code 0]
+Daemon kill after a durable device write. The job was sent after restart.
+Network cut before archive acceptance. The job was sent on retry.
+Power cut after a durable claim and before the transfer. The job was sent on retry.
+Power cut after archive acceptance and before the reply. Retry kept one stored instance.
+PASS: 1000 of 1000 objects through /dev/dicom/outbox, 1000 distinct IDs, matching bytes
+1003 send attempts, 1001 archive stores, 4 cuts, 10 active guests at verification
+Test guest is down

@@ -40,3 +40,5 @@ The test needs `storescp` on the host and permission to start a guest. It builds
 The archive keeps one copy per SOP Instance UID [the permanent ID of the image]. It compares every byte of each DICOM dataset [the image and its tags]. The file header is local to the source file. T5 also checks the final device state and attempt count for every job.
 
 Run `python3 product/outbox/tests/resmgr/t5_archive_test.py` to check the archive on the host. It uses real DICOM stores and checks all three archive cut points. Add `--plant-fault` to check that a changed dataset byte causes a failure.
+
+See the [T5 guest result](../../evidence/tests-t5.txt) and the [planted fault result](../../evidence/tests-t5-before.txt).

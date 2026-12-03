@@ -20,7 +20,7 @@ import time
 
 
 COUNT = 1000
-MACHINE = "dcmtk-g1"
+MACHINE = "dcmtk-g2"
 DEVICE = "/dev/dicom/outbox"
 REMOTE = "/data/outbox-t5"
 OUTBOX = Path(__file__).resolve().parents[1]
@@ -286,7 +286,7 @@ class Runner:
     def qvm(self, *args, check=True):
         return subprocess.run(["bash", str(self.qvm_path), *args],
                               text=True, capture_output=True, check=check,
-                              env={**os.environ, "QVM_TIMEOUT": "600", "QVM_MAX": "3"})
+                              env={**os.environ, "QVM_TIMEOUT": "600"})
 
     def active(self):
         return {fields[0] for line in self.qvm("list").stdout.splitlines()[1:]
@@ -294,7 +294,13 @@ class Runner:
 
     def boot(self, keep=False):
         require(MACHINES_OK.is_file(), "guest permission file is missing")
-        require(self.machine not in self.active(), "requested guest is already active")
+
+        def slot_available():
+            active = self.active()
+            require(self.machine not in active, "requested guest is already active")
+            return sum(name.startswith(("dcmtk-", "iec-")) for name in active) < 2
+
+        wait_for(slot_available, "both guest slots stayed busy", limit=1800, interval=5)
         self.monitor.unlink(missing_ok=True)
         cmd = ["up", self.machine, "--mem", "2G", "--cpus", "2"]
         if keep:
