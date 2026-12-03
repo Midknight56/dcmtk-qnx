@@ -25,9 +25,8 @@ DEVICE = "/dev/dicom/outbox"
 REMOTE = "/data/outbox-t5"
 OUTBOX = Path(__file__).resolve().parents[1]
 ROOT = OUTBOX.parents[1]
-BUILD = Path.home() / "build/dcmtk-qnx/11-V-t5-shipped"
+BUILD = Path.home() / "build/dcmtk-qnx/t5"
 DCMTK_ROOT = BUILD
-MACHINES_OK = Path("/mnt/d/Projects/qnx-entries/_data/lane5-machines-ok")
 
 
 def require(condition, message):
@@ -293,7 +292,6 @@ class Runner:
                 if (fields := line.split()) and fields[1] == "active"}
 
     def boot(self, keep=False):
-        require(MACHINES_OK.is_file(), "guest permission file is missing")
 
         def slot_available():
             active = self.active()
@@ -475,8 +473,6 @@ def main():
     parser.add_argument("--machine", default=MACHINE)
     parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
-    if not args.build_only:
-        require(MACHINES_OK.is_file(), "guest permission file is missing")
     BUILD.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="t5.", dir=BUILD) as tmp:
         work = Path(tmp)

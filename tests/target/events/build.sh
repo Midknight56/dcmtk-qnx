@@ -2,7 +2,7 @@
 set -eo pipefail
 
 root=$(cd -- "$(dirname -- "$0")/../../.." && pwd)
-work="$HOME/build/dcmtk-qnx/11-W-qnx-events"
+work="$HOME/build/dcmtk-qnx/events"
 mkdir -p "$work"
 source "$HOME/qnx800/qnxsdp-env.sh"
 export DCMTK_BUILD_DIR=${DCMTK_BUILD_DIR:-"$work/x86_64"}
