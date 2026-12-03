@@ -4,13 +4,13 @@ DCMTK on QNX 8.0 brings DICOM medical image transfer to a scan station with an o
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** The port passed 275 of 275 base tests, 6 of 6 image checks and 54 of 54 network tests. The build recipe checked 2 packages. [Fresh test report](evidence/gate-lead-20261202-fresh.md) · [Port changes](PORTING.md) · [Package checks](evidence/tests-t7.txt)
+**Technological Implementation.** The port passed 275 of 275 base tests, 6 of 6 image checks and 54 of 54 network tests. The build recipe checked 2 packages. [Fresh test report](evidence/gate-lead-20261202-repo-qvm.md) · [Port changes](PORTING.md) · [Package checks](evidence/tests-t7.txt)
 
-**Design.** The scan station lets the operator choose an order, review the image fields and confirm or cancel. The operator can check the send status after submitting. The 3 session checks cover cancellation, a missing picture and delivery with the chosen order, confirmed fields and matching pixels. [Fresh test report](evidence/gate-lead-20261202-fresh.md) · [Session check](product/scanstation/tests/t6.py) · [Hands on guide](codelab/markdown/send-dicom-from-qnx/send-dicom-from-qnx.md)
+**Design.** The scan station is a terminal tool on the QNX device. Each step asks one question and names the answers it takes: choose an order, review the image fields, then confirm, reject or cancel. [Station screen](film/02-confirm-frame.png) The operator can check the send status after submitting. The 3 session checks cover cancellation, a missing picture and delivery with the chosen order, confirmed fields and matching pixels. [Fresh test report](evidence/gate-lead-20261202-repo-qvm.md) · [Session check](product/scanstation/tests/t6.py) · [Hands on guide](codelab/markdown/send-dicom-from-qnx/send-dicom-from-qnx.md)
 
-**Potential Impact.** Medical imaging teams and device makers use DICOM to move images from scan stations to archives and use worklists to bring orders to operators. A real time base fits a device that needs predictable scheduling for time sensitive capture tasks while image transfers wait or retry. After simulated power and network cuts, the test archive held 1000 objects with distinct IDs and matching contents. [Fresh test report](evidence/gate-lead-20261202-fresh.md) · [Recovery log](evidence/tests-t5.txt) · [DICOM storage](https://dicom.nema.org/medical/dicom/current/output/chtml/part04/chapter_B.html) · [DICOM worklists](https://dicom.nema.org/medical/dicom/current/output/chtml/part04/chapter_K.html) · [QNX porting guide](https://qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qpg/topic/port_Intro.html)
+**Potential Impact.** The user is the radiographer at a scan station, in a hospital room or a mobile unit, and the device maker who builds that station. England alone reported 49.9 million imaging tests in the year to March 2025, and each image must reach the archive. When the network is down, devices cannot send images by themselves and staff move them by hand on external storage, which the device makers' own trade body says risks data integrity. Scan Relay keeps each image in a durable queue on the station and sends it when the archive is back. After staged power and network cuts, the test archive held 1000 objects with distinct IDs and matching contents. [Sources](docs/research/user-and-problem.md) · [Fresh test report](evidence/gate-lead-20261202-repo-qvm.md) · [Recovery log](evidence/tests-t5.txt) · [DICOM storage](https://dicom.nema.org/medical/dicom/current/output/chtml/part04/chapter_B.html) · [DICOM worklists](https://dicom.nema.org/medical/dicom/current/output/chtml/part04/chapter_K.html) · [QNX porting guide](https://qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qpg/topic/port_Intro.html)
 
-**Innovation & AI Creativity.** An optional model on the host can suggest a body part from the picture. The operator can confirm it, replace it or cancel before the station hands the image to the QNX outbox. The station can continue without a suggestion. The 4 tagger checks use fixed replies. [Fresh test report](evidence/gate-lead-20261202-fresh.md) · [Suggestion check](product/scanstation/tests/t6-tagger.py) · [Model setup](product/tagger/README.md)
+**Innovation & AI Creativity.** An optional model on the host can suggest a body part from the picture. The operator can confirm it, replace it or cancel before the station hands the image to the QNX outbox. The station can continue without a suggestion. The 4 tagger checks use fixed replies. [Fresh test report](evidence/gate-lead-20261202-repo-qvm.md) · [Suggestion check](product/scanstation/tests/t6-tagger.py) · [Model setup](product/tagger/README.md)
 
 ## In short
 
@@ -34,7 +34,7 @@ bash scripts/gate.sh
 
 | Claim | Where to look |
 | --- | --- |
-| Full test results from a fresh clone | `evidence/gate-lead-20261202-fresh.md` |
+| Full test results from a fresh clone | `evidence/gate-lead-20261202-repo-qvm.md` |
 | Port changes and module results | `PORTING.md` |
 | Network exchanges and delivery to an independent archive | `evidence/tests-t4.txt` |
 | Outbox recovery after power and network cuts | `evidence/tests-t5.txt` |
