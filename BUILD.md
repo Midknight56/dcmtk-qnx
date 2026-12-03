@@ -1,4 +1,4 @@
-# Build and run
+﻿# Build and run
 
 | Item | Value |
 | --- | --- |
@@ -12,7 +12,7 @@
 
 ## Steps
 
-1. Install the development kit and prepare the target image. Install the guest helper's packages: `sudo apt install qemu-system-x86 qemu-utils sshpass python3-pil`. The guest helper reads `~/qsti/qemu/output` by default. Set `QVM_IMG` to the image output folder if it lives elsewhere.
+1. Install the development kit and prepare the target image. Install the guest helper's packages: `sudo apt install qemu-system-x86 qemu-utils sshpass python3-pil`. The guest helper reads `~/qsti/qemu/output` by default. Set `QVM_IMG` to the image output folder if it lives elsewhere. Install the host archive and tools: `sudo apt install orthanc dcmtk openssl curl openssh-client`. On Ubuntu 24.04 this gives Orthanc 1.12.2 (`dpkg-query -W orthanc` printed `orthanc 1.12.2+dfsg-1build4` on the test host).
 2. The guest helper reaches each guest over SSH. It uses systemd when the account has passwordless sudo, and otherwise runs QEMU in the background without root. It uses KVM when `/dev/kvm` is usable and runs slower without it. The power cut test pulls the guest's power with the guest helper and needs no root.
 3. In Bash, open the root of a fresh clone and follow [Run it](README.md#run-it). The gate fetches the pinned source, builds the programs and starts and stops its own guests.
 
