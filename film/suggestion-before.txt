@@ -1,0 +1,38 @@
+FEE
+======================================================================
+ERROR: test_real_model_accepts_only_the_picture_payload (test_suggestion.SuggestionCut.test_real_model_accepts_only_the_picture_payload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/dcmtk-qnx-11-X-film-suggestion/film/test_suggestion.py", line 94, in test_real_model_accepts_only_the_picture_payload
+    from capture import abdomen_picture, model_listener
+ImportError: cannot import name 'abdomen_picture' from 'capture' (/mnt/d/Projects/qnx-entries/_wt/dcmtk-qnx-11-X-film-suggestion/film/capture.py)
+
+======================================================================
+ERROR: test_source_check_requires_the_corrected_review (test_suggestion.SuggestionCut.test_source_check_requires_the_corrected_review)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/dcmtk-qnx-11-X-film-suggestion/film/test_suggestion.py", line 86, in test_source_check_requires_the_corrected_review
+    check.inspect_sources(work, durations)
+  File "/mnt/d/Projects/qnx-entries/_wt/dcmtk-qnx-11-X-film-suggestion/film/check.py", line 122, in inspect_sources
+    raise ValueError("capture list differs from the clip plan")
+ValueError: capture list differs from the clip plan
+
+======================================================================
+FAIL: test_clip_plan_and_dry_composition (test_suggestion.SuggestionCut.test_clip_plan_and_dry_composition)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/dcmtk-qnx-11-X-film-suggestion/film/test_suggestion.py", line 21, in test_clip_plan_and_dry_composition
+    self.assertEqual(list(check.CLIPS)[-2:], ["05-suggestion", "06-gate"])
+AssertionError: Lists differ: ['04-recovery', '05-gate'] != ['05-suggestion', '06-gate']
+
+First differing element 0:
+'04-recovery'
+'05-suggestion'
+
+- ['04-recovery', '05-gate']
++ ['05-suggestion', '06-gate']
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.041s
+
+FAILED (failures=1, errors=2)

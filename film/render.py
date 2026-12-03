@@ -26,7 +26,8 @@ TITLES = {
     "02-confirm": "Review the image fields",
     "03-archive": "Receive the confirmed image",
     "04-recovery": "Send after the archive returns",
-    "05-gate": "Eleven checks passed",
+    "05-suggestion": "Correct the picture suggestion",
+    "06-gate": "Eleven checks passed",
 }
 
 
@@ -163,9 +164,9 @@ def prompt_offset(path):
 def render(work, output):
     output.mkdir(parents=True, exist_ok=True)
     capture = json.loads((work / "capture.json").read_text(encoding="utf-8"))
-    raw_files = ("station.cast", "recovery.cast", "arrival-source.mp4", "recovery-source.mp4")
-    station, recovery, arrival, restored = raw_files
-    for name in (station, recovery):
+    raw_files = ("station.cast", "recovery.cast", "suggestion.cast", "arrival-source.mp4", "recovery-source.mp4")
+    station, recovery, suggestion, arrival, restored = raw_files
+    for name in (station, recovery, suggestion):
         shutil.copyfile(work / name, output / name)
     for name, directory, stem in ((arrival, "arrival", "03-archive"), (restored, "recovery", "04-recovery")):
         subprocess.run(
@@ -186,7 +187,8 @@ def render(work, output):
                    [100, 155, 884, 768]),
             source(restored, "browser", 0, [1000, 155, 820, 714]),
         ],
-        "05-gate": [],
+        "05-suggestion": [source(suggestion, "terminal", prompt_offset(output / suggestion), [100, 157, 1720, 766])],
+        "06-gate": [],
     }
 
     for stem, (_, holds) in CLIPS.items():

@@ -54,8 +54,10 @@ fi
 
 case "$mode" in
     capture)
-        "$film_python" -B film/render.py "$film_work"
-        "$film_python" -B film/check.py | tee "$film_work/check.txt"
+        "$film_python" -B film/render.py "$film_work" --output "$film_work/bundle"
+        "$film_python" -B film/check.py --output "$film_work/bundle" | tee "$film_work/check.txt"
+        cp -- "$film_work/bundle/"* evidence/film/
+        rm -f -- evidence/film/05-gate.mp4 evidence/film/05-gate.png
         cp -- "$film_work/receipt.txt" film/live-run.txt
         cp -- "$film_work/check.txt" film/check-after.txt
         ;;

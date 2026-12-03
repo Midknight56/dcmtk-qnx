@@ -9,11 +9,13 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shlex
 import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
@@ -26,6 +28,7 @@ from check import CLIPS, VIEW_FPS
 
 
 ROOT = Path(__file__).resolve().parents[1]
+TAGGER_HOME = Path.home() / "build/dcmtk-qnx/11-k"
 GATE_REPORT = ROOT / "evidence/gate-lead-20261202-repo-qvm.md"
 GATE_ROWS = {
     "H1": ("Queue and station contracts", "Passed"),
@@ -150,6 +153,120 @@ def start_viewer(pool, work, name, url, size, duration, refresh):
         if time.monotonic() >= deadline:
             raise ValueError("Viewer did not produce its first frame")
     return recording
+
+
+def abdomen_picture(work):
+    draw = runpy.run_path(str(ROOT / "product/tagger/samples.py"))["write_samples"]
+    picture = next(path for path, label in draw(work) if label == "ABDOMEN")
+    return picture.rename(work / "abdomen.bmp")
+
+
+@contextmanager
+def model_listener(work, station, bitmap):
+    weights = Path(os.environ.get("FILM_TAGGER_MODEL", TAGGER_HOME / "model/model.int8.onnx")).expanduser()
+    python = Path(os.environ.get("FILM_TAGGER_PYTHON", TAGGER_HOME / ".venv/bin/python")).expanduser()
+    receipt, log = work / "model-receipt.txt", work / "model.log"
+    receipt.write_text("", encoding="ascii")
+    with log.open("w", encoding="utf-8") as output:
+        process = subprocess.Popen(
+            [str(python), "-B", str(ROOT / "film/serve-suggestion.py"), str(weights), str(bitmap), str(receipt)],
+            stdout=output, stderr=output,
+        )
+
+    def ready():
+        if process.poll() is not None:
+            raise ValueError("Picture suggestions stopped during startup. " + log.read_text().strip())
+        return bool(re.search(r"^Listening on (\d+)$", log.read_text(), re.M))
+
+    try:
+        station.wait_for(ready, "Picture suggestions did not start")
+        port = int(re.search(r"^Listening on (\d+)$", log.read_text(), re.M)[1])
+        yield port, receipt
+    finally:
+        if process.poll() is None:
+            process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
+@contextmanager
+def forward_model(station, port):
+    with tempfile.TemporaryDirectory(prefix="film-forward.") as folder:
+        control = Path(folder) / "socket"
+        command = ("qvm", "ssh", station.MACHINE, "-S", str(control))
+        try:
+            station.run(*command, "-o", "ExitOnForwardFailure=yes", "-M", "-fNT",
+                        "-R", f"127.0.0.1:{port}:127.0.0.1:{port}")
+            yield
+        finally:
+            if control.exists():
+                station.run(*command, "-O", "exit")
+
+
+def record_suggestion(work, station, worklist, status, services, previous):
+    bitmap = abdomen_picture(work)
+    with model_listener(work, station, bitmap) as (port, receipt), forward_model(station, port):
+        station.run("qvm", "put", station.MACHINE, str(bitmap), station.REMOTE + "/")
+        station.guest(
+            f"cd {station.REMOTE} && printf '%s\n' '#!/bin/sh' "
+            f"'export DCMDICTPATH={station.REMOTE}/dicom.dic SCANSTATION_TAGGER_PORT={port}' "
+            f"'exec ./scanstation capture {station.GUEST_HOST} {worklist} "
+            "SCANSTATION WORKLIST abdomen.bmp suggestion.dcm' > suggest && chmod +x suggest"
+        )
+        duration = sum(CLIPS["05-suggestion"][1])
+        with terminal(work, station, "suggestion.cast") as (shell, start):
+            pause_until(start, 0.4)
+            shell.sendline("./suggest")
+            shell.expect_exact("Enter order number or cancel:")
+            pause_until(start, 1.4)
+            shell.sendline("2")
+            shell.expect_exact("Selected PHANTOM002")
+            shell.expect(r"PatientName=([^\r\n]+)\r?\nStudyDescription=([^\r\n]+)\r?\n")
+            name, study = shell.match.groups()
+            shell.expect_exact("BodyPartExamined (picture)=CHEST")
+            shell.expect_exact("Enter confirm, reject or cancel:")
+            pause_until(start, 4.1)
+            shell.sendline("reject")
+            shell.expect_exact("Enter PatientName:")
+            shell.sendline(name)
+            shell.expect_exact("Enter StudyDescription:")
+            shell.sendline(study)
+            shell.expect_exact("Enter BodyPartExamined or leave blank:")
+            pause_until(start, 5.6)
+            shell.sendline("ABDOMEN")
+            shell.expect_exact(f"PatientName={name}")
+            shell.expect_exact(f"StudyDescription={study}")
+            shell.expect_exact("BodyPartExamined=ABDOMEN")
+            shell.expect_exact("Enter confirm, reject or cancel:")
+            pause_until(start, 7.4)
+            shell.sendline("confirm")
+            shell.expect_exact("Confirmed tags")
+            shell.expect(r"Submitted ([0-9.]+)")
+            uid = shell.match[1]
+            shell.expect_exact("QNX> ")
+            pause_until(start, duration + 1)
+
+        station.require(receipt.read_text().splitlines() == ["bitmap"],
+                        "The model did not receive exactly one matching bitmap")
+    print("Model and tunnel stopped. The model received only the original bitmap.", flush=True)
+
+    station.wait_for(lambda: status(uid) == ["sent", "1"], "Corrected image did not reach the archive once")
+    station.wait_for(lambda: services["receipts"].read_text().splitlines() == ["received"] * 3,
+                     "Archive did not record a third receipt")
+    current = set(services["hospital"].glob("*.dcm"))
+    added = current - set(previous)
+    station.require(set(previous) <= current and len(added) == 1,
+                    "The archive did not keep the prior images and add exactly one corrected image")
+    expected = {"0008,0018": uid, "0008,1030": study, "0010,0010": name, "0018,0015": "ABDOMEN"}
+    tags = station.run("dcmdump", "--quiet", "--convert-to-utf8",
+                       *(option for tag in expected for option in ("+P", tag)),
+                       str(added.pop()), capture_output=True).stdout
+    actual = dict(re.findall(r"^\(([0-9a-f,]+)\) \w+ \[([^\r\n]*)\]\s+#", tags, re.M))
+    station.require(actual == expected, "Archived fields differ from the confirmed correction")
+    print("The archive stored the confirmed ABDOMEN with the original name and study.", flush=True)
 
 
 def capture(work, machine):
@@ -299,6 +416,7 @@ def capture(work, machine):
             station.require(len(set(final) - set(initial)) == 1 and initial[0] in final,
                             "The archive did not retain exactly one new image")
             print("Archive returned. Exactly one new image and one new receipt. Fields and pixels match.", flush=True)
+            record_suggestion(work, station, worklist, status, services, final)
             (work / "capture.json").write_text(
                 json.dumps({"gate": gate_rows(), "recovery_offset": browser_start}), encoding="utf-8"
             )

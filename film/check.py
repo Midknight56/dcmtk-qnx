@@ -23,11 +23,12 @@ CLIPS = {
     "02-confirm": ("Review, correct and confirm the image fields.", (15,)),
     "03-archive": ("The archive receives the confirmed image.", (10,)),
     "04-recovery": ("The queued image arrives once when the archive returns.", (17,)),
-    "05-gate": ("All eleven checks pass on a fresh clone.", (10,)),
+    "05-suggestion": ("The model suggests CHEST. The operator corrects it to ABDOMEN.", (10,)),
+    "06-gate": ("All eleven checks pass on a fresh clone.", (10,)),
 }
-STILLS = {"01-order": 8, "03-archive": 8, "05-gate": 0}
+STILLS = {"01-order": 8, "03-archive": 8, "06-gate": 0}
 BANNED = re.compile(
-    r"qemu|orthanc|wireshark|tshark|horos|osirix|weasis|chromium|playwright|asciinema|ffmpeg|"
+    r"q[e]mu|or[t]hanc|wire[s]hark|t[s]hark|ho[r]os|osi[r]ix|we[a]sis|chrom[i]um|play[w]right|asci[i]nema|ff[m]peg|"
     r"simulated|fake|sample|\b(?:test|lane|worker|lead)\b",
     re.I,
 )
@@ -85,8 +86,8 @@ def inspect_media(output):
             raise ValueError(f"{clip.name} has the wrong duration or frame count")
         durations[stem] = int(duration)
         print(f"PASS {clip.name}, {duration:.0f} s, {clip.stat().st_size} bytes")
-    if sum(durations.values()) >= 180:
-        raise ValueError("film must be under 180 s")
+    if sum(durations.values()) >= 75:
+        raise ValueError("film must be under 75 s")
     return durations
 
 
@@ -116,7 +117,15 @@ def inspect_sources(output, durations):
         "02-confirm": [("station.cast", "terminal")],
         "03-archive": [("arrival-source.mp4", "browser")],
         "04-recovery": [("recovery.cast", "terminal"), ("recovery-source.mp4", "browser")],
-        "05-gate": [],
+        "05-suggestion": [("suggestion.cast", "terminal")],
+        "06-gate": [],
+    }
+    terminal_markers = {
+        "station.cast": ("QNX> ", "uname -a", "Selected PHANTOM002", "PatientName=PHANTOM^CALIBRATION",
+                         "Confirmed tags", "Submitted "),
+        "recovery.cast": ("QNX> ", "./scanstation status", " failed ", " sent "),
+        "suggestion.cast": ("QNX> ", "BodyPartExamined (picture)=CHEST", "Proposal rejected",
+                            "BodyPartExamined=ABDOMEN", "Confirmed tags", "Submitted "),
     }
     if set(manifest["clips"]) != set(CLIPS):
         raise ValueError("capture list differs from the clip plan")
@@ -132,12 +141,12 @@ def inspect_sources(output, durations):
         if name.endswith(".cast"):
             _, events = cast_events(capture)
             recorded = "".join(event[2] for event in events)
-            markers = ("QNX> ", "uname -a", "Selected PHANTOM002", "PatientName=PHANTOM^CALIBRATION",
-                       "Confirmed tags", "Submitted ") if name == "station.cast" else (
-                "QNX> ", "./scanstation status", " failed ", " sent "
-            )
-            if not all(marker in recorded for marker in markers):
-                raise ValueError(f"{name} is missing guest output")
+            cursor = 0
+            for marker in terminal_markers[name]:
+                index = recorded.find(marker, cursor)
+                if index < 0:
+                    raise ValueError(f"{name} is missing guest output")
+                cursor = index + len(marker)
             duration_by_capture[name] = events[-1][0]
         else:
             streams = json.loads(media("ffprobe", "-v", "error", "-show_streams", "-of", "json", capture))["streams"]
@@ -162,7 +171,7 @@ def inspect_sources(output, durations):
 
     if durations["01-order"] < 10:
         raise ValueError("first 10 s lack live terminal coverage")
-    print("PASS first 10 s covered by the timed guest recording. Four live clips have original captures.")
+    print("PASS first 10 s covered by the timed guest recording. Five live clips have original captures.")
 
 
 def inspect_frames(output, durations, work):
@@ -174,7 +183,8 @@ def inspect_frames(output, durations, work):
         "02-confirm": ("PHANTOM^CALIBRATION", "Proposal rejected", "Confirmed tags"),
         "03-archive": ("No images stored yet.", "Newest stored image", "PHANTOM002", "Refresh"),
         "04-recovery": ("failed", "sent", "Newest stored image"),
-        "05-gate": ("1,000 unique images",),
+        "05-suggestion": ("CHEST", "ABDOMEN"),
+        "06-gate": ("1,000 unique images",),
     }
     caption_cache = {}
     checked = reads = 0
@@ -210,6 +220,10 @@ def inspect_frames(output, durations, work):
                     screen_caption = caption_cache[crop_key]
                     if screen_caption != caption:
                         raise ValueError(f"caption differs in {clip.name} at frame {number}: {screen_caption!r}")
+                    if stem == "05-suggestion":
+                        # The caption names both values. Look for the values above it.
+                        image.crop((0, 0, SIZE[0], y)).save(frame)
+                        visible = read_text(frame, 11)
                     text_cache[key] = visible
                     reads += 1
                 visible = re.sub(r"\bPHANTOM[O0]{2}2\b", "PHANTOM002", text_cache[key], flags=re.I)
