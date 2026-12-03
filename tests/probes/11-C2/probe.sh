@@ -2,7 +2,7 @@
 set -eo pipefail
 
 probe_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-work_dir=~/build/dcmtk-qnx/sol-b
+work_dir=~/build/dcmtk-qnx/g-b
 source ~/qnx800/qnxsdp-env.sh
 
 case "${1:-}" in

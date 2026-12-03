@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-cd "$HOME/build/dcmtk-qnx/sol-e"
+cd "$HOME/build/dcmtk-qnx/g-e"
 tar -xzf dcmtk-3.7.1.tar.gz
 cmake -S dcmtk -B build \
     -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \

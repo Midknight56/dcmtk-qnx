@@ -14,7 +14,7 @@ import urllib.request
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-BUILD = Path.home() / "build/dcmtk-qnx/sol-e"
+BUILD = Path.home() / "build/dcmtk-qnx/g-e"
 MACHINE = "dcmtk-ge-1"
 REMOTE = "/data/outbox-resmgr"
 DEVICE = "/dev/dicom/outbox"

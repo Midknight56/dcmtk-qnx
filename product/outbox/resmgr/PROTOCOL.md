@@ -33,7 +33,7 @@ Run the build in WSL [Linux on Windows] from the repository root. It uses the QN
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-bash product/outbox/resmgr/build.sh "$HOME/build/dcmtk-qnx/sol-e/dicom-outboxd"
+bash product/outbox/resmgr/build.sh "$HOME/build/dcmtk-qnx/g-e/dicom-outboxd"
 ```
 
 On the guest, put `dicom-outboxd`, `storescu` and the DICOM dictionary at the paths passed below. The queue parent must already exist and allow `qnxuser` to create the queue. Use a `qnx6` volume with disk sync enabled. An administrator can start the daemon when path registration requires that permission. It switches to `qnxuser` before it opens the queue or reads objects.
