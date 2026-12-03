@@ -106,7 +106,8 @@ else
 fi
 gate_case T6 "Operator session from worklist to storage" bash tests/target/base/run-scanstation.sh
 gate_case T7 "Build recipe works from clean checkout" bash tests/target/base/run-recipe.sh
-gate_case T8 "Capture keeps 100 frames a second while the outbox retries" last_pass t8 bash tests/target/capture/run.sh --seconds 300 --guest "${GUEST_PREFIX:-dcmtk-gate}-t8-1"
+# T8 measures timing. Set TIMING_LOCK to a lock file to keep other timing runs off the PC while it runs.
+gate_case T8 "Capture keeps 100 frames a second while the outbox retries" last_pass t8 ${TIMING_LOCK:+flock "$TIMING_LOCK"} bash tests/target/capture/run.sh --seconds 300 --guest "${GUEST_PREFIX:-dcmtk-gate}-t8-1"
 gate_case T9 "Stations get archive results as pulses, no polling" last_pass t9 python3 -B tests/target/events/test.py
 gate_case T10 "Outbox starts at boot as qnxuser and refuses other users" last_pass t10 python3 -B tests/target/boot/test.py
 mkdir -p evidence || exit 1

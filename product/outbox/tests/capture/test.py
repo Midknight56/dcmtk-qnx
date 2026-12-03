@@ -167,11 +167,13 @@ def archive(port, folder):
                     server.wait()
 
 
-def capture(name, sender, seconds, red, archive_args=None):
+def capture(name, sender, seconds, red, archive_args=None, loaded=False):
     active = {active_count(name)}
     command = f"cd {REMOTE} && exec ./capture_loop {seconds} {sender}"
     if red:
         command += " red"
+    elif loaded:
+        command += " loaded"
     with tempfile.TemporaryFile(mode="w+t", dir=BUILD) as errors:
         with subprocess.Popen([*QVM_COMMAND, "ssh", name, command], text=True,
                               stdout=subprocess.PIPE, stderr=errors, start_new_session=True,
@@ -227,6 +229,13 @@ def capture(name, sender, seconds, red, archive_args=None):
 CONTROL_MET, CONTROL_FRAMES = 35806, 60000
 MET_PERCENT = 90
 
+# Same run comparison, written on 3 December 2026 before the run it reports.
+# After the retry phase, and while the archive is still closed, the same guest
+# runs the capture twice under the same two load threads at priority 11:
+# first at priority 20, then at priority 8. Only the capture priority differs.
+# Both results are printed whatever they are. They are not part of the pass rule.
+PAIR_SECONDS = 150
+
 
 def within_limit(result):
     frames, missed = result[0], result[1]
@@ -256,8 +265,7 @@ def exercise(name, work, storescu, dictionary, seconds, red):
         before = status(name)
         print("Measured in the QEMU emulator on an x86_64 PC.")
         print("A frame copy that ends more than one 10 ms period after its tick misses the deadline.")
-        print(f"Pass rule: at least {MET_PERCENT} % on time in each phase. "
-              f"Saved control at priority 8: {CONTROL_MET} of {CONTROL_FRAMES} on time.")
+        print(f"Pass rule: at least {MET_PERCENT} % on time in the Retry and Drain phases.")
         print("| Phase | Frames | Deadlines met | Missed | On time | Active guests |")
         print("| --- | ---: | ---: | ---: | ---: | ---: |")
         retry = capture(name, sender, seconds, red)
@@ -273,6 +281,12 @@ def exercise(name, work, storescu, dictionary, seconds, red):
             print("PASS: the low priority control missed more deadlines than the limit allows")
             return
         require(within_limit(retry), "Capture missed more deadlines than the limit during retry")
+        loaded_high = capture(name, sender, PAIR_SECONDS, False, loaded=True)
+        print_result("Retry with load, priority 20", loaded_high)
+        loaded_low = capture(name, sender, PAIR_SECONDS, True)
+        print_result("Retry with load, priority 8", loaded_low)
+        require(all(state != "sent" for state, _ in status(name).values()),
+                "A job reached the closed archive")
 
     folder = work / "received"
     drain = capture(name, sender, seconds, False, (port, folder))
@@ -282,7 +296,11 @@ def exercise(name, work, storescu, dictionary, seconds, red):
     require(all(state == "sent" for state, _ in status(name).values()),
             "The queue did not drain")
     verify_archive(folder)
-    print(f"PASS: at least {MET_PERCENT} % of capture deadlines met in each phase, against {CONTROL_MET * 100 / CONTROL_FRAMES:.1f} % in the control. The archive stored 200 instances.")
+    def share(result):
+        return f"{result[0] - result[1]} of {result[0]} ({(result[0] - result[1]) * 100 / result[0]:.1f} %)"
+    print(f"Same run, same guest, same two load threads at priority 11: priority 20 met {share(loaded_high)}, "
+          f"priority 8 met {share(loaded_low)}. Measured, not part of the pass rule.")
+    print(f"PASS: at least {MET_PERCENT} % of capture deadlines met in each phase. The archive stored 200 instances.")
 
 
 def main():

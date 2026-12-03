@@ -79,13 +79,13 @@ static void start_load(pthread_t threads[HOG_THREADS], struct load *load) {
     check(pthread_attr_destroy(&attr), "Release load thread settings");
 }
 
-static void verify_sender(pid_t pid, int priority, int red) {
+static void verify_sender(pid_t pid, int priority, int red, int loaded) {
     /* The device service starts the sender as its only extra thread. */
     struct sched_param sender;
     const int policy = SchedGet(pid, 2, &sender);
     if (policy == -1) check(errno, "Read outbox sender scheduling");
     if ((red && (priority >= sender.sched_priority || HOG_PRIORITY <= priority)) ||
-        (!red && priority <= sender.sched_priority)) {
+        (!red && (priority <= sender.sched_priority || (loaded && HOG_PRIORITY >= priority)))) {
         check(EINVAL, "Capture and sender priorities are out of order");
     }
 }
@@ -104,14 +104,17 @@ static long number(const char *text, long maximum) {
 static void *(*volatile copy_frame)(void *, const void *, size_t) = memcpy;
 
 int main(int argc, char **argv) {
-    if (argc > 4 || (argc == 4 && strcmp(argv[3], "red") != 0)) {
-        check(EINVAL, "Usage: capture_loop [seconds [sender_pid [red]]]");
+    /* "red": low priority under the load threads. "loaded": normal priority
+       under the same load threads, so the two differ only in priority. */
+    if (argc > 4 || (argc == 4 && strcmp(argv[3], "red") != 0 && strcmp(argv[3], "loaded") != 0)) {
+        check(EINVAL, "Usage: capture_loop [seconds [sender_pid [red|loaded]]]");
     }
     const int seconds = argc >= 2 ? (int)number(argv[1], 3600) : 600;
     const int frames = seconds * 100;
-    const int red = argc == 4;
+    const int loaded = argc == 4;
+    const int red = loaded && strcmp(argv[3], "red") == 0;
     const int priority = red ? RED_PRIORITY : CAPTURE_PRIORITY;
-    if (argc >= 3) verify_sender((pid_t)number(argv[2], INT_MAX), priority, red);
+    if (argc >= 3) verify_sender((pid_t)number(argv[2], INT_MAX), priority, red, loaded);
 
     unsigned char *source = malloc(FRAME_BYTES);
     unsigned char *ring = malloc(RING_SLOTS * FRAME_BYTES);
@@ -135,7 +138,7 @@ int main(int argc, char **argv) {
     const int64_t first = now_ns() + 25 * PERIOD_NS;
     struct load load = {first, first + frames * PERIOD_NS};
     pthread_t threads[HOG_THREADS];
-    if (red) start_load(threads, &load);
+    if (loaded) start_load(threads, &load);
     struct deadlines stats = {0};
     for (int i = 0; i < frames; ++i) {
         const int64_t release = first + i * PERIOD_NS;
@@ -162,7 +165,7 @@ int main(int argc, char **argv) {
     }
 
     if (timer_delete(timer) == -1) check(errno, "Stop capture timer");
-    if (red) {
+    if (loaded) {
         for (int i = 0; i < HOG_THREADS; ++i) {
             check(pthread_join(threads[i], NULL), "Join load thread");
         }
