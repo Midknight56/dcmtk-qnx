@@ -47,7 +47,7 @@ run_row() {
       [[ $summary == 7 ]]
       ;;
     outbox)
-      grep '^T5 PASS:' "$log"
+      grep -m1 '^PASS: 1000 of 1000 objects through /dev/dicom/outbox' "$log"
       ;;
   esac
 }
@@ -93,6 +93,9 @@ else
 fi
 gate_case T6 "Operator session from worklist to storage" bash tests/target/base/run-scanstation.sh
 gate_case T7 "Build recipe works from clean checkout" bash tests/target/base/run-recipe.sh
+gate_case T8 "Capture keeps 100 frames a second while the outbox retries" bash tests/target/capture/run.sh --seconds 300 --guest "${GUEST_PREFIX:-dcmtk-gate}-t8-1"
+gate_case T9 "Stations get archive results as pulses, no polling" python3 -B tests/target/events/test.py
+gate_case T10 "Outbox starts at boot as qnxuser and refuses other users" python3 -B tests/target/boot/test.py
 mkdir -p evidence || exit 1
 t2_table="evidence/gate-t2-${gate_logs##*.}.md"
 print_t2 | tee "$t2_table"

@@ -21,6 +21,7 @@ check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
 check.MACHINE = sys.argv[2]
 check.BUILD = Path(sys.argv[3])
+check.DCMTK_ROOT = check.BUILD
 sys.argv = [sys.argv[1]]
 sys.stdout.reconfigure(line_buffering=True)
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
