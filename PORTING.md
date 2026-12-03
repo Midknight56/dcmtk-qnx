@@ -56,6 +56,18 @@ The [first echo](evidence/first-checks/11-C3-C4.md#c3-guest-echo) reported `E: E
 
 The [T3 test setup](cmake/test-cross.sh) gives DCMTK those paths as [environment variables](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/g/getenv.html). It sets `DCMDICTPATH` for the dictionaries and `DCMICONVPATH` for the folder containing `esdb` and `csmapper`. With the files on the guest, [C3](evidence/first-checks/11-C3-C4.md#c3-guest-echo) reports `Received Echo Response (Success)` and [C2](evidence/first-checks/11-C2.md#guest-tests) records that all six character conversion cases passed.
 
+## Completion pulses to the station
+
+A station first learned the result of a send by reading the status file again and again. The outbox now tells it. The station registers a pulse [a short message that never blocks the sender] with `MsgRegisterEvent` on its open device handle. The daemon calls `MsgDeliverEvent` after it saves each outcome, and the station waits in `MsgReceivePulse`. The [device protocol](product/outbox/resmgr/PROTOCOL.md#receive-completion-events) gives the steps. The [event test](evidence/tests-events.txt) records 20 images, 20 first outcomes, 5 retry outcomes and 0 status polls, and an early exit that released its registration.
+
+## Start at boot as a normal user
+
+The outbox starts from the image startup hook through [outbox-start.sh](product/outbox/boot/outbox-start.sh). It registers `/dev/dicom/outbox` as root, then switches to `qnxuser` and drops process abilities with `procmgr_ability` before it reads any queued image. The [boot notes](product/outbox/boot/README.md) give the install steps. The [boot test](evidence/tests-boot.txt) records the daemon running as `qnxuser`, one image sent after boot, and `user1` refused with `EACCES`.
+
+## Capture deadlines while the outbox retries
+
+The [capture loop](product/outbox/tests/capture/capture_loop.c) copies a 1 MiB frame every 10 ms. A timer pulse wakes it at priority 20 under `SCHED_FIFO`. The outbox sender runs below it. The test reads the sender priority with `SchedGet` and stops if the order is wrong. A control run puts the capture at priority 8 under two load threads at priority 11. The guest shares the PC's cores with other emulated guests, so a host pause shows as a late frame. The test passes when at least 99 % of frames meet their deadline in each phase. The [capture results](evidence/tests-capture.txt) and the [control results](evidence/tests-capture-before.txt) give the counts and the number of active guests.
+
 ## Test results
 
 These are the T2 counts from the guest. The four image modules in DCMTK 3.7.1 have no upstream test source files. The [image test plan](docs/wp/11-B.md#lane-lead-decision-2-dec-tests-for-the-image-modules) records the source check. The [image results](evidence/tests-t2-image.txt) record dimensions and pixel differences for our checks.
