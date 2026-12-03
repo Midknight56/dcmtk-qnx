@@ -220,7 +220,7 @@ def record_suggestion(work, station, worklist, status, services, previous):
             f"cd {station.REMOTE} && printf '%s\n' '#!/bin/sh' "
             f"'export DCMDICTPATH={station.REMOTE}/dicom.dic SCANSTATION_TAGGER_PORT={port}' "
             f"'exec ./scanstation capture {station.GUEST_HOST} {worklist} "
-            "SCANSTATION WORKLIST abdomen.bmp suggestion.dcm' > suggest && chmod +x suggest"
+            f"SCANSTATION WORKLIST abdomen.bmp {station.REMOTE}/suggestion.dcm' > suggest && chmod +x suggest"
         )
         duration = sum(CLIPS["05-suggestion"][1])
         with terminal(work, station, "suggestion.cast") as (shell, start):
