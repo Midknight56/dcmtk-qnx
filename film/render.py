@@ -27,7 +27,7 @@ TITLES = {
     "03-archive": "Receive the confirmed image",
     "04-recovery": "Send after the archive returns",
     "05-suggestion": "Correct the picture suggestion",
-    "06-gate": "Eleven checks passed",
+    "06-gate": "Every check passed",
 }
 
 
@@ -54,16 +54,17 @@ def base(stem):
 
 def gate_card(image, rows):
     draw = ImageDraw.Draw(image)
-    text(draw, 100, 167, "Fresh clone  /  2 December 2026", font("Sans", 28), MUTED)
+    text(draw, 100, 167, "Fresh clone  /  3 December 2026", font("Sans", 28), MUTED)
     columns = (100, 335, 1040, 1680)
     for x, label in zip(columns, ("ROW", "CHECK", "EVIDENCE", "RESULT")):
         text(draw, x, 236, label, font("Sans-Bold", 25), MUTED)
-    face = font("Sans", 29)
+    face = font("Sans", 26)
+    step = min(54, (930 - 286) // max(len(rows), 1))
     for index, row in enumerate(rows):
-        y = 286 + index * 54
-        draw.rectangle((90, y, 1820, y + 48), fill=PANEL if index % 2 == 0 else BG)
+        y = 286 + index * step
+        draw.rectangle((90, y, 1820, y + step - 6), fill=PANEL if index % 2 == 0 else BG)
         for x, value in zip(columns, row):
-            text(draw, x, y + 5, value, face, GREEN if value == "PASS" else WHITE)
+            text(draw, x, y + 4, value, face, GREEN if value == "PASS" else WHITE)
 
 
 def terminal_frames(path, start, count, size, compact):

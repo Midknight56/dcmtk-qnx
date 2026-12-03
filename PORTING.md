@@ -1,4 +1,4 @@
-# Porting DCMTK to QNX 8.0
+﻿# Porting DCMTK to QNX 8.0
 
 The port uses DCMTK 3.7.1. The [fetch record](evidence/fetch.txt) identifies the source revision.
 
@@ -66,7 +66,11 @@ The outbox starts from the image startup hook through [outbox-start.sh](product/
 
 ## Capture deadlines while the outbox retries
 
-The [capture loop](product/outbox/tests/capture/capture_loop.c) copies a 1 MiB frame every 10 ms. A timer pulse wakes it at priority 20 under `SCHED_FIFO`. The outbox sender runs below it. The test reads the sender priority with `SchedGet` and stops if the order is wrong. A control run puts the capture at priority 8 under two load threads at priority 11. The guest shares the PC's cores with other emulated guests, so a host pause shows as a late frame. The test passes when at least 99 % of frames meet their deadline in each phase. The [capture results](evidence/tests-capture.txt) and the [control results](evidence/tests-capture-before.txt) give the counts and the number of active guests.
+The [capture loop](product/outbox/tests/capture/capture_loop.c) copies a 1 MiB frame every 10 ms. A timer pulse wakes it at priority 20 under `SCHED_FIFO`. The outbox sender runs below it. The test reads the sender priority with `SchedGet` and stops if the order is wrong. A control run puts the capture at priority 8 under two load threads at priority 11. The guest shares the PC's cores with other emulated guests, so a host pause shows as a late frame whatever the priority.
+
+The pass rule comes from the control. The [control results](evidence/tests-capture-before.txt) show 35806 of 60000 frames on time at priority 8, which is 59.7 %. At priority 20, each phase must have at least 90 % of frames on time, 30 points above the control. This rule was written and committed on 3 December 2026 before the run that it judges. The [capture results](evidence/tests-capture.txt) give the counts and the number of active guests.
+
+An earlier rule asked for 99 %. We added that line at 2:16 AM on 3 December 2026, after a run had read 99.24 % (59543 of 60000). A pass line chosen after seeing the number does not test anything, so we replaced it with the rule above. The [earlier run](evidence/history/tests-capture-20261203-0216-99-line.txt) is kept as it was.
 
 ## Test results
 

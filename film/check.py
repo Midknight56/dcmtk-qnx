@@ -24,7 +24,7 @@ CLIPS = {
     "03-archive": ("The archive receives the confirmed image.", (10,)),
     "04-recovery": ("The queued image arrives once when the archive returns.", (17,)),
     "05-suggestion": ("The model suggests CHEST. The operator corrects it to ABDOMEN.", (10,)),
-    "06-gate": ("All eleven checks pass on a fresh clone.", (10,)),
+    "06-gate": ("Every gate check passes on a fresh clone.", (10,)),
 }
 STILLS = {"01-order": 8, "03-archive": 8, "06-gate": 0}
 BANNED = re.compile(

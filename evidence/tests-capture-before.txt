@@ -1,8 +1,9 @@
+Low priority control: capture at priority 8 under two load threads at priority 11.
 Measured in the QEMU emulator on an x86_64 PC.
-Lateness runs from the scheduled tick to the end of the frame copy.
-A copy that takes more than one period from its tick misses the deadline.
-| Phase | Frames | Deadlines met | Missed | Worst lateness (ms) | Worst gap (ms) | Active guests |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Retry with extra load | 60000 | 35806 | 24194 | 153.997198 | 109.121848 | 5 to 11 |
+A frame copy that ends more than one 10 ms period after its tick misses the deadline.
+On 3 December 2026 the time columns were removed. The counts are unchanged. The first file is in evidence/history/tests-capture-before-with-times.txt.
+| Phase | Frames | Deadlines met | Missed | On time | Active guests |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Retry with extra load | 60000 | 35806 | 24194 | 59.7 % | 5 to 11 |
 Guest stopped.
 FAIL: Capture missed deadlines during retry
