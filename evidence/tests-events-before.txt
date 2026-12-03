@@ -1,0 +1,4 @@
+tests/target/events/jobs.cpp:1:10: fatal error: ../../../product/outbox/resmgr/completions.h: No such file or directory
+    1 | #include "../../../product/outbox/resmgr/completions.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.

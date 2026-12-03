@@ -4,6 +4,8 @@
 #include "dcmtk/dcmdata/dcitem.h"
 
 #include "../disk_outbox.h"
+#include "completions.h"
+#include "events.h"
 #include "protocol.h"
 
 #include <fcntl.h>
@@ -13,6 +15,7 @@
 #include <spawn.h>
 #include <sys/iofunc.h>
 #include <sys/dispatch.h>
+#include <sys/procmgr.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -24,6 +27,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <mutex>
 #include <new>
 #include <stdexcept>
@@ -181,6 +185,11 @@ bool store(const Config& config, const dicom::Job& job) {
     return result == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
 }
 
+struct CompletionEndpoint {
+    rcvid_t receive_id;
+    struct sigevent event;
+};
+
 class Service {
 public:
     explicit Service(Config config)
@@ -195,16 +204,37 @@ public:
         queue_->recover();
     }
 
-    void enqueue(std::string_view record) {
+    void enqueue(std::string_view record, int number) {
         auto submission = dicom::device::parse_submission(record);
         StagedObject stage(config_.queue);
         submission.file_path = stage.copy(submission.file_path, submission.id);
         const std::lock_guard<std::mutex> lock(mutex_);
-        queue_->enqueue(submission);
+        const bool bound = number != 0 && completions_.bind(number, submission.id);
+        try {
+            if (queue_->enqueue(submission).state == dicom::State::sent) {
+                notify(submission.id, true);
+            }
+        } catch (...) {
+            if (bound) completions_.rollback(number);
+            throw;
+        }
+    }
+
+    int subscribe(CompletionEndpoint endpoint) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        const int number = completions_.subscribe(endpoint);
+        log_subscriptions();
+        return number;
+    }
+
+    void unsubscribe(int number) {
+        const std::lock_guard<std::mutex> lock(mutex_);
+        if (completions_.remove(number)) log_subscriptions();
     }
 
     std::string status() {
         const std::lock_guard<std::mutex> lock(mutex_);
+        std::fputs("Outbox status snapshot\n", stderr);
         return dicom::device::read_status(config_.queue);
     }
 
@@ -237,6 +267,7 @@ public:
                     const std::lock_guard<std::mutex> lock(mutex_);
                     if (accepted) queue_->mark_sent(job->id, "C-STORE accepted by " + config_.archive);
                     else queue_->mark_failed(job->id, now() + 10);
+                    notify(job->id, accepted);
                 }
             } catch (const std::exception& error) {
                 std::fprintf(stderr, "Outbox sender stopped, %s\n", error.what());
@@ -246,32 +277,56 @@ public:
     }
 
 private:
+    void log_subscriptions() const {
+        std::fprintf(stderr, "Completion registrations %zu\n", completions_.size());
+    }
+
+    void notify(std::string_view id, bool sent) {
+        const auto count = completions_.size();
+        completions_.complete(id, sent, [](CompletionEndpoint endpoint, int value) {
+            endpoint.event.sigev_value.sival_int = value;
+            if (MsgDeliverEvent(endpoint.receive_id, &endpoint.event) == 0) return true;
+            std::fprintf(stderr, "Could not deliver completion event, error %d\n", errno);
+            return false;
+        });
+        if (completions_.size() != count) log_subscriptions();
+    }
+
     Config config_;
     std::unique_ptr<dicom::Outbox> queue_;
     File lease_;
     std::mutex mutex_;
+    dicom::device::CompletionJobs<CompletionEndpoint> completions_;
 };
 
 struct OpenFile : iofunc_ocb_t {
     std::optional<std::string> status;
+    int completion_number = 0;
 };
 
 Service* service;
-uid_t capture_uid;
+gid_t capture_gid;
 
 iofunc_ocb_t* allocate_open(resmgr_context_t*, iofunc_attr_t*) {
     return new (std::nothrow) OpenFile{};
 }
 
 void free_open(iofunc_ocb_t* file) {
-    delete static_cast<OpenFile*>(file);
+    auto* open = static_cast<OpenFile*>(file);
+    if (open->completion_number != 0) service->unsubscribe(open->completion_number);
+    delete open;
 }
 
 int check_writer(resmgr_context_t* context, int flags) {
-    struct _client_info client{};
-    const int status = iofunc_client_info(context, flags, &client);
+    struct _client_info* client = nullptr;
+    const int status = iofunc_client_info_ext(context, flags & O_REALIDS, &client, _NTO_CLIENTINFO_GETGROUPS);
     if (status != EOK) return status;
-    return client.cred.euid == capture_uid ? EOK : EACCES;
+    const auto& cred = client->cred;
+    const auto* groups = cred.grouplist;
+    const auto* end = groups + cred.ngroups;
+    const bool allowed = cred.egid == capture_gid || std::find(groups, end, capture_gid) != end;
+    iofunc_client_info_ext_free(&client);
+    return allowed ? EOK : EACCES;
 }
 
 int open_device(resmgr_context_t* context, io_open_t* message, iofunc_attr_t* attr, void* extra) {
@@ -323,7 +378,7 @@ int write_device(resmgr_context_t* context, io_write_t* message, iofunc_ocb_t* c
         const auto copied = resmgr_msgget(context, record.data(), record.size(), sizeof(message->i));
         if (copied == -1) return errno;
         if (static_cast<std::size_t>(copied) != record.size()) return EINVAL;
-        service->enqueue(record);
+        service->enqueue(record, static_cast<OpenFile*>(control)->completion_number);
     } catch (const std::system_error& error) {
         return error.code().value();
     } catch (const std::bad_alloc&) {
@@ -335,23 +390,65 @@ int write_device(resmgr_context_t* context, io_write_t* message, iofunc_ocb_t* c
     return _RESMGR_NPARTS(0);
 }
 
+int control_device(resmgr_context_t* context, io_devctl_t* message, iofunc_ocb_t* control) {
+    if (message->i.dcmd != dicom::device::register_completion) {
+        return iofunc_devctl_default(context, message, control);
+    }
+    if (!(control->ioflag & _IO_FLAG_WR)) return EBADF;
+    const int writer = check_writer(context, control->ioflag);
+    if (writer != EOK) return writer;
+    auto& file = *static_cast<OpenFile*>(control);
+    if (file.completion_number != 0) return EALREADY;
+
+    dicom::device::CompletionRequest request{};
+    if (message->i.nbytes != sizeof(request)) return EINVAL;
+    const auto size = resmgr_msgget(context, &request, sizeof(request), sizeof(message->i));
+    if (size == -1) return errno;
+    if (static_cast<std::size_t>(size) != sizeof(request) || request.number != 0) return EINVAL;
+    constexpr int flags = SIGEV_FLAG_HANDLE | SIGEV_FLAG_UPDATEABLE;
+    if ((request.event.sigev_notify & flags) != flags || SIGEV_GET_TYPE(&request.event) != SIGEV_PULSE) {
+        return EINVAL;
+    }
+    if (MsgVerifyEvent(context->rcvid, &request.event) == -1) return errno;
+
+    try {
+        request.number = service->subscribe({context->rcvid, request.event});
+    } catch (const std::system_error& error) {
+        return error.code().value();
+    } catch (const std::bad_alloc&) {
+        return ENOMEM;
+    }
+    file.completion_number = request.number;
+    message->o = {};
+    message->o.nbytes = sizeof(request);
+    std::memcpy(_DEVCTL_DATA(message->o), &request, sizeof(request));
+    return _RESMGR_PTR(context, &message->o, sizeof(message->o) + sizeof(request));
+}
+
 int seek_device(resmgr_context_t*, io_lseek_t*, iofunc_ocb_t*) {
     return ESPIPE;
 }
 
 void drop_privileges(uid_t uid, gid_t gid) {
-    if (geteuid() == uid) return;
-    if (geteuid() != 0) fail(EPERM, "start outbox as the capture user or administrator");
-    if (setgroups(0, nullptr) == -1 || setgid(gid) == -1 || setuid(uid) == -1) {
-        fail(errno, "switch to capture user");
+    if (geteuid() != uid) {
+        if (geteuid() != 0) fail(EPERM, "start outbox as the capture user or administrator");
+        if (setgroups(0, nullptr) == -1 || setgid(gid) == -1 || setuid(uid) == -1) {
+            fail(errno, "switch to capture user");
+        }
     }
+    constexpr unsigned keep = PROCMGR_ADN_NONROOT | PROCMGR_AOP_ALLOW | PROCMGR_AOP_LOCK;
+    constexpr unsigned deny = PROCMGR_ADN_ROOT | PROCMGR_ADN_NONROOT | PROCMGR_AOP_DENY | PROCMGR_AOP_LOCK;
+    const int error = procmgr_ability(0, keep | PROCMGR_AID_SPAWN, keep | PROCMGR_AID_PROT_EXEC,
+                                     deny | PROCMGR_AID_EOL);
+    if (error != EOK) fail(error, "limit outbox abilities");
 }
 
 void serve(Config config) {
     const passwd* account = getpwnam(capture_user);
     if (!account || account->pw_uid == 0) fail(EINVAL, "missing capture user qnxuser");
-    capture_uid = account->pw_uid;
-    const gid_t capture_gid = account->pw_gid;
+    const uid_t capture_uid = account->pw_uid;
+    capture_gid = account->pw_gid;
+    if (capture_gid == 0) fail(EINVAL, "capture user needs a separate group");
     umask(0077);
 
     dispatch_t* dispatch = dispatch_create();
@@ -363,8 +460,8 @@ void serve(Config config) {
     iofunc_mount_t mount{};
     mount.funcs = &callbacks;
     iofunc_attr_t attr;
-    iofunc_attr_init(&attr, S_IFCHR | 0644, nullptr, nullptr);
-    attr.uid = capture_uid;
+    iofunc_attr_init(&attr, S_IFCHR | 0664, nullptr, nullptr);
+    attr.uid = 0;
     attr.gid = capture_gid;
     attr.mount = &mount;
     resmgr_connect_funcs_t connects;
@@ -373,6 +470,7 @@ void serve(Config config) {
     connects.open = open_device;
     operations.read = read_device;
     operations.write = write_device;
+    operations.devctl = control_device;
     operations.lseek = seek_device;
     if (resmgr_attach(dispatch, &limits, device_path, _FTYPE_ANY, 0, &connects, &operations, &attr) == -1) {
         fail(errno, "register outbox device");
