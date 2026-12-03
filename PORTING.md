@@ -4,7 +4,7 @@ The port uses DCMTK 3.7.1. The [fetch record](evidence/fetch.txt) identifies the
 
 ## Optional signal restart flag
 
-The package build reported `error: 'SA_RESTART' was not declared in this scope; did you mean 'ERESTART'?` in `storescp.cc:1041`. This is in the worker log `t7-fork-before.log:1668`. The [review note](docs/wp/11-I.md#lane-lead-review-3-2-dec-the-sa_restart-patch-is-yours) records that `signal.h:163` leaves the flag commented out. QNX 8.0 documents `SA_NOCLDSTOP` among its [signal handler flags](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigaction_struct.html).
+The package build reported `error: 'SA_RESTART' was not declared in this scope; did you mean 'ERESTART'?` in `storescp.cc:1041`. This is in the worker log `t7-fork-before.log:1668`. In the QNX 8.0 kit, `signal.h:163` leaves the flag commented out. QNX 8.0 documents `SA_NOCLDSTOP` among its [signal handler flags](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sigaction_struct.html).
 
 The [signal flag patch](patches/dcmnet-guard-sa-restart.patch) keeps `SA_NOCLDSTOP` and adds `SA_RESTART` only when the header defines it. The [package test](build-files/ports/dcmtk/test-t7.sh) sends three echo requests to `storescp --fork`. It checks for an echo response and a child process exit before the next request. The worker log `t7-fork-after.log:5261` ends the three requests with `T7: fork echo 3 succeeded and child 1134622 exited`. The patch and test are on `piece/recipe`.
 
@@ -70,7 +70,7 @@ The [capture loop](product/outbox/tests/capture/capture_loop.c) copies a 1 MiB f
 
 ## Test results
 
-These are the T2 counts from the guest. The four image modules in DCMTK 3.7.1 have no upstream test source files. The [image test plan](docs/wp/11-B.md#lane-lead-decision-2-dec-tests-for-the-image-modules) records the source check. The [image results](evidence/tests-t2-image.txt) record dimensions and pixel differences for our checks.
+These are the T2 counts from the guest. The four image modules in DCMTK 3.7.1 have no upstream test source files. Their `tests` folders hold 0 source files. The [image results](evidence/tests-t2-image.txt) record dimensions and pixel differences for our checks.
 
 | Module | Upstream tests run on QNX | Passed | Evidence |
 | --- | ---: | ---: | --- |

@@ -19,7 +19,6 @@ Fetch DCMTK at tag `DCMTK-3.7.1`. The fetch script checks the commit and applies
 | `product/outbox/` | Disk format and the queue device interface |
 | `product/scanstation/` | The operator's terminal tool on the QNX device: worklist, confirmation, image creation and queue handoff |
 | `tests/host/`, `tests/target/`, `evidence/` | Tests and results |
-| `docs/wp/` | Work assignments |
 | `product/tagger/` | Optional body part suggestion on the host |
 | `product/viewer-page/`, `data/` | Hospital viewer page and the made up test pictures and orders |
 | `build-files/ports/dcmtk/`, `codelab/` | Build recipe for the QNX ports collection and the hands on guide |
