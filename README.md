@@ -47,7 +47,7 @@ bash scripts/gate.sh
 
 ## Honest limits
 
-The QNX runtime tests ran only in QEMU on an x86_64 host. All reported times are elapsed test times from the virtual machine setup. The Arm package was built and inspected. The gate uses made up images and fixed suggestion replies. It leaves physical devices, clinical use, model accuracy and real time deadlines untested.
+The QNX runtime tests ran only in QEMU on an x86_64 host. All reported times are elapsed test times from the virtual machine setup. The Arm package was built and inspected. The gate uses made up images and fixed suggestion replies. Capture deadlines are measured only for the entry's own capture loop in QEMU, in gate row T8, against a low priority control. Physical devices, clinical use and model accuracy are untested.
 
 ## Licence
 
