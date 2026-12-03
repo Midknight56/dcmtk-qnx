@@ -6,11 +6,10 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "events"))
-from harness import (DEVICE, REMOTE, ROOT, archive_ids, capture_command, capture_results,
+from harness import (DEVICE, MACHINE, REMOTE, ROOT, archive_ids, capture_command, capture_results,
                      guest, install, main, require, scene, start_guest, stop_guest)
 
 
-MACHINE = "dcmtk-g2"
 HOME = "/data/outbox-boot"
 STARTUP = "/system/etc/startup/post_startup.sh"
 SCRIPT = ROOT / "product/outbox/boot/outbox-start.sh"
@@ -40,8 +39,14 @@ def exercise(ports):
             "The queue directory does not have the expected owner and mode")
     require(re.search(r"^crw-rw-r--\s+\d+\s+root\s+qnxuser\s+.* /dev/dicom/outbox$", result, re.MULTILINE),
             "The device does not have the expected owner, group and mode")
-    guest(MACHINE, f"kill -0 {ready[1]}", capture_output=True)
-    require(guest(MACHINE, "id -un", capture_output=True).stdout.strip() == "qnxuser", "Expected the station account")
+    account = guest(MACHINE, "id -un && id -u && id -g", capture_output=True).stdout.split()
+    require(len(account) == 3 and account[0] == "qnxuser", "Expected the station account")
+    credentials = guest(MACHINE, f"pidin -p {ready[1]} -F %U:%V:%W:%X:%Y:%Z",
+                        root=True, capture_output=True).stdout.splitlines()
+    expected = account[1:] * 3
+    require(len(credentials) == 2 and re.split(r"\s*:\s*", credentials[1].strip()) == expected,
+            "The outbox did not drop its real, effective and saved IDs to qnxuser")
+    print("PASS the outbox runs as qnxuser after boot")
     captured = guest(MACHINE, capture_command(worklist, 0), capture_output=True)
     uid = capture_results(captured.stdout, ["sent"])
     require(archive_ids(http) == [uid], "The archive does not hold the station image")

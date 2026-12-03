@@ -2,7 +2,7 @@
 
 Install `outbox-start.sh`, `dicom-outboxd`, `storescu` and `dicom.dic` in a folder on the image's `qnx6` data volume [the disk that holds persistent files]. Use a folder owned by root, with mode `0755`. Keep its files owned by root. Make `dicom-outboxd` and `storescu` executable. Keep disk sync enabled on the volume.
 
-For the QNX Quick Start Image, add this line to `local/snippets/post_start.custom` in the image project. It becomes part of `/system/etc/startup/post_startup.sh`. That hook runs after the data volume is mounted and networking is started. For another image, call the same script at that point in its startup.
+For the QNX Quick Start Image, add this line to `local/snippets/post_start.custom` in the image project. It becomes part of `/system/etc/startup/post_startup.sh`, which runs after the data volume is mounted. Transfers need a network route to the archive. The outbox holds jobs until it can reach the archive. For another image, call the same script after mounting the data volume.
 
 ```sh
 /bin/sh /data/dicom-outbox/outbox-start.sh /data/dicom-outbox --plain 10.0.2.2 4242 ARCHIVE

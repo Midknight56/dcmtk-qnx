@@ -10,14 +10,14 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 
 ROOT = Path(__file__).resolve().parents[3]
 BUILD = Path.home() / "build/dcmtk-qnx/11-W-qnx-events"
 APPROVAL = Path("/mnt/d/Projects/qnx-entries/_data/lane5-machines-ok")
-# Read the repository script through Bash so Windows line endings are accepted.
-QVM = ("bash", "-c", r'''exec bash -c "$(sed 's/\r$//' "$1")" "$1" "${@:2}"''',
-       "guest", ROOT / "tools/qvm")
+QVM = ("bash", ROOT / "tools/qvm")
+MACHINE = "dcmtk-g3"
 REMOTE = "/data/station-events"
 DEVICE = "/dev/dicom/outbox"
 sys.dont_write_bytecode = True
@@ -33,31 +33,38 @@ def guest(machine, command, root=False, **options):
     return run(*QVM, "sudo" if root else "ssh", machine, command, **options)
 
 
-def machine_state(machine):
+def machine_states():
     rows = run(*QVM, "list", capture_output=True).stdout.splitlines()[1:]
-    return next((row.split()[1] for row in rows if row.split()[0] == machine), None)
+    return dict(row.split()[:2] for row in rows)
 
 
 def stop_guest(machine):
     run(*QVM, "down", machine, capture_output=True)
-    require(machine_state(machine) != "active", "The test guest is still active")
+    require(machine_states().get(machine) != "active", "The test guest is still active")
 
 
 def start_guest(machine, keep=False):
+    while True:
+        states = machine_states()
+        require(states.get(machine) != "active", "The test guest name is already in use")
+        active = sum(state == "active" and name.startswith(("dcmtk-", "iec-"))
+                     for name, state in states.items())
+        if active < 2:
+            break
+        print("Waiting for a guest slot", flush=True)
+        time.sleep(10)
     require(APPROVAL.is_file(), f"Guest approval is absent at {APPROVAL}")
-    require(machine_state(machine) != "active", "The test guest name is already in use")
     args = ["--keep"] if keep else []
-    env = dict(os.environ, QVM_MAX="3")
     try:
         result = run(*QVM, "up", machine, "--mem", "2G", "--cpus", "2", *args,
-                     check=False, capture_output=True, timeout=420, env=env)
+                     check=False, capture_output=True, timeout=420)
     except subprocess.TimeoutExpired:
-        if machine_state(machine) == "active":
+        if machine_states().get(machine) == "active":
             stop_guest(machine)
         raise
     if result.returncode == 0:
         return
-    if "already up" not in result.stderr and machine_state(machine) == "active":
+    if "already up" not in result.stderr and machine_states().get(machine) == "active":
         stop_guest(machine)
     detail = result.stderr.splitlines()[-1] if result.stderr else "no error text"
     raise RuntimeError(f"Could not start the test guest, exit {result.returncode}, {detail}")

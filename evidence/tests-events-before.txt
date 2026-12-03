@@ -2,3 +2,8 @@ tests/target/events/jobs.cpp:1:10: fatal error: ../../../product/outbox/resmgr/c
     1 | #include "../../../product/outbox/resmgr/completions.h"
       |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 compilation terminated.
+
+The guest test timed out waiting for the outbox launch command to return.
+Launch control with the same remote command structure.
+Compound launch exit: 124
+Simple launch exit: 0

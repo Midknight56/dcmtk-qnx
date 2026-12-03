@@ -1,3 +1,9 @@
 PASS completion numbers, retry, replay protection and close cleanup
 Built outbox, station and two guest test clients
-Guest run pending. The guest approval file was absent.
+
+Guest test in the QEMU emulator on an x86_64 PC.
+PASS early exit released its registration and the outbox stayed up
+PASS 15 stations received sent on the first attempt
+PASS 5 stations received failed and then sent on retry
+PASS 20 images, 20 first outcomes, 5 retry outcomes, 0 status polls
+Test guest is down

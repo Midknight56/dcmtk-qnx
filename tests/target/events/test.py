@@ -4,12 +4,9 @@ import os
 import re
 import subprocess
 
-from harness import (DEVICE, QVM, REMOTE, archive_ids, capture_command, capture_results,
+from harness import (DEVICE, MACHINE, QVM, REMOTE, archive_ids, capture_command, capture_results,
                      guest, install, main, require, scene, start_guest, stop, stop_guest,
                      wait_for)
-
-
-MACHINE = "dcmtk-g1"
 
 
 def exercise(work, ports, services):
@@ -18,7 +15,7 @@ def exercise(work, ports, services):
     def daemon_log():
         return guest(MACHINE, f"cat {REMOTE}/outbox.log", capture_output=True).stdout
 
-    guest(MACHINE, f"cd {REMOTE} && DCMDICTPATH={REMOTE}/dicom.dic ./dicom-outboxd "
+    guest(MACHINE, f"cd {REMOTE} || exit 1; DCMDICTPATH={REMOTE}/dicom.dic ./dicom-outboxd "
           f"--queue {REMOTE}/queue --storescu {REMOTE}/storescu --plain 10.0.2.2 {dicom} ARCHIVE "
           "</dev/null >outbox.log 2>&1 &", root=True)
     guest(MACHINE, f"waitfor {DEVICE} 15", capture_output=True)
