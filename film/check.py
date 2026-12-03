@@ -184,7 +184,7 @@ def inspect_frames(output, durations, work):
         "03-archive": ("No images stored yet.", "Newest stored image", "PHANTOM002", "Refresh"),
         "04-recovery": ("failed", "sent", "Newest stored image"),
         "05-suggestion": ("CHEST", "ABDOMEN"),
-        "06-gate": ("1,000 unique images",),
+        "06-gate": ("1,000 of 1,000 objects", "99.9 % on time", "0 status polls", "Other users refused"),
     }
     caption_cache = {}
     checked = reads = 0
