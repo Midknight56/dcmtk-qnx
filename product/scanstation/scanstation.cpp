@@ -1,6 +1,7 @@
 #include "dcmtk/config/osconfig.h"
 
 #include "scanstation.h"
+#include "../outbox/resmgr/events.h"
 #include "../tagger/proposal.h"
 
 #include "dcmtk/dcmdata/dcdeftag.h"
@@ -17,6 +18,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <charconv>
+#include <cstdint>
 #include <cstdlib>
 #include <fcntl.h>
 #include <iostream>
@@ -69,11 +71,80 @@ std::string json_string(std::string_view value) {
     return quoted + '"';
 }
 
-void submit(const Submission& object) {
+class CompletionChannel {
+public:
+    CompletionChannel() : channel_(ChannelCreate(_NTO_CHF_PRIVATE)) {
+        if (channel_ == -1) throw io_error("Create completion channel");
+        connection_ = ConnectAttach(0, 0, channel_, _NTO_SIDE_CHANNEL, _NTO_COF_CLOEXEC);
+        if (connection_ == -1) {
+            const auto error = io_error("Connect completion channel");
+            ChannelDestroy(channel_);
+            throw error;
+        }
+    }
+
+    ~CompletionChannel() {
+        if (registered_) MsgUnregisterEvent(&event_);
+        ConnectDetach(connection_);
+        ChannelDestroy(channel_);
+    }
+
+    CompletionChannel(const CompletionChannel&) = delete;
+    CompletionChannel& operator=(const CompletionChannel&) = delete;
+
+    int subscribe(int device_fd) {
+        SIGEV_PULSE_INIT(&event_, connection_, SIGEV_PULSE_PRIO_INHERIT, device::completion_code, 0);
+        event_.sigev_notify |= SIGEV_FLAG_SIVAL_INT;
+        SIGEV_MAKE_UPDATEABLE(&event_);
+        if (MsgRegisterEvent(&event_, device_fd) == -1) throw io_error("Register completion event");
+        registered_ = true;
+        device::CompletionRequest request{event_, 0};
+        const int error = devctl(device_fd, device::register_completion, &request, sizeof(request), nullptr);
+        if (error != EOK) throw std::system_error(error, std::generic_category(), "Subscribe to completion events");
+        if (request.number <= 0) throw std::runtime_error("Outbox returned an invalid completion number");
+        return request.number;
+    }
+
+    void wait(int number, const std::string& id, bool wait_for_retry) const {
+        struct timespec clock{};
+        if (clock_gettime(CLOCK_MONOTONIC, &clock) == -1) throw io_error("Read completion clock");
+        const auto seconds = wait_for_retry ? 90 : 30;
+        const std::uint64_t deadline = (static_cast<std::uint64_t>(clock.tv_sec) + seconds) * 1'000'000'000 +
+                                       clock.tv_nsec;
+        bool failed = false;
+        for (;;) {
+            if (TimerTimeout(CLOCK_MONOTONIC, TIMER_ABSTIME | _NTO_TIMEOUT_RECEIVE,
+                             nullptr, &deadline, nullptr) == -1) throw io_error("Set completion wait");
+            struct _pulse pulse{};
+            if (MsgReceivePulse(channel_, &pulse, sizeof(pulse), nullptr) == -1) {
+                if (errno == EINTR) continue;
+                if (errno != ETIMEDOUT) throw io_error("Receive outbox completion");
+                std::cout << (failed ? "Retry pending " : "Pending ") << id << std::endl;
+                return;
+            }
+            if (pulse.code != device::completion_code) continue;
+            const int value = pulse.value.sival_int;
+            if (value != number && value != -number) continue;
+            failed = value < 0;
+            std::cout << id << (failed ? " failed" : " sent") << std::endl;
+            if (!failed || !wait_for_retry) return;
+        }
+    }
+
+private:
+    int channel_;
+    int connection_;
+    struct sigevent event_{};
+    bool registered_ = false;
+};
+
+void submit(const Submission& object, bool wait_for_retry) {
     const std::string record = "{\"id\":" + json_string(object.id) +
         ",\"file_path\":" + json_string(object.file_path) +
         ",\"tag_text\":" + json_string(object.tag_text) + "}\n";
-    DeviceFile device(O_WRONLY);
+    CompletionChannel completions;
+    const DeviceFile device(O_WRONLY | O_CLOEXEC);
+    const int number = completions.subscribe(device.fd);
     ssize_t written;
     do {
         written = write(device.fd, record.data(), record.size());
@@ -82,6 +153,8 @@ void submit(const Submission& object) {
     if (static_cast<std::size_t>(written) != record.size()) {
         throw std::runtime_error("Outbox did not accept the whole record");
     }
+    std::cout << "Submitted " << object.id << std::endl;
+    completions.wait(number, object.id, wait_for_retry);
 }
 
 void print_status() {
@@ -308,7 +381,7 @@ std::optional<std::size_t> select_order(const std::vector<WorkOrder>& orders) {
     }
 }
 
-void run_capture(ScanStation& station, const char* station_ae, const char* picture) {
+void run_capture(ScanStation& station, const char* station_ae, const char* picture, bool wait_for_retry) {
     const auto orders = station.query_worklist(station_ae);
     if (orders.empty()) {
         std::cout << "No orders\n";
@@ -323,8 +396,7 @@ void run_capture(ScanStation& station, const char* station_ae, const char* pictu
         const auto confirmed = station.confirm_tags(order, {order.patient_name, order.procedure_description, body_part});
         if (confirmed) {
             const auto object = station.wrap(order, picture, *confirmed);
-            submit(object);
-            std::cout << "Submitted " << object.id << '\n';
+            submit(object, wait_for_retry);
             return;
         }
     }
@@ -339,14 +411,15 @@ int main(int argc, char** argv) {
             dicom::print_status();
             return 0;
         }
-        if (argc == 8 && std::string_view(argv[1]) == "capture") {
+        const bool wait_for_retry = argc == 9 && std::string_view(argv[8]) == "--wait-for-retry";
+        if ((argc == 8 || wait_for_retry) && std::string_view(argv[1]) == "capture") {
             const auto port = dicom::parse_number(argv[3]);
             if (port == 0 || port > 65535) throw std::invalid_argument("Invalid worklist port");
             dicom::CaptureStation station(argv[2], static_cast<unsigned short>(port), argv[5], argv[7]);
-            dicom::run_capture(station, argv[4], argv[6]);
+            dicom::run_capture(station, argv[4], argv[6], wait_for_retry);
             return 0;
         }
-        std::cerr << "Usage: scanstation capture HOST PORT STATION_AE WORKLIST_AE PICTURE OUTPUT\n"
+        std::cerr << "Usage: scanstation capture HOST PORT STATION_AE WORKLIST_AE PICTURE OUTPUT [--wait-for-retry]\n"
                      "       scanstation status\n";
         return 2;
     } catch (const std::exception& error) {

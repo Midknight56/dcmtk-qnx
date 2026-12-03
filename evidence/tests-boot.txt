@@ -1,0 +1,8 @@
+PASS private queue, daemon arguments, device wait and failed start cleanup
+Built outbox, station and two guest test clients
+
+Guest test in the QEMU emulator on an x86_64 PC.
+PASS the outbox runs as qnxuser after boot
+PASS boot started the outbox and qnxuser sent one image
+PASS user1 was refused with EACCES
+Test guest is down

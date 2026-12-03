@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/mnt/d/Projects/qnx-entries/_wt/dcmtk-qnx-11-W-qnx-events/tests/target/boot/host.py", line 91, in <module>
+    run()
+  File "/mnt/d/Projects/qnx-entries/_wt/dcmtk-qnx-11-W-qnx-events/tests/target/boot/host.py", line 55, in run
+    assert denied.returncode != 0 and "root" in denied.stderr, denied.stderr.strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: sh: 0: cannot open /mnt/d/Projects/qnx-entries/_wt/dcmtk-qnx-11-W-qnx-events/product/outbox/boot/outbox-start.sh: No such file
