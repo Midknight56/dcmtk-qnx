@@ -77,12 +77,16 @@ print_modules() {
     }' "$log"
 }
 
-# Repeat the last PASS line at the end so the table shows the result, not a cleanup line.
+# Save the whole output in the gate logs and repeat the last PASS line at the end,
+# so the table shows the result, not a cleanup line.
 last_pass() {
-  local out rc
+  local out rc log="$gate_logs/$1.txt"
+  shift
   out=$("$@" 2>&1); rc=$?
+  printf '%s
+' "$out" >"$log"
   printf '%s\n' "$out"
-  printf '%s\n' "$out" | grep '^PASS' | tail -1
+  printf '%s\n' "$out" | grep -E '^PASS|test passed' | tail -1
   return "$rc"
 }
 
@@ -102,9 +106,9 @@ else
 fi
 gate_case T6 "Operator session from worklist to storage" bash tests/target/base/run-scanstation.sh
 gate_case T7 "Build recipe works from clean checkout" bash tests/target/base/run-recipe.sh
-gate_case T8 "Capture keeps 100 frames a second while the outbox retries" last_pass bash tests/target/capture/run.sh --seconds 300 --guest "${GUEST_PREFIX:-dcmtk-gate}-t8-1"
-gate_case T9 "Stations get archive results as pulses, no polling" last_pass python3 -B tests/target/events/test.py
-gate_case T10 "Outbox starts at boot as qnxuser and refuses other users" last_pass python3 -B tests/target/boot/test.py
+gate_case T8 "Capture keeps 100 frames a second while the outbox retries" last_pass t8 bash tests/target/capture/run.sh --seconds 300 --guest "${GUEST_PREFIX:-dcmtk-gate}-t8-1"
+gate_case T9 "Stations get archive results as pulses, no polling" last_pass t9 python3 -B tests/target/events/test.py
+gate_case T10 "Outbox starts at boot as qnxuser and refuses other users" last_pass t10 python3 -B tests/target/boot/test.py
 mkdir -p evidence || exit 1
 t2_table="evidence/gate-t2-${gate_logs##*.}.md"
 print_t2 | tee "$t2_table"
