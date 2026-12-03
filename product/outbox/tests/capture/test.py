@@ -50,12 +50,16 @@ def active_count(name):
 
 @contextmanager
 def guest_machine(name):
-    require(PERMISSION.is_file(), "Guest permission file is absent")
-    require(name not in guests(), "Requested guest is already active")
+    while True:
+        require(PERMISSION.is_file(), "Guest permission file is absent")
+        running = guests()
+        require(name not in running, "Requested guest is already active")
+        if sum(guest.startswith(("dcmtk-", "iec-")) for guest in running) < 2:
+            break
+        time.sleep(5)
     owned = True
     try:
         result = subprocess.run([*QVM_COMMAND, "up", name, "--mem", "2G", "--cpus", "2"],
-                                env={**os.environ, "QVM_MAX": "3"},
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if result.returncode and ("limit reached" in result.stdout or "already up" in result.stdout):
             owned = False
@@ -120,7 +124,7 @@ def start_outbox(name, work, storescu, dictionary, port):
     guest(name, f"mkdir -m 755 {REMOTE} && chown qnxuser {REMOTE}", root=True)
     run(*QVM_COMMAND, "put", name, *sorted(work.iterdir()), storescu, dictionary, REMOTE + "/")
     guest(name, f"cd {REMOTE} && chmod 755 capture_loop client dicom-outboxd storescu")
-    command = (f"cd {REMOTE} && DCMDICTPATH={REMOTE}/dicom.dic on -p 10f "
+    command = (f"cd {REMOTE} || exit 1; DCMDICTPATH={REMOTE}/dicom.dic "
                f"./dicom-outboxd --queue {REMOTE}/queue --storescu {REMOTE}/storescu "
                f"--plain 10.0.2.2 {port} ARCHIVE </dev/null >daemon.log 2>&1 &")
     guest(name, command, root=True, timeout=20)
@@ -132,7 +136,7 @@ def start_outbox(name, work, storescu, dictionary, port):
             break
         time.sleep(0.25)
     else:
-        raise RuntimeError("Outbox did not report ready")
+        raise RuntimeError(f"Outbox did not report ready. {output.strip()}")
     guest(name, f"cd {REMOTE} && for job in *.job; do ./client \"$job\" 0 || exit 1; done",
           timeout=300)
     return int(ready[1])

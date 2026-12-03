@@ -1,0 +1,8 @@
+Measured in the QEMU emulator on an x86_64 PC.
+Lateness runs from the scheduled tick to the end of the frame copy.
+A copy that takes more than one period from its tick misses the deadline.
+| Phase | Frames | Deadlines met | Missed | Worst lateness (ms) | Worst gap (ms) | Active guests |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Retry | 60000 | 59543 | 457 | 48.792993 | 50.755384 | 4 to 14 |
+Guest stopped.
+FAIL: Capture missed deadlines during retry
