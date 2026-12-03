@@ -49,6 +49,16 @@ bash scripts/gate.sh
 
 The QNX runtime tests ran only in QEMU on an x86_64 host. All reported times are elapsed test times from the virtual machine setup. The Arm package was built and inspected. The gate uses made up images and fixed suggestion replies. Capture deadlines are measured only for the entry's own capture loop in QEMU, in gate row T8, against a low priority control. Physical devices, clinical use and model accuracy are untested.
 
+## Open source
+
+We sent the five DCMTK fixes from `patches/` back to the DCMTK project as pull requests, based on current DCMTK master:
+
+* [storescp: set SA_RESTART only where the platform defines it](https://github.com/DCMTK/dcmtk/pull/171)
+* [dcmdata tests: keep the sequence insert item pointers on the heap](https://github.com/DCMTK/dcmtk/pull/172)
+* [dcmtls tests: let the TLS SCU/SCP tests use the test runner log level](https://github.com/DCMTK/dcmtk/pull/173)
+* [dcmdata: use a link layer address for the UID host identifier on QNX](https://github.com/DCMTK/dcmtk/pull/174)
+* [ofstd: fix double conversion in OFStandard::atof() and ftoa() on QNX](https://github.com/DCMTK/dcmtk/pull/175)
+
 ## Licence
 
 The repository uses the [BSD licence with three clauses](LICENSE).

@@ -55,7 +55,13 @@ Open the build recipe pull request after review. Run the station and outbox on p
 
 ## Pull request URL
 
-Pull request URL: N/A until opened
+Pull request URLs, five fixes sent to DCMTK:
+
+* https://github.com/DCMTK/dcmtk/pull/171
+* https://github.com/DCMTK/dcmtk/pull/172
+* https://github.com/DCMTK/dcmtk/pull/173
+* https://github.com/DCMTK/dcmtk/pull/174
+* https://github.com/DCMTK/dcmtk/pull/175
 
 ## Codelab
 
