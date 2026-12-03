@@ -1,0 +1,12 @@
+Measured in the QEMU emulator on an x86_64 PC.
+A frame copy that ends more than one 10 ms period after its tick misses the deadline.
+Pass rule: at least 90 % on time in the Retry and Drain phases.
+| Phase | Frames | Deadlines met | Missed | On time | Active guests |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Retry | 30000 | 29985 | 15 | 100.0 % | 4 to 5 |
+| Retry with load, priority 20 | 15000 | 14986 | 14 | 99.9 % | 4 to 5 |
+| Retry with load, priority 8 | 15000 | 9000 | 6000 | 60.0 % | 4 to 5 |
+| Drain | 30000 | 30000 | 0 | 100.0 % | 4 |
+Same run, same guest, same two load threads at priority 11: priority 20 met 14986 of 15000 (99.9 %), priority 8 met 9000 of 15000 (60.0 %). Measured, not part of the pass rule.
+PASS: at least 90 % of capture deadlines met in each phase. The archive stored 200 instances.
+Guest stopped.

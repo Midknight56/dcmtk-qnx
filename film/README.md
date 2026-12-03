@@ -6,7 +6,7 @@ The browser captures the empty viewer and the confirmed chart as it arrives. The
 
 The fifth clip shows the real model running on the host. It suggests CHEST for an abdomen picture, which is wrong. The operator checks the suggestion, rejects it, keeps the name and study text, then confirms ABDOMEN. The capture checks that the model received only the bitmap and that the archive stored the corrected fields.
 
-The last clip uses the [recorded check results](../evidence/gate-lead-20261203-fresh.md). The film capture does not run the full set of checks.
+The last clip uses the [recorded check results](../evidence/gate-20261203-pair.md) of the gate at 820f8d3, including the same run capture pair. The film capture does not run the full set of checks.
 
 ## Make and check the film
 

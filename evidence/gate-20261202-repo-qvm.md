@@ -14,4 +14,4 @@
 
 Red: 0 of 11. Total time 2288 s.
 
-Lane lead run, 2 Dec 2026: fresh clone with tools/qvm (sha256 equal to the source copy); scripts resolved qvm to the clone's tools/qvm. Empty DCMTK_GATE_WORK, guest prefix dcmtk-q11. No guest left up.
+Full run, 2 Dec 2026: fresh clone with tools/qvm (sha256 equal to the source copy); scripts resolved qvm to the clone's tools/qvm. Empty DCMTK_GATE_WORK, guest prefix dcmtk-q11. No guest left up.

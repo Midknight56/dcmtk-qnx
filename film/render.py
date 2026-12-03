@@ -54,7 +54,7 @@ def base(stem):
 
 def gate_card(image, rows):
     draw = ImageDraw.Draw(image)
-    text(draw, 100, 167, "Fresh clone  /  3 December 2026", font("Sans", 28), MUTED)
+    text(draw, 100, 167, "Fresh clone of 820f8d3  /  3 December 2026", font("Sans", 28), MUTED)
     columns = (100, 335, 1040, 1680)
     for x, label in zip(columns, ("ROW", "CHECK", "EVIDENCE", "RESULT")):
         text(draw, x, 236, label, font("Sans-Bold", 25), MUTED)

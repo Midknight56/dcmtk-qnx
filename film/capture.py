@@ -29,7 +29,8 @@ from check import CLIPS, VIEW_FPS
 
 ROOT = Path(__file__).resolve().parents[1]
 TAGGER_HOME = Path.home() / "build/dcmtk-qnx/11-k"
-GATE_REPORT = ROOT / "evidence/gate-lead-20261203-fresh.md"
+GATE_REPORT = ROOT / "evidence/gate-20261203-pair.md"
+GATE_PAIR = "priority 20 met 14986 of 15000 (99.9 %), priority 8 met 9000 of 15000 (60.0 %)"
 GATE_ROWS = {
     "H1": ("Queue and station contracts", "Passed"),
     "T0": ("Archive connection", "Association accepted"),
@@ -42,7 +43,7 @@ GATE_ROWS = {
     "T5": ("Archive recovery", "1,000 of 1,000 objects"),
     "T6": ("Operator session and tagging", "7 checks"),
     "T7": ("Clean build recipe", "2 packages, 4 echoes"),
-    "T8": ("Capture while retrying", "99.9 % on time"),
+    "T8": ("Capture under load while retrying", "priority 20: 99.9 %, priority 8: 60.0 %"),
     "T9": ("Results as pulses", "0 status polls"),
     "T10": ("Boot start as qnxuser", "Other users refused"),
 }
@@ -50,7 +51,10 @@ GATE_ROWS = {
 
 def gate_rows():
     rows = {}
-    for line in GATE_REPORT.read_text(encoding="utf-8").splitlines():
+    report = GATE_REPORT.read_text(encoding="utf-8")
+    if GATE_PAIR not in report:
+        raise ValueError("gate evidence has no same run priority pair")
+    for line in report.splitlines():
         cells = [cell.strip() for cell in line.split("|")[1:-1]]
         if len(cells) == 5 and cells[0] in GATE_ROWS:
             key, _, result, detail, _ = cells

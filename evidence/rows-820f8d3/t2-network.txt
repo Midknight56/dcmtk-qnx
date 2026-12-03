@@ -1,0 +1,8 @@
+Row logs: /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/t2-network.jVUC5dFO
+Exchange and service logs: /home/qnx/build/dcmtk-qnx/port-c/t2.sXVUsdyx
+T2
+Module	Passed	Run	Skipped	Failed	Status
+dcmnet	42	42	0	0	PASS
+dcmtls	2	2	0	0	PASS
+dcmqrdb	7	7	0	0	PASS
+dcmwlm	3	3	0	0	PASS

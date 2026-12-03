@@ -1,0 +1,932 @@
+Row logs: /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/t5.LJFkLbMe
+DCMTK-3.7.1 at 108acdae424d6999b2e398243938d8c563315ecf
+loading initial cache file /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-qnx/cmake/qnx-tryrun-answers.cmake
+-- The C compiler identification is QCC 12.2.0
+-- The CXX compiler identification is QCC 12.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/qnx/qnx800/host/linux/x86_64/usr/bin/qcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /home/qnx/qnx800/host/linux/x86_64/usr/bin/q++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Info: DCMTK TIFF support will be enabled
+-- Info: DCMTK PNG support will be enabled
+-- Performing Test OPENSSL_VERSION_CHECK
+-- Performing Test OPENSSL_VERSION_CHECK - Success
+-- Info: DCMTK OPENSSL support will be enabled
+-- Looking for dlopen in dl
+-- Looking for dlopen in dl - not found
+-- Info: DCMTK XML support will be enabled
+-- Info: DCMTK ZLIB support will be enabled
+-- Warning: WRAP support will be disabled because libwrap was not found.
+-- Warning: OpenJPEG support will be disabled because the OpenJPEG library was not found.
+-- Warning: DOXYGEN support will be disabled because doxygen was not found.
+-- Info: DCMTK will compile with external default dictionary
+-- Info: DCMTK will load dictionaries defined by DCMDICTPATH environment variable
+-- Info: DCMTK's builtin private dictionary support will be disabled
+-- Info: Thread support will be enabled
+-- Info: Wide char file I/O functions will be disabled
+-- Info: Wide char main function for command line tools will be disabled
+-- Info: Building DCMTK with character set conversion support using built-in oficonv module
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Check size of int
+-- Check size of int - done
+-- Check size of long
+-- Check size of long - done
+-- Check size of void*
+-- Check size of void* - done
+-- Looking for __FUNCTION__
+-- Looking for __FUNCTION__ - found
+-- Looking for __FUNCTION__
+-- Looking for __FUNCTION__ - found
+-- Looking for __PRETTY_FUNCTION__
+-- Looking for __PRETTY_FUNCTION__ - found
+-- Looking for __PRETTY_FUNCTION__
+-- Looking for __PRETTY_FUNCTION__ - found
+-- Looking for __func__
+-- Looking for __func__ - found
+-- Looking for __func__
+-- Looking for __func__ - found
+-- Looking for C++ include alloca.h
+-- Looking for C++ include alloca.h - found
+-- Looking for C++ include arpa/inet.h
+-- Looking for C++ include arpa/inet.h - found
+-- Looking for C++ include cstdint
+-- Looking for C++ include cstdint - found
+-- Looking for C++ include dirent.h
+-- Looking for C++ include dirent.h - found
+-- Looking for C++ include err.h
+-- Looking for C++ include err.h - found
+-- Looking for C++ include fnmatch.h
+-- Looking for C++ include fnmatch.h - found
+-- Looking for C++ include grp.h
+-- Looking for C++ include grp.h - found
+-- Looking for C++ include ieeefp.h
+-- Looking for C++ include ieeefp.h - not found
+-- Looking for C++ include io.h
+-- Looking for C++ include io.h - not found
+-- Looking for C++ include langinfo.h
+-- Looking for C++ include langinfo.h - found
+-- Looking for C++ include libc.h
+-- Looking for C++ include libc.h - found
+-- Looking for C++ include mqueue.h
+-- Looking for C++ include mqueue.h - found
+-- Looking for C++ include netdb.h
+-- Looking for C++ include netdb.h - found
+-- Looking for C++ include png.h
+-- Looking for C++ include png.h - found
+-- Looking for C++ include process.h
+-- Looking for C++ include process.h - found
+-- Looking for C++ include pthread.h
+-- Looking for C++ include pthread.h - found
+-- Looking for C++ include pwd.h
+-- Looking for C++ include pwd.h - found
+-- Looking for C++ include semaphore.h
+-- Looking for C++ include semaphore.h - found
+-- Looking for C++ include strings.h
+-- Looking for C++ include strings.h - found
+-- Looking for C++ include synch.h
+-- Looking for C++ include synch.h - not found
+-- Looking for C++ include sys/dir.h
+-- Looking for C++ include sys/dir.h - found
+-- Looking for C++ include sys/errno.h
+-- Looking for C++ include sys/errno.h - not found
+-- Looking for C++ include sys/file.h
+-- Looking for C++ include sys/file.h - found
+-- Looking for C++ include sys/mman.h
+-- Looking for C++ include sys/mman.h - found
+-- Looking for C++ include sys/msg.h
+-- Looking for C++ include sys/msg.h - found
+-- Looking for C++ include sys/param.h
+-- Looking for C++ include sys/param.h - found
+-- Looking for C++ include sys/queue.h
+-- Looking for C++ include sys/queue.h - found
+-- Looking for C++ include sys/resource.h
+-- Looking for C++ include sys/resource.h - found
+-- Looking for C++ include sys/select.h
+-- Looking for C++ include sys/select.h - found
+-- Looking for C++ include sys/socket.h
+-- Looking for C++ include sys/socket.h - found
+-- Looking for C++ include sys/syscall.h
+-- Looking for C++ include sys/syscall.h - not found
+-- Looking for C++ include sys/systeminfo.h
+-- Looking for C++ include sys/systeminfo.h - not found
+-- Looking for C++ include sys/time.h
+-- Looking for C++ include sys/time.h - found
+-- Looking for C++ include sys/timeb.h
+-- Looking for C++ include sys/timeb.h - found
+-- Looking for C++ include sys/un.h
+-- Looking for C++ include sys/un.h - found
+-- Looking for C++ include sys/utime.h
+-- Looking for C++ include sys/utime.h - not found
+-- Looking for C++ include sys/utsname.h
+-- Looking for C++ include sys/utsname.h - found
+-- Looking for C++ include sys/wait.h
+-- Looking for C++ include sys/wait.h - found
+-- Looking for C++ include syslog.h
+-- Looking for C++ include syslog.h - found
+-- Looking for C++ include thread.h
+-- Looking for C++ include thread.h - not found
+-- Looking for C++ include unistd.h
+-- Looking for C++ include unistd.h - found
+-- Looking for C++ include unix.h
+-- Looking for C++ include unix.h - found
+-- Looking for C++ include utime.h
+-- Looking for C++ include utime.h - found
+-- Looking for C++ include poll.h
+-- Looking for C++ include poll.h - found
+-- Looking for include files sys/types.h, netinet/in_systm.h
+-- Looking for include files sys/types.h, netinet/in_systm.h - found
+-- Looking for 3 include files sys/types.h, ..., netinet/in.h
+-- Looking for 3 include files sys/types.h, ..., netinet/in.h - found
+-- Looking for 4 include files sys/types.h, ..., netinet/tcp.h
+-- Looking for 4 include files sys/types.h, ..., netinet/tcp.h - found
+-- Looking for _findfirst
+-- Looking for _findfirst - not found
+-- Looking for _set_output_format
+-- Looking for _set_output_format - not found
+-- Looking for atoll
+-- Looking for atoll - found
+-- Looking for cuserid
+-- Looking for cuserid - not found
+-- Looking for fgetln
+-- Looking for fgetln - not found
+-- Looking for flock
+-- Looking for flock - found
+-- Looking for fork
+-- Looking for fork - found
+-- Looking for fseeko
+-- Looking for fseeko - found
+-- Looking for ftime
+-- Looking for ftime - found
+-- Looking for geteuid
+-- Looking for geteuid - found
+-- Looking for getgrnam
+-- Looking for getgrnam - found
+-- Looking for gethostbyaddr_r
+-- Looking for gethostbyaddr_r - found
+-- Looking for gethostbyname_r
+-- Looking for gethostbyname_r - found
+-- Looking for gethostid
+-- Looking for gethostid - not found
+-- Looking for getlogin
+-- Looking for getlogin - found
+-- Looking for getlogin_r
+-- Looking for getlogin_r - found
+-- Looking for getpwnam
+-- Looking for getpwnam - found
+-- Looking for gettimeofday
+-- Looking for gettimeofday - found
+-- Looking for getuid
+-- Looking for getuid - found
+-- Looking for gmtime_r
+-- Looking for gmtime_r - found
+-- Looking for localtime_r
+-- Looking for localtime_r - found
+-- Looking for lockf
+-- Looking for lockf - found
+-- Looking for lstat
+-- Looking for lstat - found
+-- Looking for malloc_debug
+-- Looking for malloc_debug - not found
+-- Looking for mkstemp
+-- Looking for mkstemp - found
+-- Looking for nanosleep
+-- Looking for nanosleep - found
+-- Looking for setuid
+-- Looking for setuid - found
+-- Looking for sleep
+-- Looking for sleep - found
+-- Looking for strlcat
+-- Looking for strlcat - found
+-- Looking for strlcpy
+-- Looking for strlcpy - found
+-- Looking for sysinfo
+-- Looking for sysinfo - not found
+-- Looking for uname
+-- Looking for uname - found
+-- Looking for usleep
+-- Looking for usleep - found
+-- Looking for waitpid
+-- Looking for waitpid - found
+-- Looking for strcasestr
+-- Looking for strcasestr - found
+-- Looking for prototype of flock
+-- Looking for prototype of flock - found
+-- Looking for prototype of gethostbyname_r
+-- Looking for prototype of gethostbyname_r - found
+-- Looking for prototype of gethostbyaddr_r
+-- Looking for prototype of gethostbyaddr_r - found
+-- Looking for prototype of gethostid
+-- Looking for prototype of gethostid - not found.
+-- Looking for prototype of waitpid
+-- Looking for prototype of waitpid - found
+-- Looking for prototype of usleep
+-- Looking for prototype of usleep - found
+-- Looking for prototype of _vsnprintf_s
+-- Looking for prototype of _vsnprintf_s - not found.
+-- Looking for prototype of vfprintf_s
+-- Looking for prototype of vfprintf_s - not found.
+-- Looking for prototype of vsprintf_s
+-- Looking for prototype of vsprintf_s - not found.
+-- Looking for prototype of std::vsnprintf
+-- Looking for prototype of std::vsnprintf - found
+-- Looking for prototype of _stricmp
+-- Looking for prototype of _stricmp - found
+-- Looking for prototype of gettimeofday
+-- Looking for prototype of gettimeofday - found
+-- Looking for prototype of strcasecmp
+-- Looking for prototype of strcasecmp - found
+-- Looking for prototype of strncasecmp
+-- Looking for prototype of strncasecmp - found
+-- Looking for prototype of strerror_r
+-- Looking for prototype of strerror_r - found
+-- Looking for prototype of SYS_gettid
+-- Looking for prototype of SYS_gettid - not found.
+-- Looking for prototype of pthread_rwlock_init
+-- Looking for prototype of pthread_rwlock_init - found
+-- Looking for prototype of __sync_add_and_fetch((int*)0,0)
+-- Looking for prototype of __sync_add_and_fetch((int*)0,0) - found
+-- Looking for prototype of __sync_sub_and_fetch((int*)0,0)
+-- Looking for prototype of __sync_sub_and_fetch((int*)0,0) - found
+-- Looking for prototype of InterlockedIncrement((long*)0)
+-- Looking for prototype of InterlockedIncrement((long*)0) - not found.
+-- Looking for prototype of InterlockedDecrement((long*)0)
+-- Looking for prototype of InterlockedDecrement((long*)0) - not found.
+-- Looking for prototype of getgrnam_r((char*)0,(group*)0,(char*)0,0,(group**)0)
+-- Looking for prototype of getgrnam_r((char*)0,(group*)0,(char*)0,0,(group**)0) - found
+-- Looking for prototype of getpwnam_r((char*)0,(passwd*)0,(char*)0,0,(passwd**)0)
+-- Looking for prototype of getpwnam_r((char*)0,(passwd*)0,(char*)0,0,(passwd**)0) - found
+-- Looking for prototype of readdir_r((DIR*)0,(dirent*)0,(dirent**)0)
+-- Looking for prototype of readdir_r((DIR*)0,(dirent*)0,(dirent**)0) - found
+-- Looking for prototype of readdir_r((DIR*)0,(dirent*)0)
+-- Looking for prototype of readdir_r((DIR*)0,(dirent*)0) - not found.
+-- Looking for prototype of &passwd::pw_gecos
+-- Looking for prototype of &passwd::pw_gecos - found
+-- Looking for prototype of TryAcquireSRWLockShared((PSRWLOCK)0)
+-- Looking for prototype of TryAcquireSRWLockShared((PSRWLOCK)0) - not found.
+-- Looking for prototype of long long definition
+-- Looking for prototype of long long definition - found
+-- Looking for prototype of unsigned long long definition
+-- Looking for prototype of unsigned long long definition - found
+-- Looking for prototype of int64_t definition
+-- Looking for prototype of int64_t definition - found
+-- Looking for prototype of uint64_t definition
+-- Looking for prototype of uint64_t definition - found
+-- Looking for prototype of char16_t definition
+-- Looking for prototype of char16_t definition - found
+-- Looking for prototype of fpos64_t definition
+-- Looking for prototype of fpos64_t definition - not found.
+-- Looking for prototype of off64_t definition
+-- Looking for prototype of off64_t definition - found
+-- Looking for prototype of popen
+-- Looking for prototype of popen - found
+-- Looking for prototype of pclose
+-- Looking for prototype of pclose - found
+-- Checking signedness of char
+-- Checking whether char is signed
+-- Checking whether char is signed -- yes
+-- Checking signedness of char -- signed
+-- Checking whether pthread_t is an integer type
+-- Checking whether pthread_t is an integer type -- yes
+-- Checking whether ENAMETOOLONG is defined
+-- Checking whether ENAMETOOLONG is defined -- yes
+-- Checking whether strerror_r returns an int
+-- Checking whether strerror_r returns an int -- yes
+-- Checking whether variable length arrays are supported
+-- Checking whether variable length arrays are supported -- yes
+-- Checking whether explicit large file support (LFS64) is available
+-- Checking whether explicit large file support (LFS64) is available -- no
+-- Checking whether large file support (LFS) is available
+-- Check size of fpos_t
+-- Check size of fpos_t - done
+-- Checking whether large file support (LFS) is available -- no
+-- Info: Building DCMTK without large file support, files >4GB may be inaccessible!
+-- Checking whether __alignof__ is supported
+-- Checking whether __alignof__ is supported -- yes
+-- Checking whether __alignof is supported
+-- Checking whether __alignof is supported -- yes
+-- Checking whether __attribute__((aligned)) is supported
+-- Checking whether __attribute__((aligned)) is supported -- yes
+-- Checking whether __attribute__((aligned)) supports templates
+-- Checking whether __attribute__((aligned)) supports templates -- yes
+-- Checking whether __declspec(align) is supported
+-- Checking whether __declspec(align) is supported -- no
+-- Checking whether the compiler supports default constructor detection via SFINAE
+-- Checking whether the compiler supports default constructor detection via SFINAE -- yes
+-- Checking whether the compiler supports static_assert
+-- Checking whether the compiler supports static_assert -- yes
+-- Checking whether the compiler supports [[deprecated]]
+-- Checking whether the compiler supports [[deprecated]] -- yes
+-- Checking whether the compiler supports [[deprecated("message")]]
+-- Checking whether the compiler supports [[deprecated("message")]] -- yes
+-- Checking whether the compiler supports __attribute__((deprecated))
+-- Checking whether the compiler supports __attribute__((deprecated)) -- yes
+-- Checking whether the compiler supports __attribute__((deprecated("message")))
+-- Checking whether the compiler supports __attribute__((deprecated("message"))) -- yes
+-- Checking whether the compiler supports __declspec(deprecated)
+-- Checking whether the compiler supports __declspec(deprecated) -- no
+-- Checking whether the compiler supports __declspec(deprecated("message"))
+-- Checking whether the compiler supports __declspec(deprecated("message")) -- no
+-- Checking whether pw_gecos is #defined to pw_passwd
+-- Checking whether pw_gecos is #defined to pw_passwd -- no
+-- Checking whether the compiler supports C++11
+-- Checking whether the compiler supports C++11 -- yes
+-- Info: C++11 features enabled
+-- Info: C++14 features disabled
+-- Info: C++17 features disabled
+-- Info: C++20 features disabled
+-- Info: STL algorithm support enabled
+-- Info: STL atomic support enabled
+-- Info: STL list support enabled
+-- Info: STL map support enabled
+-- Info: STL memory support enabled
+-- Info: STL stack support enabled
+-- Info: STL string support enabled
+-- Info: STL system_error support enabled
+-- Info: STL tuple support enabled
+-- Info: STL type_traits support enabled
+-- Info: STL vector support enabled
+-- Looking for pthread_key_create in pthread
+-- Looking for pthread_key_create in pthread - not found
+-- Looking for mq_open in rt
+-- Looking for mq_open in rt - not found
+-- Looking for C++ include openssl/provider.h
+-- Looking for C++ include openssl/provider.h - found
+-- Looking for prototype of NID_dsa_with_SHA512
+-- Looking for prototype of NID_dsa_with_SHA512 - found
+-- Looking for prototype of NID_ecdsa_with_SHA3_256
+-- Looking for prototype of NID_ecdsa_with_SHA3_256 - found
+-- Looking for prototype of NID_sha512_256WithRSAEncryption
+-- Looking for prototype of NID_sha512_256WithRSAEncryption - found
+-- Looking for prototype of RAND_egd
+-- Looking for prototype of RAND_egd - not found.
+-- Looking for prototype of SSL_CTX_set0_tmp_dh_pkey
+-- Looking for prototype of SSL_CTX_set0_tmp_dh_pkey - found
+-- Looking for prototype of SSL_CTX_set1_sigalgs(0,0,0)
+-- Looking for prototype of SSL_CTX_set1_sigalgs(0,0,0) - found
+-- Looking for prototype of TLS1_TXT_ECDHE_ECDSA_WITH_AES_256_CCM_8
+-- Looking for prototype of TLS1_TXT_ECDHE_ECDSA_WITH_AES_256_CCM_8 - found
+-- Looking for prototype of TLS1_TXT_ECDHE_ECDSA_WITH_CAMELLIA_256_GCM_SHA384
+-- Looking for prototype of TLS1_TXT_ECDHE_ECDSA_WITH_CAMELLIA_256_GCM_SHA384 - not found.
+-- Looking for prototype of TS_VERIFY_CTX_set0_store(0,0)
+-- Looking for prototype of TS_VERIFY_CTX_set0_store(0,0) - not found.
+-- Looking for prototype of X509_check_certificate_times(0,0,0)
+-- Looking for prototype of X509_check_certificate_times(0,0,0) - not found.
+-- Looking for prototype of EVP_PKEY_get_group_name
+-- Looking for prototype of EVP_PKEY_get_group_name - found
+-- Looking for prototype of OSSL_PROVIDER_load
+-- Looking for prototype of OSSL_PROVIDER_load - found
+-- Looking for prototype of struct evp_md_ctx_st *a; EVP_MD_CTX *b=a
+-- Looking for prototype of struct evp_md_ctx_st *a; EVP_MD_CTX *b=a - found
+CMake Warning at CMakeLists.txt:77 (message):
+  Emulation for your target platform is not available, CTest will not be able
+  to execute the unit tests!
+
+
+-- Found BISON: /home/qnx/qnx800/host/linux/x86_64/usr/bin/bison (found version "3.4.2") 
+-- Found FLEX: /home/qnx/qnx800/host/linux/x86_64/usr/bin/flex (found version "2.6.4") 
+-- Configuring done (21.9s)
+-- Generating done (0.2s)
+-- Build files have been written to: /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/t5.LJFkLbMe/x86_64
+[1/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofcond.cc.o
+cc: warning - lang-c++ is deprecated
+[2/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofchrenc.cc.o
+cc: warning - lang-c++ is deprecated
+[3/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofconapp.cc.o
+cc: warning - lang-c++ is deprecated
+[4/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofcrc32.cc.o
+cc: warning - lang-c++ is deprecated
+[5/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofcmdln.cc.o
+cc: warning - lang-c++ is deprecated
+[6/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofconsol.cc.o
+cc: warning - lang-c++ is deprecated
+[7/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofconfig.cc.o
+cc: warning - lang-c++ is deprecated
+[8/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofdate.cc.o
+cc: warning - lang-c++ is deprecated
+[9/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/oferror.cc.o
+cc: warning - lang-c++ is deprecated
+[10/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofdatime.cc.o
+cc: warning - lang-c++ is deprecated
+[11/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/offile.cc.o
+cc: warning - lang-c++ is deprecated
+[12/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/offilsys.cc.o
+cc: warning - lang-c++ is deprecated
+[13/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/oflist.cc.o
+cc: warning - lang-c++ is deprecated
+[14/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/offname.cc.o
+cc: warning - lang-c++ is deprecated
+[15/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofstring.cc.o
+cc: warning - lang-c++ is deprecated
+[16/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofjsmn.cc.o
+cc: warning - lang-c++ is deprecated
+[17/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofipc.cc.o
+cc: warning - lang-c++ is deprecated
+[18/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofstrutl.cc.o
+cc: warning - lang-c++ is deprecated
+[19/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofthread.cc.o
+cc: warning - lang-c++ is deprecated
+[20/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofstd.cc.o
+cc: warning - lang-c++ is deprecated
+[21/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/oftime.cc.o
+cc: warning - lang-c++ is deprecated
+[22/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/oftimer.cc.o
+cc: warning - lang-c++ is deprecated
+[23/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/oftempf.cc.o
+cc: warning - lang-c++ is deprecated
+[24/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofuuid.cc.o
+cc: warning - lang-c++ is deprecated
+[25/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofuuidgn.cc.o
+cc: warning - lang-c++ is deprecated
+[26/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofxml.cc.o
+cc: warning - lang-c++ is deprecated
+[27/282] Building C object ofstd/libsrc/CMakeFiles/ofstd.dir/ofwhere.c.o
+[28/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofmath.cc.o
+cc: warning - lang-c++ is deprecated
+[29/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofsockad.cc.o
+cc: warning - lang-c++ is deprecated
+[30/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofrand.cc.o
+cc: warning - lang-c++ is deprecated
+[31/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofstub.cc.o
+cc: warning - lang-c++ is deprecated
+[32/282] Building CXX object ofstd/libsrc/CMakeFiles/ofstd.dir/ofsha256.cc.o
+cc: warning - lang-c++ is deprecated
+[33/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/apndimpl.cc.o
+cc: warning - lang-c++ is deprecated
+[34/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/clogger.cc.o
+cc: warning - lang-c++ is deprecated
+[35/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/asyncap.cc.o
+cc: warning - lang-c++ is deprecated
+[36/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/cygwin32.cc.o
+cc: warning - lang-c++ is deprecated
+[37/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/appender.cc.o
+cc: warning - lang-c++ is deprecated
+[38/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/consap.cc.o
+cc: warning - lang-c++ is deprecated
+[39/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/env.cc.o
+cc: warning - lang-c++ is deprecated
+[40/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/factory.cc.o
+cc: warning - lang-c++ is deprecated
+[41/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/fileinfo.cc.o
+cc: warning - lang-c++ is deprecated
+[42/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/config.cc.o
+cc: warning - lang-c++ is deprecated
+[43/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/filter.cc.o
+cc: warning - lang-c++ is deprecated
+[44/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/globinit.cc.o
+cc: warning - lang-c++ is deprecated
+[45/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/fileap.cc.o
+cc: warning - lang-c++ is deprecated
+[46/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/hierlock.cc.o
+cc: warning - lang-c++ is deprecated
+[47/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/hierarchy.cc.o
+cc: warning - lang-c++ is deprecated
+[48/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/lloguser.cc.o
+cc: warning - lang-c++ is deprecated
+[49/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/layout.cc.o
+cc: warning - lang-c++ is deprecated
+[50/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/lockfile.cc.o
+cc: warning - lang-c++ is deprecated
+[51/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/log4judp.cc.o
+cc: warning - lang-c++ is deprecated
+[52/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/logger.cc.o
+cc: warning - lang-c++ is deprecated
+[53/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/logevent.cc.o
+cc: warning - lang-c++ is deprecated
+[54/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/logimpl.cc.o
+cc: warning - lang-c++ is deprecated
+[55/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/loglevel.cc.o
+cc: warning - lang-c++ is deprecated
+[56/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/loglog.cc.o
+cc: warning - lang-c++ is deprecated
+[57/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/ntelogap.cc.o
+cc: warning - lang-c++ is deprecated
+[58/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/logmacro.cc.o
+cc: warning - lang-c++ is deprecated
+[59/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/mdc.cc.o
+cc: warning - lang-c++ is deprecated
+[60/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/nullap.cc.o
+cc: warning - lang-c++ is deprecated
+[61/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/ndc.cc.o
+cc: warning - lang-c++ is deprecated
+[62/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/objreg.cc.o
+cc: warning - lang-c++ is deprecated
+[63/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/oflog.cc.o
+cc: warning - lang-c++ is deprecated
+[64/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/pointer.cc.o
+cc: warning - lang-c++ is deprecated
+[65/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/queue.cc.o
+cc: warning - lang-c++ is deprecated
+[66/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/rootlog.cc.o
+cc: warning - lang-c++ is deprecated
+[67/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/patlay.cc.o
+cc: warning - lang-c++ is deprecated
+[68/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/property.cc.o
+cc: warning - lang-c++ is deprecated
+[69/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/sleep.cc.o
+cc: warning - lang-c++ is deprecated
+[70/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/sockbuff.cc.o
+cc: warning - lang-c++ is deprecated
+[71/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/snprintf.cc.o
+cc: warning - lang-c++ is deprecated
+[72/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/socket.cc.o
+cc: warning - lang-c++ is deprecated
+[73/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/strcloc.cc.o
+cc: warning - lang-c++ is deprecated
+[74/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/strccloc.cc.o
+cc: warning - lang-c++ is deprecated
+[75/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/socketap.cc.o
+cc: warning - lang-c++ is deprecated
+[76/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/strhelp.cc.o
+cc: warning - lang-c++ is deprecated
+[77/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/striconv.cc.o
+cc: warning - lang-c++ is deprecated
+[78/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/syncprims.cc.o
+cc: warning - lang-c++ is deprecated
+[79/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/tls.cc.o
+cc: warning - lang-c++ is deprecated
+[80/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/version.cc.o
+cc: warning - lang-c++ is deprecated
+[81/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/syslogap.cc.o
+cc: warning - lang-c++ is deprecated
+[82/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_bcs.c.o
+[83/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_bcs_strtol.c.o
+[84/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_bcs_strtoul.c.o
+[85/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/threads.cc.o
+cc: warning - lang-c++ is deprecated
+[86/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/timehelp.cc.o
+cc: warning - lang-c++ is deprecated
+[87/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_big5.c.o
+[88/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_csmapper.c.o
+[89/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_db_hash.c.o
+[90/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_db.c.o
+[91/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_db_factory.c.o
+[92/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_dechanyu.c.o
+[93/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_esdb.c.o
+[94/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_euc.c.o
+[95/282] Building CXX object oflog/libsrc/CMakeFiles/oflog.dir/unixsock.cc.o
+cc: warning - lang-c++ is deprecated
+[96/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_hash.c.o
+[97/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_euctw.c.o
+[98/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_gbk2k.c.o
+[99/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_iconv_none.c.o
+[100/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_iconv.c.o
+[101/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_hz.c.o
+[102/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_iconv_std.c.o
+[103/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_jisx0208.c.o
+[104/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_lookup_factory.c.o
+[105/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_lookup.c.o
+[106/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_johab.c.o
+[107/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_mapper_none.c.o
+[108/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_mapper_646.c.o
+[109/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_iso2022.c.o
+[110/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_mapper.c.o
+[111/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_mapper_serial.c.o
+[112/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_mmap.c.o
+[113/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_memstream.c.o
+[114/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_mapper_std.c.o
+[115/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_mapper_zone.c.o
+[116/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_module.c.o
+[117/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_none.c.o
+[118/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_pivot_factory.c.o
+[119/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_stdenc.c.o
+[120/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_mskanji.c.o
+[121/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_prop.c.o
+[122/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_ues.c.o
+[123/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_utf1632.c.o
+[124/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_utf7.c.o
+[125/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_zw.c.o
+[126/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_utf8.c.o
+[127/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/oficonv_strlcpy.c.o
+[128/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/oficonv_strcasestr.c.o
+[129/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/citrus_viqr.c.o
+[130/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/oficonv_logger.c.o
+[131/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/data_esdb.c.o
+[132/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/data_csmapper.c.o
+[133/282] Building C object oficonv/libsrc/CMakeFiles/oficonv.dir/oficonv_iconv.c.o
+[134/282] Linking C static library lib/liboficonv.a
+[135/282] Linking CXX static library lib/libofstd.a
+[136/282] Linking CXX static library lib/liboflog.a
+[137/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/cmdlnarg.cc.o
+cc: warning - lang-c++ is deprecated
+[138/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcchrstr.cc.o
+cc: warning - lang-c++ is deprecated
+[139/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcbytstr.cc.o
+cc: warning - lang-c++ is deprecated
+In file included from /home/qnx/qnx800/target/qnx/usr/include/c++/v1/string:600,
+                 from /home/qnx/qnx800/target/qnx/usr/include/c++/v1/__locale:23,
+                 from /home/qnx/qnx800/target/qnx/usr/include/c++/v1/ios:223,
+                 from /home/qnx/qnx800/target/qnx/usr/include/c++/v1/iostream:43,
+                 from /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/skeleton/upstream/ofstd/include/dcmtk/ofstd/ofstream.h:28,
+                 from /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/skeleton/upstream/dcmdata/libsrc/dcbytstr.cc:24:
+In static member function 'static void std::__2::char_traits<char>::assign(char_type&, const char_type&)',
+    inlined from 'std::__2::basic_string<_CharT, _Traits, _Allocator>& std::__2::basic_string<_CharT, _Traits, _Allocator>::__null_terminate_at(value_type*, size_type) [with _CharT = char; _Traits = std::__2::char_traits<char>; _Allocator = std::__2::allocator<char>]' at /home/qnx/qnx800/target/qnx/usr/include/c++/v1/string:2102:24,
+    inlined from 'void std::__2::basic_string<_CharT, _Traits, _Allocator>::__erase_to_end(size_type) [with _CharT = char; _Traits = std::__2::char_traits<char>; _Allocator = std::__2::allocator<char>]' at /home/qnx/qnx800/target/qnx/usr/include/c++/v1/string:2015:24,
+    inlined from 'std::__2::basic_string<_CharT, _Traits, _Allocator>& std::__2::basic_string<_CharT, _Traits, _Allocator>::erase(size_type, size_type) [with _CharT = char; _Traits = std::__2::char_traits<char>; _Allocator = std::__2::allocator<char>]' at /home/qnx/qnx800/target/qnx/usr/include/c++/v1/string:3132:19,
+    inlined from 'virtual void DcmByteString::print(std::__2::ostream&, size_t, int, const char*, size_t*)' at /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/skeleton/upstream/dcmdata/libsrc/dcbytstr.cc:305:32:
+/home/qnx/qnx800/target/qnx/usr/include/c++/v1/__string/char_traits.h:194:10: warning: writing 1 byte into a region of size 0 [-Wstringop-overflow=]
+  194 |     __c1 = __c2;
+      |     ~~~~~^~~~~~
+/home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/skeleton/upstream/dcmdata/libsrc/dcbytstr.cc: In member function 'virtual void DcmByteString::print(std::__2::ostream&, size_t, int, const char*, size_t*)':
+/home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/skeleton/upstream/dcmdata/libsrc/dcbytstr.cc:278:22: note: at offset 66 into destination object 'outString' of size 24
+  278 |             OFString outString;
+      |                      ^~~~~~~~~
+[140/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dccodec.cc.o
+cc: warning - lang-c++ is deprecated
+[141/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcdatutl.cc.o
+cc: warning - lang-c++ is deprecated
+[142/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcdatset.cc.o
+cc: warning - lang-c++ is deprecated
+[143/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcdicent.cc.o
+cc: warning - lang-c++ is deprecated
+[144/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcdicdir.cc.o
+cc: warning - lang-c++ is deprecated
+[145/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcdictbi.cc.o
+cc: warning - lang-c++ is deprecated
+[146/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcdict.cc.o
+cc: warning - lang-c++ is deprecated
+[147/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcdocdec.cc.o
+cc: warning - lang-c++ is deprecated
+[148/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcdirrec.cc.o
+cc: warning - lang-c++ is deprecated
+[149/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcelem.cc.o
+cc: warning - lang-c++ is deprecated
+[150/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcerror.cc.o
+cc: warning - lang-c++ is deprecated
+[151/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcddirif.cc.o
+cc: warning - lang-c++ is deprecated
+[152/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcfilter.cc.o
+cc: warning - lang-c++ is deprecated
+[153/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcistrma.cc.o
+cc: warning - lang-c++ is deprecated
+[154/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dchashdi.cc.o
+cc: warning - lang-c++ is deprecated
+[155/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcfilefo.cc.o
+cc: warning - lang-c++ is deprecated
+[156/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcencdoc.cc.o
+cc: warning - lang-c++ is deprecated
+[157/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcistrmb.cc.o
+cc: warning - lang-c++ is deprecated
+[158/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcistrmf.cc.o
+cc: warning - lang-c++ is deprecated
+[159/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcistrms.cc.o
+cc: warning - lang-c++ is deprecated
+[160/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcistrmz.cc.o
+cc: warning - lang-c++ is deprecated
+[161/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcjson.cc.o
+cc: warning - lang-c++ is deprecated
+[162/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dclist.cc.o
+cc: warning - lang-c++ is deprecated
+[163/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcmatch.cc.o
+cc: warning - lang-c++ is deprecated
+[164/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcmetinf.cc.o
+cc: warning - lang-c++ is deprecated
+[165/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcobject.cc.o
+cc: warning - lang-c++ is deprecated
+[166/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcostrma.cc.o
+cc: warning - lang-c++ is deprecated
+[167/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcjsonrd.cc.o
+cc: warning - lang-c++ is deprecated
+[168/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcostrmb.cc.o
+cc: warning - lang-c++ is deprecated
+[169/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcitem.cc.o
+cc: warning - lang-c++ is deprecated
+[170/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcostrms.cc.o
+cc: warning - lang-c++ is deprecated
+[171/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcostrmf.cc.o
+cc: warning - lang-c++ is deprecated
+[172/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcostrmz.cc.o
+cc: warning - lang-c++ is deprecated
+[173/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcpcache.cc.o
+cc: warning - lang-c++ is deprecated
+[174/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcpath.cc.o
+cc: warning - lang-c++ is deprecated
+[175/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcpixel.cc.o
+cc: warning - lang-c++ is deprecated
+[176/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcpxitem.cc.o
+cc: warning - lang-c++ is deprecated
+[177/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcpixseq.cc.o
+cc: warning - lang-c++ is deprecated
+[178/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcrlecp.cc.o
+cc: warning - lang-c++ is deprecated
+[179/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcrledrg.cc.o
+cc: warning - lang-c++ is deprecated
+[180/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcrlecce.cc.o
+cc: warning - lang-c++ is deprecated
+[181/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcrleccd.cc.o
+cc: warning - lang-c++ is deprecated
+[182/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcrleerg.cc.o
+cc: warning - lang-c++ is deprecated
+[183/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcrlerp.cc.o
+cc: warning - lang-c++ is deprecated
+[184/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcstack.cc.o
+cc: warning - lang-c++ is deprecated
+[185/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcswap.cc.o
+cc: warning - lang-c++ is deprecated
+[186/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcsequen.cc.o
+cc: warning - lang-c++ is deprecated
+[187/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dctag.cc.o
+cc: warning - lang-c++ is deprecated
+[188/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dctagkey.cc.o
+cc: warning - lang-c++ is deprecated
+[189/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dctypes.cc.o
+cc: warning - lang-c++ is deprecated
+[190/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcspchrs.cc.o
+cc: warning - lang-c++ is deprecated
+[191/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvr.cc.o
+cc: warning - lang-c++ is deprecated
+[192/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcuid.cc.o
+cc: warning - lang-c++ is deprecated
+[193/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrae.cc.o
+cc: warning - lang-c++ is deprecated
+[194/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvras.cc.o
+cc: warning - lang-c++ is deprecated
+[195/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrcs.cc.o
+cc: warning - lang-c++ is deprecated
+[196/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrat.cc.o
+cc: warning - lang-c++ is deprecated
+[197/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrda.cc.o
+cc: warning - lang-c++ is deprecated
+[198/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrds.cc.o
+cc: warning - lang-c++ is deprecated
+[199/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrdt.cc.o
+cc: warning - lang-c++ is deprecated
+[200/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrfd.cc.o
+cc: warning - lang-c++ is deprecated
+[201/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrfl.cc.o
+cc: warning - lang-c++ is deprecated
+[202/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrlo.cc.o
+cc: warning - lang-c++ is deprecated
+[203/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvris.cc.o
+cc: warning - lang-c++ is deprecated
+[204/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrlt.cc.o
+cc: warning - lang-c++ is deprecated
+[205/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrod.cc.o
+cc: warning - lang-c++ is deprecated
+[206/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrol.cc.o
+cc: warning - lang-c++ is deprecated
+[207/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrof.cc.o
+cc: warning - lang-c++ is deprecated
+[208/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrobow.cc.o
+cc: warning - lang-c++ is deprecated
+[209/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrov.cc.o
+cc: warning - lang-c++ is deprecated
+[210/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrpobw.cc.o
+cc: warning - lang-c++ is deprecated
+[211/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrsh.cc.o
+cc: warning - lang-c++ is deprecated
+[212/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrpn.cc.o
+cc: warning - lang-c++ is deprecated
+[213/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrsl.cc.o
+cc: warning - lang-c++ is deprecated
+[214/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrst.cc.o
+cc: warning - lang-c++ is deprecated
+[215/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrss.cc.o
+cc: warning - lang-c++ is deprecated
+[216/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrsv.cc.o
+cc: warning - lang-c++ is deprecated
+[217/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvruc.cc.o
+cc: warning - lang-c++ is deprecated
+[218/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrtm.cc.o
+cc: warning - lang-c++ is deprecated
+[219/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrui.cc.o
+cc: warning - lang-c++ is deprecated
+[220/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrul.cc.o
+cc: warning - lang-c++ is deprecated
+[221/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrulup.cc.o
+cc: warning - lang-c++ is deprecated
+[222/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrur.cc.o
+cc: warning - lang-c++ is deprecated
+[223/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrus.cc.o
+cc: warning - lang-c++ is deprecated
+[224/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvrut.cc.o
+cc: warning - lang-c++ is deprecated
+[225/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcwcache.cc.o
+cc: warning - lang-c++ is deprecated
+[226/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcvruv.cc.o
+cc: warning - lang-c++ is deprecated
+[227/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/dcxfer.cc.o
+cc: warning - lang-c++ is deprecated
+[228/282] Building C object dcmdata/libsrc/CMakeFiles/dcmdata.dir/vrscanl.c.o
+[229/282] Building CXX object dcmdata/libsrc/CMakeFiles/dcmdata.dir/vrscan.cc.o
+cc: warning - lang-c++ is deprecated
+[230/282] Linking CXX static library lib/libdcmdata.a
+[231/282] Building CXX object dcmtls/libsrc/CMakeFiles/dcmtls.dir/tlscond.cc.o
+cc: warning - lang-c++ is deprecated
+[232/282] Building CXX object dcmtls/libsrc/CMakeFiles/dcmtls.dir/tlsopt.cc.o
+cc: warning - lang-c++ is deprecated
+[233/282] Building CXX object dcmtls/libsrc/CMakeFiles/dcmtls.dir/tlstrans.cc.o
+cc: warning - lang-c++ is deprecated
+[234/282] Building CXX object dcmtls/libsrc/CMakeFiles/dcmtls.dir/tlslayer.cc.o
+cc: warning - lang-c++ is deprecated
+[235/282] Building CXX object dcmtls/libsrc/CMakeFiles/dcmtls.dir/tlsscu.cc.o
+cc: warning - lang-c++ is deprecated
+[236/282] Building CXX object dcmtls/libsrc/CMakeFiles/dcmtls.dir/tlsciphr.cc.o
+cc: warning - lang-c++ is deprecated
+[237/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/cond.cc.o
+cc: warning - lang-c++ is deprecated
+[238/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/assoc.cc.o
+cc: warning - lang-c++ is deprecated
+[239/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dcasccff.cc.o
+cc: warning - lang-c++ is deprecated
+[240/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dcasccfg.cc.o
+cc: warning - lang-c++ is deprecated
+[241/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dccfenmp.cc.o
+cc: warning - lang-c++ is deprecated
+[242/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dccfpcmp.cc.o
+cc: warning - lang-c++ is deprecated
+[243/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dccfprmp.cc.o
+cc: warning - lang-c++ is deprecated
+[244/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dccftsmp.cc.o
+cc: warning - lang-c++ is deprecated
+[245/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dccfuidh.cc.o
+cc: warning - lang-c++ is deprecated
+[246/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dcmlayer.cc.o
+cc: warning - lang-c++ is deprecated
+[247/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dccfrsmp.cc.o
+cc: warning - lang-c++ is deprecated
+[248/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dcompat.cc.o
+cc: warning - lang-c++ is deprecated
+[249/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dcmtrans.cc.o
+cc: warning - lang-c++ is deprecated
+[250/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dcuserid.cc.o
+cc: warning - lang-c++ is deprecated
+[251/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dimcancl.cc.o
+cc: warning - lang-c++ is deprecated
+[252/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dimecho.cc.o
+cc: warning - lang-c++ is deprecated
+[253/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dfindscu.cc.o
+cc: warning - lang-c++ is deprecated
+[254/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dimcmd.cc.o
+cc: warning - lang-c++ is deprecated
+[255/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dimdump.cc.o
+cc: warning - lang-c++ is deprecated
+[256/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dimfind.cc.o
+cc: warning - lang-c++ is deprecated
+[257/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dimget.cc.o
+cc: warning - lang-c++ is deprecated
+[258/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dimmove.cc.o
+cc: warning - lang-c++ is deprecated
+[259/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dimstore.cc.o
+cc: warning - lang-c++ is deprecated
+[260/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/diutil.cc.o
+cc: warning - lang-c++ is deprecated
+[261/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dimse.cc.o
+cc: warning - lang-c++ is deprecated
+[262/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dstorscp.cc.o
+cc: warning - lang-c++ is deprecated
+[263/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dulconst.cc.o
+cc: warning - lang-c++ is deprecated
+[264/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dulextra.cc.o
+cc: warning - lang-c++ is deprecated
+[265/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dul.cc.o
+cc: warning - lang-c++ is deprecated
+[266/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dstorscu.cc.o
+cc: warning - lang-c++ is deprecated
+[267/282] Building C object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dwrap.c.o
+[268/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dulpres.cc.o
+cc: warning - lang-c++ is deprecated
+[269/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/extneg.cc.o
+cc: warning - lang-c++ is deprecated
+[270/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dulparse.cc.o
+cc: warning - lang-c++ is deprecated
+[271/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/dulfsm.cc.o
+cc: warning - lang-c++ is deprecated
+[272/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/helpers.cc.o
+cc: warning - lang-c++ is deprecated
+[273/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/lst.cc.o
+cc: warning - lang-c++ is deprecated
+[274/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/scpcfg.cc.o
+cc: warning - lang-c++ is deprecated
+[275/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/scpthrd.cc.o
+cc: warning - lang-c++ is deprecated
+[276/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/scppool.cc.o
+cc: warning - lang-c++ is deprecated
+[277/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/scp.cc.o
+cc: warning - lang-c++ is deprecated
+[278/282] Building CXX object dcmnet/apps/CMakeFiles/storescu.dir/storescu.cc.o
+cc: warning - lang-c++ is deprecated
+[279/282] Building CXX object dcmnet/libsrc/CMakeFiles/dcmnet.dir/scu.cc.o
+cc: warning - lang-c++ is deprecated
+[280/282] Linking CXX static library lib/libdcmnet.a
+[281/282] Linking CXX static library lib/libdcmtls.a
+[282/282] Linking CXX executable bin/storescu
+cc: warning - lang-c++ is deprecated
+Built DCMTK for x86_64 in /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/t5.LJFkLbMe/x86_64
+Daemon kill after a durable device write. The job was sent after restart.
+Network cut before archive acceptance. The job was sent on retry.
+Power cut after a durable claim and before the transfer. The job was sent on retry.
+Power cut after archive acceptance and before the reply. Retry kept one stored instance.
+PASS: 1000 of 1000 objects through /dev/dicom/outbox, 1000 distinct IDs, matching bytes
+1003 send attempts, 1001 archive stores, 4 cuts, 6 active guests at verification
+Test guest is down

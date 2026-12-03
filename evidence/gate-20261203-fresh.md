@@ -42,7 +42,7 @@ T2 detail: [gate-t2-wuQsEuul.md](gate-t2-wuQsEuul.md)
 
 ## T8 capture detail
 
-Full output: [tests-capture.txt](tests-capture.txt)
+Full output: [history/tests-capture-d9669a7.txt](history/tests-capture-d9669a7.txt)
 
 QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
 QNX_TARGET=/home/qnx/qnx800/target/qnx

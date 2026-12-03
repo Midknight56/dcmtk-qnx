@@ -1,0 +1,6 @@
+Row logs: /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/t2-base.h14k5rMb
+T2
+Module	Passed	Run	Skipped	Failed	Status
+ofstd	79	79	0	0	PASS
+oficonv	57	57	0	0	PASS
+dcmdata	139	139	0	0	PASS

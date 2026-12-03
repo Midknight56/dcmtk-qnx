@@ -1,0 +1,7 @@
+Row logs: /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/t2-image.5v1UfalF
+T2
+Module	Passed	Run	Skipped	Failed	Status
+dcmimgle	1	1	0	0	PASS
+dcmimage	1	1	0	0	PASS
+dcmjpeg	2	2	0	0	PASS
+dcmjpls	2	2	0	0	PASS

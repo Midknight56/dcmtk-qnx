@@ -14,4 +14,4 @@
 
 Red: 0 of 11. Total time 2260 s.
 
-Lane lead run, 2 Dec 2026: fresh clone of main at f332436, empty DCMTK_GATE_WORK, guest prefix dcmtk-lg11. No guest left up.
+Full run, 2 Dec 2026: fresh clone of main at f332436, empty DCMTK_GATE_WORK, guest prefix dcmtk-lg11. No guest left up.

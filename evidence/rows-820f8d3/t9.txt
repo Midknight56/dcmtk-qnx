@@ -1,0 +1,9 @@
+QNX_HOST=/home/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/home/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/home/qnx/qnx800/target/qnx/usr/include
+Built outbox, station and two guest test clients
+PASS early exit released its registration and the outbox stayed up
+PASS 15 stations received sent on the first attempt
+PASS 5 stations received failed and then sent on retry
+PASS 20 images, 20 first outcomes, 5 retry outcomes, 0 status polls
+Test guest is down

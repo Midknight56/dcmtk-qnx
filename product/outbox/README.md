@@ -42,3 +42,5 @@ The archive keeps one copy per SOP Instance UID [the permanent ID of the image].
 Run `python3 product/outbox/tests/resmgr/t5_archive_test.py` to check the archive on the host. It uses real DICOM stores and checks all three archive cut points. Add `--plant-fault` to check that a changed dataset byte causes a failure.
 
 See the [T5 guest result](../../evidence/tests-t5.txt) and the [planted fault result](../../evidence/tests-t5-before.txt).
+
+The capture test in `tests/capture/capture_loop.c` is a stand in for the station's image capture. It copies a 1 MiB frame every 10 ms on a timer pulse and counts each copy that ends late. It is not real capture hardware. See the [capture result](../../evidence/tests-capture.txt).

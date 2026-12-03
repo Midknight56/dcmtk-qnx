@@ -1,0 +1,10 @@
+Row logs: /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/t4.9xJHeK0R
+Exchange and service logs: /home/qnx/build/dcmtk-qnx/port-c/t4.CGp6zWRJ
+PASS: Echo
+PASS: Worklist returned PHANTOM001 for TEST^PHANTOM
+PASS: Store
+PASS: Find returned study 2.25.265310147353300431179965549997381426012 for PHANTOM001
+PASS: Move returned instance 2.25.265310147353300431179965549997381426014
+PASS: Certificate rejection left the archive empty
+PASS: Encrypted delivery stored instance 2.25.265310147353300431179965549997381426014 for PHANTOM001 in the independent archive
+Demo stopped.

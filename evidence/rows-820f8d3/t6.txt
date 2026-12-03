@@ -1,0 +1,30 @@
+T6 run files: /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/t6.4oD1HFYt/t6.n1hwv9qn
+1 PHANTOM001 PHANTOM PHANTOM001
+2 PHANTOM002 CALIBRATION PHANTOM002
+Enter order number or cancel:
+Selected PHANTOM001
+PatientName=TEST^PHANTOM
+StudyDescription=Resolution chart
+Enter confirm, reject or cancel:
+Cancelled
+PASS: Cancelled session left no file, job or archive instance
+PASS: Failed wrap left no file, job or archive instance
+1 PHANTOM001 PHANTOM PHANTOM001
+2 PHANTOM002 CALIBRATION PHANTOM002
+Enter order number or cancel:
+Selected PHANTOM002
+PatientName=TEST^CALIBRATION
+StudyDescription=Calibration chart
+Enter confirm, reject or cancel:
+Proposal rejected
+Enter PatientName:
+Enter StudyDescription:
+PatientName=CALIBRATION^CONFIRMED
+StudyDescription=Confirmed "chart"
+Enter confirm, reject or cancel:
+Confirmed tags
+Submitted 1.2.276.0.7230010.3.1.4.2857742559.1044508.1796322099.264158
+1.2.276.0.7230010.3.1.4.2857742559.1044508.1796322099.264158 sent
+PASS: Status 1.2.276.0.7230010.3.1.4.2857742559.1044508.1796322099.264158 sent 1. One image with the chosen order, confirmed tags and matching pixels
+Guest is down
+T6 passed

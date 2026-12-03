@@ -1,0 +1,8 @@
+T6 run files: /home/qnx/build/gates/dcmtk-20261203-1248/dcmtk-work/t6.4oD1HFYt/t6.u7h9sfoc
+PASS: Visible suggestion could be cancelled without a file or job
+PASS: Confirmed CHEST reached the archive
+PASS: Unknown, empty and malformed replies had no suggestion or archive tag
+PASS: Reject kept the operator's WRIST value and discarded CHEST
+Exit request sent.
+Guest is down
+T6 passed
