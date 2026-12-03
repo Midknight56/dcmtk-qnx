@@ -441,6 +441,8 @@ if __name__ == "__main__":
     try:
         capture(args.work, args.machine)
     except pexpect.ExceptionPexpect as error:
-        sys.exit(f"Terminal recording stopped: {str(error).splitlines()[0]}")
+        seen = re.search(r"before \(last \d+ chars\): (.*)", str(error))
+        sys.exit(f"Terminal recording stopped: {str(error).splitlines()[0]} Last screen text: "
+                 f"{seen[1] if seen else 'none'}")
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         sys.exit(f"Film capture stopped. {error}")
