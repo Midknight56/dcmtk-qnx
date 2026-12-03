@@ -29,6 +29,14 @@ BUILD = Path.home() / "build/dcmtk-qnx/t5"
 DCMTK_ROOT = BUILD
 
 
+
+def guest_limit():
+    """How many test guests this PC may run at once. GUEST_LIMIT, default 2."""
+    value = os.environ.get("GUEST_LIMIT", "2")
+    if not value.isdigit() or not 1 <= int(value) <= 99:
+        raise SystemExit("Set GUEST_LIMIT to a number from 1 to 99.")
+    return int(value)
+
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
@@ -296,7 +304,7 @@ class Runner:
         def slot_available():
             active = self.active()
             require(self.machine not in active, "requested guest is already active")
-            return sum(name.startswith(("dcmtk-", "iec-")) for name in active) < 2
+            return sum(name.startswith(("dcmtk-", "iec-")) for name in active) < guest_limit()
 
         wait_for(slot_available, "both guest slots stayed busy", limit=1800, interval=5)
         self.monitor.unlink(missing_ok=True)

@@ -42,13 +42,20 @@ def stop_guest(machine):
     require(machine_states().get(machine) != "active", "The test guest is still active")
 
 
+
+def guest_limit():
+    """How many test guests this PC may run at once. GUEST_LIMIT, default 2."""
+    value = os.environ.get("GUEST_LIMIT", "2")
+    require(value.isdigit() and 1 <= int(value) <= 99, "Set GUEST_LIMIT to a number from 1 to 99.")
+    return int(value)
+
 def start_guest(machine, keep=False):
     while True:
         states = machine_states()
         require(states.get(machine) != "active", "The test guest name is already in use")
         active = sum(state == "active" and name.startswith(("dcmtk-", "iec-"))
                      for name, state in states.items())
-        if active < 2:
+        if active < guest_limit():
             break
         print("Waiting for a guest slot", flush=True)
         time.sleep(10)
