@@ -32,6 +32,12 @@ BANNED = re.compile(
     r"simulated|fake|sample|\b(?:test|lane|worker|lead)\b",
     re.I,
 )
+# Cards with a timing number say where it was measured. This note is the one place QEMU may appear.
+CARD_NOTE = "QEMU test machine"
+
+
+def blocked(value):
+    return BANNED.search(re.sub(re.escape(CARD_NOTE), "", value, flags=re.I))
 
 
 def media(tool, *args):
@@ -184,7 +190,7 @@ def inspect_frames(output, durations, work):
         "03-archive": ("No images stored yet.", "Newest stored image", "PHANTOM002", "Refresh"),
         "04-recovery": ("failed", "sent", "Newest stored image"),
         "05-suggestion": ("CHEST", "ABDOMEN"),
-        "06-gate": ("1,000 of 1,000 objects", "priority 8: 60.0 %", "0 status polls", "Other users refused"),
+        "06-gate": ("1,000 of 1,000 objects", "priority 8: 60.0 %", "0 status polls", "Other users refused", "QEMU test machine"),
     }
     caption_cache = {}
     checked = reads = 0
@@ -206,7 +212,7 @@ def inspect_frames(output, durations, work):
                     image = Image.frombytes("RGB", SIZE, data)
                     image.save(frame)
                     visible = read_text(frame, 11)
-                    match = BANNED.search(visible)
+                    match = blocked(visible)
                     if match:
                         decoder.kill()
                         decoder.wait()

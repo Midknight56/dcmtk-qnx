@@ -10,8 +10,8 @@ from PIL import Image, ImageDraw, ImageFont
 import pyte
 
 from check import (
-    BANNED, CAPTION_BOX, CLIPS, FPS, OUTPUT, SIZE, STILLS, VIEW_FPS,
-    captions_srt, cast_events, digest, extract,
+    CAPTION_BOX, CARD_NOTE, CLIPS, FPS, OUTPUT, SIZE, STILLS, VIEW_FPS,
+    blocked, captions_srt, cast_events, digest, extract,
 )
 
 
@@ -36,7 +36,7 @@ def font(style, size):
 
 
 def text(draw, x, y, value, face, color=WHITE):
-    if BANNED.search(value) or x + face.getlength(value) > SIZE[0] - 80:
+    if blocked(value) or x + face.getlength(value) > SIZE[0] - 80:
         raise ValueError(f"Invalid screen text: {value}")
     draw.text((x, y), value, font=face, fill=color)
 
@@ -54,7 +54,7 @@ def base(stem):
 
 def gate_card(image, rows):
     draw = ImageDraw.Draw(image)
-    text(draw, 100, 167, "Fresh clone of 820f8d3  /  3 December 2026", font("Sans", 28), MUTED)
+    text(draw, 100, 167, f"Fresh clone of 820f8d3  /  3 December 2026  /  timings on a {CARD_NOTE}", font("Sans", 28), MUTED)
     columns = (100, 335, 1040, 1680)
     for x, label in zip(columns, ("ROW", "CHECK", "EVIDENCE", "RESULT")):
         text(draw, x, 236, label, font("Sans-Bold", 25), MUTED)
