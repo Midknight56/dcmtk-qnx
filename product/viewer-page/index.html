@@ -4,24 +4,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hospital image viewer</title>
 <style>
-  :root { color-scheme: dark; font: 1rem/1.55 system-ui, sans-serif; }
-  body { margin: 0; background: #101923; color: #edf4fb; }
-  main { max-width: 60rem; margin: auto; padding: clamp(1.25rem, 4vw, 3rem); }
-  header { border-bottom: 1px solid #354558; margin-bottom: 1.5rem; }
-  h1 { font-size: clamp(1.6rem, 5vw, 2.5rem); margin: 0 0 1rem; }
-  h2 { font-size: 1.25rem; margin-top: 0; }
-  section { display: grid; grid-template-columns: 1fr minmax(0, 22rem); gap: 1.5rem; }
-  figure { margin: 0; background: #0a1018; border-radius: .5rem; padding: 1rem; }
-  img { display: block; width: min(100%, 32rem); height: auto; margin: auto; }
+  /* A hospital image station. Every colour is set once, here. The image viewer stays black:
+     medical images are read on black. */
+  :root {
+    color-scheme: light;
+    font: 1rem/1.5 system-ui, sans-serif;
+    --page: #ffffff;
+    --panel: #f2f6fb;
+    --text: #0f2747;
+    --muted: #46607d;
+    --edge: #c9d6e6;
+    --accent: #0067b1;
+    --teal: #00a39a;
+    --teal-ink: #04201f;
+    --viewer: #000000;
+    --mono: "DejaVu Sans Mono", ui-monospace, Consolas, monospace;
+  }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--page); color: var(--text); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1.5rem;
+    border-bottom: 1px solid var(--edge); border-top: .25rem solid var(--accent); }
+  h1 { display: flex; align-items: center; gap: .75rem; margin: 0; font-size: 1.35rem; }
+  h1::before { content: ""; width: 1.5rem; height: 1.5rem; flex: none; background:
+    linear-gradient(var(--accent), var(--accent)) center / 100% 34% no-repeat,
+    linear-gradient(var(--accent), var(--accent)) center / 34% 100% no-repeat; }
+  h2 { font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; }
+  a { color: var(--accent); }
+  .refresh { padding: .25rem 0; font-size: 1.1rem; font-weight: 600; }
+  .station { flex: 1; display: grid; grid-template-columns: 21rem minmax(0, 1fr) 20rem; min-height: 0; }
+  .studies, .details { background: var(--panel); padding: 1rem 1.5rem; }
+  .studies { border-right: 1px solid var(--edge); }
+  .details { border-left: 1px solid var(--edge); }
+  .studies ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .studies a { display: block; padding: .5rem 1rem; background: var(--page); border: 1px solid var(--edge);
+    border-left: .25rem solid var(--edge); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+  .studies [aria-current] a { border-color: var(--accent); border-left-color: var(--teal); }
+  .studies strong { display: block; }
+  .studies span { color: var(--muted); font-size: .9rem; }
+  .studies .new { display: inline-block; margin-left: .5rem; padding: 0 .5rem; background: var(--teal);
+    color: var(--teal-ink); font-size: .75rem; font-weight: 700; font-style: normal; letter-spacing: .05em; }
+  .viewer { position: relative; margin: 0; background: var(--viewer); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  .viewer img { display: block; width: 100%; height: calc(100vh - 8.5rem); object-fit: contain; }
+  .viewer figcaption { position: absolute; top: 1rem; left: 1.5rem; color: #d5dee9; font: .95rem/1.4 system-ui, sans-serif; }
   dl { margin: 0; }
-  dt { color: #adc2d7; font-weight: 600; }
-  dd { margin: 0 0 1rem; overflow-wrap: anywhere; }
-  a { color: #9be2ff; }
-  @media (max-width: 42rem) { section { grid-template-columns: 1fr; } }
+  dt { color: var(--muted); font-size: .9rem; font-weight: 600; }
+  dd { margin: 0 0 1rem; overflow-wrap: anywhere; font-size: 1.05rem; }
+  .empty { padding: 3rem 1.5rem; color: var(--muted); }
+  @media (max-width: 60rem) {
+    .station { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; }
+    .studies { border-right: 0; border-bottom: 1px solid var(--edge); padding: .5rem 1rem; }
+    .studies ul { grid-auto-flow: column; grid-auto-columns: minmax(0, 18rem); overflow: hidden; }
+    .details { border-left: 0; border-top: 1px solid var(--edge); padding: .5rem 1rem; }
+    .details dl { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; }
+    .details dd { margin-bottom: .25rem; }
+    .viewer img { height: 45vh; }
+    .viewer figcaption { top: .5rem; left: 1rem; }
+  }
 </style>
-<main>
-  <header><h1>Hospital image viewer</h1></header>
-  $content
-  <p><a href="/">Refresh</a></p>
-</main>
+<header>
+  <h1>Hospital image viewer</h1>
+  <a class="refresh" href="/">Refresh</a>
+</header>
+$content
 </html>

@@ -15,11 +15,16 @@ from check import (
 )
 
 
-BG = "#0a141e"
-PANEL = "#122434"
-WHITE = "#f4f7f9"
-MUTED = "#b8c8d4"
-GREEN = "#78e9bb"
+# The hospital look: white page, navy text, hospital blue accent, teal for good results.
+# Terminals stay black with light text, and so does the image viewer.
+BG = "#ffffff"
+PANEL = "#f2f6fb"
+WHITE = "#0f2747"
+MUTED = "#46607d"
+BLUE = "#0067b1"
+GREEN = "#007a73"
+TERMINAL_BG = "#000000"
+TERMINAL_TEXT = "#e8eef5"
 FONTS = Path("/usr/share/fonts/truetype/dejavu")
 TITLES = {
     "01-order": "Choose a worklist order",
@@ -44,11 +49,13 @@ def text(draw, x, y, value, face, color=WHITE):
 def base(stem):
     image = Image.new("RGB", SIZE, BG)
     draw = ImageDraw.Draw(image)
-    text(draw, 100, 43, "DCMTK SCAN STATION", font("Sans-Bold", 24), GREEN)
+    draw.rectangle((0, 0, SIZE[0], 10), fill=BLUE)
+    text(draw, 100, 43, "DCMTK SCAN STATION", font("Sans-Bold", 24), BLUE)
     text(draw, 97, 79, TITLES[stem], font("Sans-Bold", 53))
     x, y, width, height = CAPTION_BOX
-    draw.rounded_rectangle((x, y, x + width, y + height), 12, fill=PANEL)
-    text(draw, x + 30, y + 23, CLIPS[stem][0], font("Sans-Bold", 34))
+    draw.rectangle((x, y, x + width, y + height), fill=PANEL)
+    draw.rectangle((x, y, x + 10, y + height), fill=BLUE)
+    text(draw, x + 38, y + 23, CLIPS[stem][0], font("Sans-Bold", 34))
     return image
 
 
@@ -82,10 +89,10 @@ def terminal_frames(path, start, count, size, compact):
             index += 1
         state = tuple(screen.display)
         if state != last:
-            panel = Image.new("RGB", size, "#0c1924")
+            panel = Image.new("RGB", size, TERMINAL_BG)
             draw = ImageDraw.Draw(panel)
             for row, value in enumerate(state):
-                draw.text((24, 24 + row * line_height), value.rstrip(), font=face, fill=WHITE)
+                draw.text((24, 24 + row * line_height), value.rstrip(), font=face, fill=TERMINAL_TEXT)
             last = state
         yield panel
 
@@ -173,7 +180,7 @@ def render(work, output):
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-framerate", str(VIEW_FPS), "-i",
              str(work / directory / "%04d.png"), "-t", str(sum(CLIPS[stem][1])),
-             "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2:color=0x101923",
+             "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2:color=0xffffff",
              "-an", "-c:v", "libx264", "-threads", "2", "-qp", "8", "-pix_fmt", "yuv420p", str(output / name)],
             check=True, timeout=90,
         )
@@ -182,7 +189,7 @@ def render(work, output):
     clips = {
         "01-order": [source(station, "terminal", begin, [100, 157, 1720, 766])],
         "02-confirm": [source(station, "terminal", begin + sum(CLIPS["01-order"][1]), [100, 157, 1720, 766])],
-        "03-archive": [source(arrival, "browser", 0, [472, 154, 976, 770])],
+        "03-archive": [source(arrival, "browser", 0, [100, 157, 1720, 766])],
         "04-recovery": [
             source(recovery, "terminal", prompt_offset(output / recovery) + capture["recovery_offset"],
                    [100, 155, 884, 768]),

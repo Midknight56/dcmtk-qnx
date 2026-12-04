@@ -384,7 +384,7 @@ def capture(work, machine):
                 shell.sendline('Confirmed "chart"')
                 shell.expect_exact("Enter confirm, reject or cancel:")
                 pause_until(start, order_time + 8)
-                first = start_viewer(pool, work, "arrival", services["url"], (1040, 820),
+                first = start_viewer(pool, work, "arrival", services["url"], (1720, 766),
                                      archive_time, first_refresh)
                 pause_until(start, order_time + 11)
                 shell.sendline("confirm")

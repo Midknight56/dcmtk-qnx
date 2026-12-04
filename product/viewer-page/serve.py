@@ -8,7 +8,7 @@ import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from string import Template
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 
 PAGE = Template(Path(__file__).with_name("index.html").read_text(encoding="utf-8"))
@@ -41,15 +41,19 @@ def archived_files(archive):
     return [path for _, path in sorted(files, reverse=True)]
 
 
-def latest_image(archive):
+def stored_studies(archive, limit=12):
+    """Read the newest stored images, newest first."""
+    studies = []
     for path in archived_files(archive):
+        if len(studies) == limit:
+            break
         try:
             tags = read_tags(path)
         except (subprocess.SubprocessError, OSError):
             continue
         if tags.get("has_rows") and re.fullmatch(r"[0-9.]{1,64}", tags.get("instance", "")):
-            return tags
-    return None
+            studies.append(tags)
+    return studies
 
 
 class Viewer(BaseHTTPRequestHandler):
@@ -73,24 +77,43 @@ class Viewer(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def send_index(self):
-        tags = latest_image(self.server.archive)
-        content = "<p>No images stored yet.</p>"
-        if tags:
-            instance = tags["instance"]
-            patient = html.escape(tags.get("patient") or "Unknown")
-            order = html.escape(tags.get("order") or "Unknown")
+        studies = stored_studies(self.server.archive)
+        content = '<p class="empty">No images stored yet.</p>'
+        if studies:
+            wanted = parse_qs(urlsplit(self.path).query).get("instance", [""])[0]
+            shown = next((tags for tags in studies if tags["instance"] == wanted), studies[0])
+            instance = shown["instance"]
+            patient = html.escape(shown.get("patient") or "Unknown")
+            order = html.escape(shown.get("order") or "Unknown")
+            heading = "Newest stored image" if shown is studies[0] else "Stored image"
+            rows = []
+            for index, tags in enumerate(studies):
+                current = ' aria-current="true"' if tags is shown else ""
+                badge = '<em class="new">NEWEST</em>' if index == 0 else ""
+                rows.append(
+                    f'<li{current}><a href="/?instance={tags["instance"]}">'
+                    f'<strong>{html.escape(tags.get("patient") or "Unknown")}</strong>'
+                    f'<span>Order {html.escape(tags.get("order") or "Unknown")}{badge}</span></a></li>'
+                )
             content = f"""
-<section aria-labelledby="latest">
-  <figure><img src="/image/{instance}.png" alt="Latest image in the hospital archive"></figure>
-  <div>
-    <h2 id="latest">Newest stored image</h2>
+<main class="station">
+  <nav class="studies" aria-labelledby="stored">
+    <h2 id="stored">Stored images ({len(studies)})</h2>
+    <ul>{"".join(rows)}</ul>
+  </nav>
+  <figure class="viewer">
+    <img src="/image/{instance}.png" alt="Selected image in the hospital archive">
+    <figcaption>{patient}<br>{order}</figcaption>
+  </figure>
+  <section class="details" aria-labelledby="latest">
+    <h2 id="latest">{heading}</h2>
     <dl>
       <dt>Patient</dt><dd>{patient}</dd>
       <dt>Order</dt><dd>{order}</dd>
       <dt>Instance ID</dt><dd>{instance}</dd>
     </dl>
-  </div>
-</section>"""
+  </section>
+</main>"""
         self.send_content("text/html; charset=utf-8", PAGE.substitute(content=content).encode())
 
     def send_image(self, instance):
