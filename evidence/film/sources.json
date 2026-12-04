@@ -1,10 +1,10 @@
 {
   "captures": {
-    "station.cast": "56371811d07ccc01c86e4f82e3d2d1f3e5c12e0ed06985032ec0874973b45104",
-    "recovery.cast": "826b0cb46f5854e95db2eeaa5c3213f3b879e3eb26cca7bb196e5f8ca59f1dbb",
-    "suggestion.cast": "32a8f5fc2c1a8b7123a7745946b9f34055d8bac33301ceb012774c468895c483",
-    "arrival-source.mp4": "6daf9a4b9e4545158585f81b215c359da264c5c58fc5f6f47f1c5056f3afed16",
-    "recovery-source.mp4": "45851c87f534c3de2be43e0cb2f931e17bd77af6bd54037e80a7024e1360ce07"
+    "station.cast": "1dc1fb2d9b97fabe45eca76a531aaf2ce4c30b640ee8ec7fd4aa32468bbca727",
+    "recovery.cast": "a47102acd3238cb9f83bc7e877dbc2eb9c598553f535a795d2f03e20c1e84967",
+    "suggestion.cast": "720cf305122229fb644062dc0e519c852f0d459b013f645a65c0430237877211",
+    "arrival-source.mp4": "5b46e101b02d1be6153814a7e7db0b1f80e00b717266283bb7ca3d2d8e0a1a74",
+    "recovery-source.mp4": "4c9604280b314e6038aee5649d2ea3f5abb2ae624478d3b6b195ad484d026679"
   },
   "clips": {
     "01-order": {
@@ -12,7 +12,7 @@
         {
           "file": "station.cast",
           "kind": "terminal",
-          "start": 0.146578,
+          "start": 0.165424,
           "box": [
             100,
             157,
@@ -21,14 +21,14 @@
           ]
         }
       ],
-      "sha256": "c9882bef0c244da9124c46ed2a2431b20764ea3da82fa6849a17a7c17c5b370c"
+      "sha256": "bc3f89e18b7c31046fa42ceca50564d7936eecec6c1c6768196d6d542f824959"
     },
     "02-confirm": {
       "sources": [
         {
           "file": "station.cast",
           "kind": "terminal",
-          "start": 10.146578,
+          "start": 10.165424,
           "box": [
             100,
             157,
@@ -37,7 +37,7 @@
           ]
         }
       ],
-      "sha256": "35e8acaab94918e7b8928b55e438f54976343b1c7cb05ac0c87de3c1a7f4befb"
+      "sha256": "253debbcf7ef59b78f4c7420dd9772bec697b29489c1fdd24225f62ce38df661"
     },
     "03-archive": {
       "sources": [
@@ -46,21 +46,21 @@
           "kind": "browser",
           "start": 0,
           "box": [
-            472,
-            154,
-            976,
-            770
+            100,
+            157,
+            1720,
+            766
           ]
         }
       ],
-      "sha256": "234ed03e6ef727fefc73fdf43ff3bf0c94c703b03335c7625b04a74644e02c03"
+      "sha256": "86f3ae80dba90c98919dd445dcbd764aeba5a32d03c00c1ca10db41487b1a185"
     },
     "04-recovery": {
       "sources": [
         {
           "file": "recovery.cast",
           "kind": "terminal",
-          "start": 0.48494354699435643,
+          "start": 0.5630230359998012,
           "box": [
             100,
             155,
@@ -80,14 +80,14 @@
           ]
         }
       ],
-      "sha256": "60b0e7ed25ac4b8040c2f4015b12d14cab4663e0b11bc827f74bbf6d1bf2ea41"
+      "sha256": "1b40083748cd6668b06c8374dba8e832d67abd1f052d5f83e92abc53b286d5f7"
     },
     "05-suggestion": {
       "sources": [
         {
           "file": "suggestion.cast",
           "kind": "terminal",
-          "start": 0.171712,
+          "start": 0.236311,
           "box": [
             100,
             157,
@@ -96,11 +96,11 @@
           ]
         }
       ],
-      "sha256": "310e6456eafd18f34504b22ebb846a9457309f8e1488c006c02c9ee9373561a2"
+      "sha256": "37deb8500329aa488786e13b89233743b7e4cbb89cdc310b67b0de98364a5a8c"
     },
     "06-gate": {
       "sources": [],
-      "sha256": "7018f033e586fac983b452528bc2f9ce7856b833a8f0b088176e93d11859e5f5"
+      "sha256": "888b50e9886b8f5da856bd5c56baf784ce92efa561067982f0d4c91209049ddd"
     }
   }
 }

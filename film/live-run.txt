@@ -8,4 +8,4 @@ Model and tunnel stopped. The model received only the original bitmap.
 The archive stored the confirmed ABDOMEN with the original name and study.
 Guest is down
 T6 passed
-Guest inactive: dcmtk-film.
+Guest inactive: dcmtk-look5-1.
