@@ -78,7 +78,7 @@ class Viewer(BaseHTTPRequestHandler):
 
     def send_index(self):
         studies = stored_studies(self.server.archive)
-        content = '<p class="empty">No images stored yet.</p>'
+        content = '<p class="empty">No images stored yet. <a class="refresh" href="/">Refresh</a></p>'
         if studies:
             wanted = parse_qs(urlsplit(self.path).query).get("instance", [""])[0]
             shown = next((tags for tags in studies if tags["instance"] == wanted), studies[0])
@@ -112,6 +112,7 @@ class Viewer(BaseHTTPRequestHandler):
       <dt>Order</dt><dd>{order}</dd>
       <dt>Instance ID</dt><dd>{instance}</dd>
     </dl>
+    <p><a class="refresh" href="/">Refresh</a></p>
   </section>
 </main>"""
         self.send_content("text/html; charset=utf-8", PAGE.substitute(content=content).encode())

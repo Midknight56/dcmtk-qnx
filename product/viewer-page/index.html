@@ -21,7 +21,7 @@
     --mono: "DejaVu Sans Mono", ui-monospace, Consolas, monospace;
   }
   body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--page); color: var(--text); }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1.5rem;
+  header { display: flex; align-items: center; gap: 1rem; padding: .5rem 1.5rem;
     border-bottom: 1px solid var(--edge); border-top: .25rem solid var(--accent); }
   h1 { display: flex; align-items: center; gap: .75rem; margin: 0; font-size: 1.35rem; }
   h1::before { content: ""; width: 1.5rem; height: 1.5rem; flex: none; background:
@@ -29,7 +29,7 @@
     linear-gradient(var(--accent), var(--accent)) center / 34% 100% no-repeat; }
   h2 { font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; }
   a { color: var(--accent); }
-  .refresh { padding: .25rem 0; font-size: 1.1rem; font-weight: 600; }
+  .refresh { font-size: 1.05rem; font-weight: 700; color: #00335f; }
   .station { flex: 1; display: grid; grid-template-columns: 21rem minmax(0, 1fr) 20rem; min-height: 0; }
   .studies, .details { background: var(--panel); padding: 1rem 1.5rem; }
   .studies { border-right: 1px solid var(--edge); }
@@ -62,7 +62,6 @@
 </style>
 <header>
   <h1>Hospital image viewer</h1>
-  <a class="refresh" href="/">Refresh</a>
 </header>
 $content
 </html>
